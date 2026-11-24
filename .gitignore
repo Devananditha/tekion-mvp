@@ -1,0 +1,37 @@
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node & build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Playwright reports & traces
+test-results/
+playwright-report/
+frontend/test-results/
+frontend/playwright-report/
+
+# Local environment secrets (preserve templates)
+.env
+frontend/.env
+!.env.example
+!frontend/.env.example
+
+# Local SQLite database & logs
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS files
+.DS_Store

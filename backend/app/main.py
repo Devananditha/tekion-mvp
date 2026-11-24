@@ -1,0 +1,468 @@
+from __future__ import annotations
+
+import os
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.domain.models import (
+    ALLOWED_ACTION_TYPES,
+    ROLE_FREIGHT_LIMITS,
+    Actor,
+    ApprovalRequest,
+    EventCreate,
+    ProposalCreate,
+)
+from app.domain.scenario import SCENARIO_ID, snapshot_hash
+from app.services.arena import build_read_set, run_agent_arena
+from app.services.ledger import (
+    compute_india_rooftop_model,
+    orders_to_baseline_actions,
+    reconcile_decision_ledger,
+)
+from app.services.readiness import evaluate_all
+from app.services.recovery import create_recovery
+from app.services.store import Store, detect_read_set_mismatches
+from app.services.verifier import verify_actions
+
+
+def actor_context(
+    x_tenant_id: str = Header(default="tenant-demo"),
+    x_rooftop_id: str = Header(default="roof-demo"),
+    x_actor_id: str = Header(default="demo-manager"),
+    x_role: str = Header(default="service_manager"),
+    authorization: str | None = Header(default=None),
+) -> Actor:
+    expected = os.getenv("PRAVEX_API_TOKEN")
+    if expected and authorization != f"Bearer {expected}":
+        raise HTTPException(401, detail={"code": "UNAUTHENTICATED", "message": "Valid bearer token required"})
+    if x_tenant_id != "tenant-demo" or x_rooftop_id != "roof-demo":
+        raise HTTPException(
+            403,
+            detail={
+                "code": "TENANT_SCOPE_DENIED",
+                "message": "This synthetic build exposes only tenant-demo / roof-demo",
+            },
+        )
+    return Actor(tenant_id=x_tenant_id, rooftop_id=x_rooftop_id, actor_id=x_actor_id, role=x_role)
+
+
+def _read_set(state: dict) -> dict:
+    return build_read_set(state)
+
+
+def _reconcile_current_ledger(store: Store, tenant_id: str) -> dict:
+    """Compute canonical baseline-vs-recovered ledger using immutable initial unmitigated baseline."""
+    baseline_state = store.get_baseline_state(tenant_id)
+    baseline_actions = orders_to_baseline_actions(baseline_state)
+    committed = store.get_latest_committed_proposal(tenant_id)
+    if committed:
+        recovered_actions = committed["actions"]
+        supplier = (committed.get("recovery") or {}).get("selected_supplier")
+        return reconcile_decision_ledger(
+            committed.get("baseline_snapshot") or baseline_state,
+            baseline_actions,
+            recovered_actions,
+            selected_supplier=supplier,
+            baseline_state=baseline_state,
+        )
+
+    state = store.get_state(tenant_id)
+    recovery = create_recovery(state, baseline_state=baseline_state)
+    if recovery.get("status") == "FEASIBLE" and recovery.get("ledger"):
+        return recovery["ledger"]
+    return reconcile_decision_ledger(
+        state,
+        baseline_actions,
+        orders_to_baseline_actions(state),
+        selected_supplier=None,
+        baseline_state=baseline_state,
+    )
+
+
+def create_app(store: Store | None = None) -> FastAPI:
+    store = store or Store()
+    app = FastAPI(
+        title="PRAVEX API",
+        version="0.1.0",
+        description="Synthetic service recovery and guarded-execution platform. Host DMS remains authoritative.",
+    )
+    app.state.store = store
+    cors_regex = os.getenv(
+        "PRAVEX_CORS_ORIGIN_REGEX",
+        r"^https?://(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?$",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=os.getenv("PRAVEX_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+        allow_origin_regex=cors_regex or None,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Tenant-ID",
+            "X-Rooftop-ID",
+            "X-Actor-ID",
+            "X-Role",
+            "X-Idempotency-Key",
+        ],
+    )
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "service": "pravex-api", "mode": "synthetic-demo"}
+
+    @app.get("/api/v1/state")
+    def get_state(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        return {**state, "readiness": evaluate_all(state)}
+
+    @app.post("/api/v1/readiness/evaluate")
+    def readiness(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        return {"state_version": state["state_version"], "results": evaluate_all(state)}
+
+    @app.post("/api/v1/events")
+    def ingest_event(body: EventCreate, actor: Actor = Depends(actor_context)):
+        return store.ingest_event(actor.tenant_id, body.model_dump(mode="json"))
+
+    @app.post("/api/v1/recovery/proposals")
+    def recovery_proposal(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        baseline_state = store.get_baseline_state(actor.tenant_id)
+        result = create_recovery(state, baseline_state=baseline_state)
+        if result["status"] != "FEASIBLE":
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "RECOVERY_INFEASIBLE",
+                    "message": result["reason"],
+                    "rejected_offers": result["rejected_offers"],
+                },
+            )
+        proposal_id = str(uuid4())
+        source_ids = [d["event_id"] for d in state.get("disruptions", [])] or ["EVT-SOLENOID-DELAY"]
+        body = ProposalCreate(
+            supplier_id=result["selected_supplier"]["supplier_id"],
+            source_event_ids=source_ids,
+            actions=result["actions"],
+        )
+        payload = {
+            "proposal_id": proposal_id,
+            "proposer_id": body.proposer_id,
+            "agent_type": body.agent_type,
+            "tenant_id": actor.tenant_id,
+            "rooftop_id": actor.rooftop_id,
+            "action_type": body.action_type,
+            "supplier_id": body.supplier_id,
+            "source_event_ids": body.source_event_ids,
+            "actions": [x.model_dump() for x in body.actions],
+            "baseline_snapshot": state,
+            "read_set": _read_set(state),
+            "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=body.expires_in_minutes)).isoformat(),
+            "policy_version": "demo-policy/1.0",
+            "status": "PROPOSED",
+            "recovery": result,
+            "verification": None,
+            "approval": None,
+        }
+        store.save_proposal(payload)
+        store.add_audit(
+            actor.tenant_id,
+            proposal_id,
+            "PROPOSAL_CREATED",
+            actor.model_dump(),
+            {
+                "solver_status": result["solver_status"],
+                "snapshot_hash": payload["read_set"]["snapshot_hash"],
+            },
+        )
+        return payload
+
+    @app.post("/api/v1/proposals/{proposal_id}/verify")
+    def verify_proposal(proposal_id: str, actor: Actor = Depends(actor_context)):
+        proposal = store.get_proposal(proposal_id)
+        if not proposal or proposal["tenant_id"] != actor.tenant_id:
+            raise HTTPException(404, detail={"code": "PROPOSAL_NOT_FOUND", "message": "Proposal not found"})
+        state = store.get_state(actor.tenant_id)
+        mismatches = detect_read_set_mismatches(state, proposal["read_set"])
+        if state["state_version"] != proposal["read_set"]["state_version"] or mismatches:
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "STALE_READ_SET",
+                    "occ_code": "OCC_VERSION_MISMATCH",
+                    "message": "State changed since this proposal was generated; re-plan required",
+                    "entity_mismatches": mismatches,
+                },
+            )
+        result = verify_actions(proposal_id, proposal["actions"], state, proposal.get("supplier_id"))
+        proposal["verification"] = result.model_dump(mode="json")
+        proposal["status"] = "VERIFIED" if result.verdict == "PASS" else "REJECTED"
+        store.update_proposal(proposal)
+        store.add_audit(
+            actor.tenant_id,
+            proposal_id,
+            "PROPOSAL_VERIFIED",
+            actor.model_dump(),
+            result.model_dump(mode="json"),
+        )
+        return result.model_dump(mode="json")
+
+    @app.post("/api/v1/proposals/{proposal_id}/approve")
+    def approve_proposal(
+        proposal_id: str,
+        body: ApprovalRequest,
+        actor: Actor = Depends(actor_context),
+        x_idempotency_key: str | None = Header(default=None),
+    ):
+        # Step 1 — ADMIT: proposal existence, tenant/rooftop scope, allow-list, provenance, idempotency, expiry.
+        proposal = store.get_proposal(proposal_id)
+        if not proposal or proposal["tenant_id"] != actor.tenant_id:
+            raise HTTPException(404, detail={"code": "PROPOSAL_NOT_FOUND", "message": "Proposal not found"})
+        if proposal.get("rooftop_id") != actor.rooftop_id:
+            raise HTTPException(
+                403,
+                detail={"code": "TENANT_SCOPE_DENIED", "message": "Cross-rooftop proposal approval rejected"},
+            )
+        if proposal.get("action_type") not in ALLOWED_ACTION_TYPES:
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "ACTION_NOT_ALLOW_LISTED",
+                    "message": f"Action {proposal.get('action_type')!r} is not allow-listed",
+                },
+            )
+        if not proposal.get("source_event_ids"):
+            raise HTTPException(
+                422,
+                detail={"code": "MISSING_EVENT_PROVENANCE", "message": "Proposal lacks source event provenance"},
+            )
+
+        idem_key = body.idempotency_key or x_idempotency_key
+        if idem_key:
+            prior_idem = store.get_approval_idempotency(actor.tenant_id, idem_key)
+            if prior_idem:
+                if prior_idem["proposal_id"] == proposal_id and prior_idem["decision"] == body.decision:
+                    return {**prior_idem["response"], "duplicate": True}
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "IDEMPOTENCY_CONFLICT",
+                        "message": "Idempotency key already used for a different proposal or decision",
+                    },
+                )
+
+        if proposal["status"] in {"COMMITTED", "REJECTED", "STALE"}:
+            raise HTTPException(
+                409,
+                detail={"code": "INVALID_PROPOSAL_STATE", "message": f"Proposal is {proposal['status']}"},
+            )
+        if datetime.fromisoformat(proposal["expires_at"]) < datetime.now(timezone.utc):
+            raise HTTPException(
+                409,
+                detail={"code": "PROPOSAL_EXPIRED", "message": "Proposal expired; re-plan required"},
+            )
+
+        # Step 2 — VERIFY (for APPROVE): rebuild context server-side from claimed snapshot & run C1-C7.
+        verification_snapshot = proposal.get("baseline_snapshot") or store.get_state(actor.tenant_id)
+        if snapshot_hash(verification_snapshot) != proposal["read_set"]["snapshot_hash"]:
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "SNAPSHOT_HASH_MISMATCH",
+                    "message": "Proposal snapshot digest failed integrity validation",
+                },
+            )
+
+        verification = None
+        if body.decision == "APPROVE":
+            verification = verify_actions(
+                proposal_id,
+                proposal["actions"],
+                verification_snapshot,
+                proposal.get("supplier_id"),
+            )
+            proposal["verification"] = verification.model_dump(mode="json")
+            if verification.verdict != "PASS":
+                proposal["status"] = "REJECTED"
+                store.update_proposal(proposal)
+                store.add_audit(
+                    actor.tenant_id,
+                    proposal_id,
+                    "VERIFICATION_FAILED",
+                    actor.model_dump(),
+                    verification.model_dump(mode="json"),
+                )
+                raise HTTPException(
+                    422,
+                    detail={
+                        "code": "VERIFICATION_FAILED",
+                        "message": "Independent C1–C7 verification failed",
+                        "violations": verification.violations,
+                    },
+                )
+
+        # Step 3 — AUTHORISE: role allow-list, spending policy limit, human decision + reason + timestamp.
+        if actor.role not in ROLE_FREIGHT_LIMITS:
+            raise HTTPException(
+                403,
+                detail={"code": "AUTHORITY_DENIED", "message": "Role cannot approve schedule changes"},
+            )
+        freight_usd = float(
+            ((proposal.get("recovery") or {}).get("selected_supplier") or {}).get("freight", 0.0)
+        )
+        authority_limit = ROLE_FREIGHT_LIMITS[actor.role]
+        if body.decision == "APPROVE" and freight_usd > authority_limit:
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "SPENDING_LIMIT_EXCEEDED",
+                    "message": f"Supplier freight ${freight_usd:.2f} exceeds {actor.role} limit ${authority_limit:.2f}",
+                },
+            )
+
+        approval_ts = datetime.now(timezone.utc).isoformat()
+        if body.decision == "REJECT":
+            proposal["status"] = "REJECTED"
+            proposal["approval"] = {
+                "actor": actor.model_dump(),
+                "decision": "REJECT",
+                "reason": body.reason,
+                "timestamp": approval_ts,
+                "authority_limit_usd": authority_limit,
+                "proposal_hash": proposal["read_set"]["snapshot_hash"],
+            }
+            store.update_proposal(proposal)
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "PROPOSAL_REJECTED",
+                actor.model_dump(),
+                proposal["approval"],
+            )
+            reject_resp = {"status": "REJECTED", "proposal_id": proposal_id, "duplicate": False}
+            if idem_key:
+                store.save_approval_idempotency(
+                    actor.tenant_id, idem_key, proposal_id, "REJECT", reject_resp
+                )
+            return reject_resp
+
+        proposal["approval"] = {
+            "actor": actor.model_dump(),
+            "decision": "APPROVE",
+            "reason": body.reason,
+            "timestamp": approval_ts,
+            "authority_limit_usd": authority_limit,
+            "proposal_hash": proposal["read_set"]["snapshot_hash"],
+        }
+
+        # Step 4 (REVALIDATE) + Step 5 (COMMIT): atomic read-set OCC check + state/audit/outbox commit.
+        result = store.commit(
+            {**proposal, "status": "APPROVED"},
+            actor.model_dump(),
+            body.reason,
+            idempotency_key=idem_key,
+        )
+        if result.get("duplicate"):
+            return result
+        if not result["committed"]:
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "STALE_READ_SET",
+                    "occ_code": result.get("occ_code", "OCC_VERSION_MISMATCH"),
+                    "message": "State changed since proposal generation; no business-state or outbox effects created",
+                    "expected_version": result["expected_version"],
+                    "actual_version": result["actual_version"],
+                    "entity_mismatches": result.get("entity_mismatches", []),
+                },
+            )
+
+        # Step 6/7 (REPLAY-ready response).
+        return {
+            "status": "COMMITTED",
+            "proposal_id": proposal_id,
+            "duplicate": False,
+            **result,
+            "verification": verification.model_dump(mode="json") if verification else None,
+        }
+
+    @app.get("/api/v1/replay/{scenario_id}")
+    def replay(scenario_id: str, actor: Actor = Depends(actor_context)):
+        if scenario_id != SCENARIO_ID:
+            raise HTTPException(404, detail={"code": "SCENARIO_NOT_FOUND", "message": "Unknown synthetic scenario"})
+        trace = store.replay(actor.tenant_id, scenario_id)
+        trace["ledger"] = _reconcile_current_ledger(store, actor.tenant_id)
+        return trace
+
+    @app.get("/api/v1/metrics")
+    def metrics(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        ledger = _reconcile_current_ledger(store, actor.tenant_id)
+        base = ledger["baseline"]
+        rec = ledger["recovered"]
+        delta = ledger["delta"]
+        india_model = compute_india_rooftop_model()
+        return {
+            "scenario_id": SCENARIO_ID,
+            "evidence": "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE",
+            "currency": "USD objective only",
+            "original_promise_min": rec["critical_promise_min"],
+            "original_promise_tick": rec["critical_promise_tick"],
+            "baseline_completion_min": base["critical_completion_min"],
+            "baseline_completion_tick": base["critical_completion_tick"],
+            "recovered_completion_min": rec["critical_completion_min"],
+            "recovered_completion_tick": rec["critical_completion_tick"],
+            "completion_earlier_min": delta["completion_earlier_min"],
+            "completion_earlier_ticks": delta["completion_earlier_ticks"],
+            "minutes_early_vs_promise": rec["minutes_early_vs_promise"],
+            "heavy_bay_blocked_before_min": base["heavy_bay_blocked_min"],
+            "heavy_bay_blocked_after_min": rec["heavy_bay_blocked_min"],
+            "heavy_bay_blocked_avoided_min": delta["heavy_bay_blocked_avoided_min"],
+            "hotshot_freight_usd": rec["freight_usd"],
+            "baseline_gross_usd": base["gross_usd"],
+            "baseline_lateness_usd": base["lateness_usd"],
+            "baseline_objective_usd": base["net_objective_usd"],
+            "recovered_gross_usd": rec["gross_usd"],
+            "recovered_lateness_usd": rec["lateness_usd"],
+            "recovered_objective_usd": rec["net_objective_usd"],
+            "objective_delta_usd": delta["net_objective_delta_usd"],
+            "active_ro_count": rec["total_orders"],
+            "active_bay_count": len([b for b in state.get("bays", []) if b.get("online", True)]),
+            "on_time_promise_pct_before": base["on_time_promise_pct"],
+            "on_time_promise_pct_after": rec["on_time_promise_pct"],
+            "bay_utilization_pct_before": base["bay_utilization_pct"],
+            "bay_utilization_pct_after": rec["bay_utilization_pct"],
+            "state_version": state["state_version"],
+            "annual_rooftop_value_inr": india_model["annual_rooftop_value_inr"],
+            "annual_recovery_only_inr": india_model["annual_recovery_only_inr"],
+            "financial_model_label": india_model["financial_model_label"],
+            "ledger": ledger,
+            "india_model": india_model,
+        }
+
+    @app.post("/api/v1/agent-arena/run")
+    def agent_arena(actor: Actor = Depends(actor_context)):
+        try:
+            return run_agent_arena(store, actor.model_dump(), actor.tenant_id, actor.rooftop_id)
+        except ValueError as exc:
+            raise HTTPException(422, detail={"code": "ARENA_SETUP_FAILED", "message": str(exc)}) from exc
+
+    @app.post("/api/v1/demo/reset")
+    def reset_demo(actor: Actor = Depends(actor_context)):
+        state = store.reset_demo(actor.tenant_id)
+        return {
+            "status": "RESET",
+            "scenario_id": SCENARIO_ID,
+            "state_version": state["state_version"],
+            "state": {**state, "readiness": evaluate_all(state)},
+        }
+
+    return app
+
+
+app = create_app()

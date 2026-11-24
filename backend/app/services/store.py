@@ -1,0 +1,566 @@
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from app.domain.scenario import build_scenario, snapshot_hash
+
+ROOT = Path(__file__).resolve().parents[3]
+DB_PATH = Path(os.getenv("PRAVEX_DB_PATH") or str(ROOT / "data" / "pravex.db"))
+
+
+def _entity_versions(state: dict) -> dict[str, dict[str, int]]:
+    """Extract version map across all core operational entity types in the snapshot."""
+    return {
+        "technicians": {x["id"]: int(x.get("version", 1)) for x in state.get("technicians", [])},
+        "bays": {x["id"]: int(x.get("version", 1)) for x in state.get("bays", [])},
+        "parts": {k: int(v.get("version", 1)) for k, v in state.get("parts", {}).items()},
+        "repair_orders": {x["id"]: int(x.get("version", 1)) for x in state.get("repair_orders", [])},
+        "supplier_offers": {x["supplier_id"]: int(x.get("version", 1)) for x in state.get("supplier_offers", [])},
+        "operating_calendar": {"calendar": int(state.get("operating_calendar", {}).get("version", 1))},
+    }
+
+
+def detect_read_set_mismatches(state: dict, read_set: dict) -> list[dict]:
+    """Compare proposal read_set versions entity-by-entity against authoritative state."""
+    actual_entities = _entity_versions(state)
+    mismatches: list[dict] = []
+    for group, actual_versions in actual_entities.items():
+        for entity_id, expected_version in (read_set.get(group) or {}).items():
+            actual_version = actual_versions.get(entity_id)
+            if actual_version != expected_version:
+                mismatches.append(
+                    {
+                        "entity_type": group,
+                        "entity_id": entity_id,
+                        "expected": expected_version,
+                        "actual": actual_version,
+                    }
+                )
+    return mismatches
+
+
+def _build_outbox_intents(payload: dict, state: dict) -> list[dict]:
+    """Build local simulated outbox intents for an authorised, current commit."""
+    pid = payload["proposal_id"]
+    orders_by_id = {o["id"]: o for o in state.get("repair_orders", [])}
+    actions = payload.get("actions", [])
+    intents: list[dict] = []
+
+    if payload.get("supplier_id"):
+        supplier_id = payload["supplier_id"]
+        parts_needed = sorted({p for a in actions for p in a.get("required_parts", [])})
+        intents.append(
+            {
+                "action_type": "HOLD_PART",
+                "idempotency_key": f"commit:{pid}:HOLD_PART",
+                "payload": {
+                    "supplier_id": supplier_id,
+                    "part_ids": parts_needed,
+                    "note": "Local simulated intent only; no supplier PO dispatched",
+                },
+            }
+        )
+
+    rescheduled = [
+        {
+            "repair_order_id": a["repair_order_id"],
+            "operation_id": a["operation_id"],
+            "start_min": a["start_min"],
+            "end_min": a["end_min"],
+            "technician_id": a["technician_id"],
+            "bay_id": a["bay_id"],
+        }
+        for a in actions
+    ]
+    intents.append(
+        {
+            "action_type": "RESCHEDULE_OPERATION",
+            "idempotency_key": f"commit:{pid}:RESCHEDULE_OPERATION",
+            "payload": {
+                "operations": rescheduled,
+                "note": "Local simulated intent only; host DMS remains authoritative",
+            },
+        }
+    )
+
+    crit_action = next(
+        (
+            a
+            for a in actions
+            if orders_by_id.get(a["repair_order_id"], {}).get("priority") == "CRITICAL"
+        ),
+        actions[0] if actions else None,
+    )
+    if crit_action:
+        crit_order = orders_by_id.get(crit_action["repair_order_id"], {})
+        intents.append(
+            {
+                "action_type": "UPDATE_PROMISE_DRAFT",
+                "idempotency_key": f"commit:{pid}:UPDATE_PROMISE_DRAFT",
+                "payload": {
+                    "repair_order_id": crit_action["repair_order_id"],
+                    "original_promise_min": crit_order.get("promise_min"),
+                    "revised_forecast_min": crit_action["end_min"],
+                    "requires_human_send_approval": True,
+                    "note": "Draft customer promise update only; no customer message sent",
+                },
+            }
+        )
+
+    return intents
+
+
+class Store:
+    def __init__(self, path: Path | None = None):
+        self.path = path or DB_PATH
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.init()
+
+    def connect(self):
+        c = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        c.row_factory = sqlite3.Row
+        c.execute("PRAGMA foreign_keys=ON")
+        c.execute("PRAGMA journal_mode=WAL")
+        return c
+
+    @contextmanager
+    def connection(self):
+        c = self.connect()
+        try:
+            yield c
+        finally:
+            c.close()
+
+    def _seed_events(self, c, tenant: str, seeded: dict) -> None:
+        ts = now()
+        for disruption in seeded.get("disruptions", []):
+            event = {
+                **disruption,
+                "event_type": disruption.get("type", "DISRUPTION"),
+                "source": "synthetic-seed",
+                "idempotency_key": f"seed:{disruption['event_id']}",
+                "tenant_id": tenant,
+            }
+            c.execute(
+                "INSERT INTO events VALUES(?,?,?,?,?)",
+                (
+                    event["event_id"],
+                    tenant,
+                    event["idempotency_key"],
+                    json.dumps(event),
+                    ts,
+                ),
+            )
+
+    def init(self):
+        with self.connection() as c:
+            c.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS rooftop_state (tenant_id TEXT PRIMARY KEY, state_json TEXT NOT NULL, updated_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS scenario_baselines (tenant_id TEXT PRIMARY KEY, baseline_json TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS proposals (proposal_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, payload_json TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS events (event_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(tenant_id,idempotency_key));
+                CREATE TABLE IF NOT EXISTS audit (audit_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, proposal_id TEXT, event_type TEXT NOT NULL, actor_json TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS outbox (outbox_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, proposal_id TEXT NOT NULL, action_type TEXT NOT NULL, idempotency_key TEXT NOT NULL UNIQUE, status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS approval_idempotency (tenant_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, proposal_id TEXT NOT NULL, decision TEXT NOT NULL, response_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(tenant_id, idempotency_key));
+                """
+            )
+            if not c.execute("SELECT 1 FROM rooftop_state WHERE tenant_id='tenant-demo'").fetchone():
+                state = build_scenario()
+                ts = now()
+                c.execute(
+                    "INSERT INTO rooftop_state VALUES(?,?,?)",
+                    (state["tenant_id"], json.dumps(state), ts),
+                )
+                c.execute(
+                    "INSERT OR IGNORE INTO scenario_baselines VALUES(?,?,?)",
+                    (state["tenant_id"], json.dumps(state), ts),
+                )
+            seeded = json.loads(
+                c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id='tenant-demo'").fetchone()[0]
+            )
+            if not c.execute("SELECT 1 FROM scenario_baselines WHERE tenant_id='tenant-demo'").fetchone():
+                baseline = seeded if seeded.get("state_version") == 42 else build_scenario()
+                c.execute(
+                    "INSERT INTO scenario_baselines VALUES(?,?,?)",
+                    ("tenant-demo", json.dumps(baseline), now()),
+                )
+            if not c.execute("SELECT 1 FROM events WHERE tenant_id='tenant-demo'").fetchone():
+                self._seed_events(c, "tenant-demo", seeded)
+
+    def get_state(self, tenant: str = "tenant-demo"):
+        with self.connection() as c:
+            row = c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id=?", (tenant,)).fetchone()
+            if not row:
+                raise KeyError("Tenant state not found")
+            return json.loads(row[0])
+
+    def get_baseline_state(self, tenant: str = "tenant-demo") -> dict:
+        """Return immutable initial unmitigated baseline snapshot for comparative ledger metrics."""
+        with self.connection() as c:
+            row = c.execute("SELECT baseline_json FROM scenario_baselines WHERE tenant_id=?", (tenant,)).fetchone()
+            if row:
+                return json.loads(row[0])
+        return build_scenario()
+
+    def reset_demo(self, tenant: str = "tenant-demo") -> dict:
+        """Reset all mutable tables for the synthetic rooftop back to the clean v42 S-MATH-01 seed."""
+        state = build_scenario()
+        state["tenant_id"] = tenant
+        ts = now()
+        c = self.connect()
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            for table in ("outbox", "approval_idempotency", "audit", "proposals", "events"):
+                c.execute(f"DELETE FROM {table} WHERE tenant_id=?", (tenant,))
+            c.execute(
+                "INSERT OR REPLACE INTO rooftop_state VALUES(?,?,?)",
+                (tenant, json.dumps(state), ts),
+            )
+            c.execute(
+                "INSERT OR REPLACE INTO scenario_baselines VALUES(?,?,?)",
+                (tenant, json.dumps(state), ts),
+            )
+            self._seed_events(c, tenant, state)
+            c.commit()
+            return state
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
+
+    def save_proposal(self, payload: dict):
+        with self.connection() as c:
+            c.execute(
+                "INSERT INTO proposals VALUES(?,?,?,?,?)",
+                (payload["proposal_id"], payload["tenant_id"], json.dumps(payload), payload["status"], now()),
+            )
+
+    def get_proposal(self, pid: str):
+        with self.connection() as c:
+            row = c.execute("SELECT payload_json FROM proposals WHERE proposal_id=?", (pid,)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def get_latest_committed_proposal(self, tenant: str = "tenant-demo") -> dict | None:
+        with self.connection() as c:
+            row = c.execute(
+                "SELECT payload_json FROM proposals WHERE tenant_id=? AND status='COMMITTED' ORDER BY rowid DESC LIMIT 1",
+                (tenant,),
+            ).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def update_proposal(self, payload: dict):
+        with self.connection() as c:
+            c.execute(
+                "UPDATE proposals SET payload_json=?,status=? WHERE proposal_id=?",
+                (json.dumps(payload), payload["status"], payload["proposal_id"]),
+            )
+
+    def add_audit(self, tenant, proposal_id, event_type, actor, payload):
+        with self.connection() as c:
+            c.execute(
+                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
+                (str(uuid4()), tenant, proposal_id, event_type, json.dumps(actor), json.dumps(payload), now()),
+            )
+
+    def get_approval_idempotency(self, tenant: str, idempotency_key: str) -> dict | None:
+        with self.connection() as c:
+            row = c.execute(
+                "SELECT proposal_id, decision, response_json FROM approval_idempotency WHERE tenant_id=? AND idempotency_key=?",
+                (tenant, idempotency_key),
+            ).fetchone()
+            if not row:
+                return None
+            return {
+                "proposal_id": row[0],
+                "decision": row[1],
+                "response": json.loads(row[2]),
+            }
+
+    def save_approval_idempotency(self, tenant: str, idempotency_key: str, proposal_id: str, decision: str, response: dict):
+        with self.connection() as c:
+            c.execute(
+                "INSERT OR IGNORE INTO approval_idempotency VALUES(?,?,?,?,?,?)",
+                (tenant, idempotency_key, proposal_id, decision, json.dumps(response), now()),
+            )
+
+    def ingest_event(self, tenant, payload):
+        with self.connection() as c:
+            old = c.execute(
+                "SELECT event_id,payload_json FROM events WHERE tenant_id=? AND idempotency_key=?",
+                (tenant, payload["idempotency_key"]),
+            ).fetchone()
+            if old:
+                return {"duplicate": True, "event": json.loads(old[1])}
+            event = {**payload, "event_id": str(uuid4()), "tenant_id": tenant}
+            c.execute(
+                "INSERT INTO events VALUES(?,?,?,?,?)",
+                (event["event_id"], tenant, event["idempotency_key"], json.dumps(event), now()),
+            )
+            row = c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id=?", (tenant,)).fetchone()
+            state = json.loads(row[0])
+            state["state_version"] += 1
+            state["snapshot_hash"] = snapshot_hash(state)
+            c.execute(
+                "UPDATE rooftop_state SET state_json=?,updated_at=? WHERE tenant_id=?",
+                (json.dumps(state), now(), tenant),
+            )
+            c.execute(
+                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
+                (
+                    str(uuid4()),
+                    tenant,
+                    None,
+                    "EVENT_INGESTED",
+                    json.dumps({"actor_id": "source-adapter", "role": "system"}),
+                    json.dumps(event),
+                    now(),
+                ),
+            )
+            return {"duplicate": False, "event": event, "state_version": state["state_version"]}
+
+    def _insert_outbox_intent(self, c, tenant_id: str, proposal_id: str, intent: dict, created_at: str) -> None:
+        c.execute(
+            "INSERT INTO outbox VALUES(?,?,?,?,?,?,?,?)",
+            (
+                str(uuid4()),
+                tenant_id,
+                proposal_id,
+                intent["action_type"],
+                intent["idempotency_key"],
+                "SIMULATED_PENDING",
+                json.dumps(intent["payload"]),
+                created_at,
+            ),
+        )
+
+    def commit(
+        self,
+        payload: dict,
+        actor: dict,
+        reason: str,
+        *,
+        idempotency_key: str | None = None,
+    ):
+        # State, audit, outbox intents, and idempotency share one SQLite transaction.
+        # A stale abort writes audit and STALE status only — zero operational or outbox mutations.
+        c = self.connect()
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            if idempotency_key:
+                existing = c.execute(
+                    "SELECT proposal_id, decision, response_json FROM approval_idempotency WHERE tenant_id=? AND idempotency_key=?",
+                    (payload["tenant_id"], idempotency_key),
+                ).fetchone()
+                if existing:
+                    c.commit()
+                    return {**json.loads(existing[2]), "duplicate": True}
+
+            row = c.execute(
+                "SELECT state_json FROM rooftop_state WHERE tenant_id=?", (payload["tenant_id"],)
+            ).fetchone()
+            if not row:
+                raise KeyError("Tenant state not found")
+            state = json.loads(row[0])
+            expected = payload["read_set"]["state_version"]
+            entity_mismatches = detect_read_set_mismatches(state, payload["read_set"])
+
+            if state["state_version"] != expected or entity_mismatches:
+                c.execute(
+                    "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
+                    (
+                        str(uuid4()),
+                        payload["tenant_id"],
+                        payload["proposal_id"],
+                        "STALE_COMMIT_REJECTED",
+                        json.dumps(actor),
+                        json.dumps(
+                            {
+                                "expected_version": expected,
+                                "actual_version": state["state_version"],
+                                "entity_mismatches": entity_mismatches,
+                                "reason": "STALE_READ_SET",
+                                "occ_code": "OCC_VERSION_MISMATCH",
+                            }
+                        ),
+                        now(),
+                    ),
+                )
+                payload["status"] = "STALE"
+                payload["stale_actual_version"] = state["state_version"]
+                payload["stale_entity_mismatches"] = entity_mismatches
+                c.execute(
+                    "UPDATE proposals SET payload_json=?,status=? WHERE proposal_id=?",
+                    (json.dumps(payload), "STALE", payload["proposal_id"]),
+                )
+                c.commit()
+                return {
+                    "committed": False,
+                    "code": "STALE_READ_SET",
+                    "occ_code": "OCC_VERSION_MISMATCH",
+                    "expected_version": expected,
+                    "actual_version": state["state_version"],
+                    "entity_mismatches": entity_mismatches,
+                }
+
+            # Apply proposed schedule in the same transaction as audit and outbox intents.
+            before_version = state["state_version"]
+            by_ro = {a["repair_order_id"]: a for a in payload["actions"]}
+            touched_technicians = set()
+            touched_bays = set()
+            for order in state["repair_orders"]:
+                action = by_ro.get(order["id"])
+                if action:
+                    before = (order["start_min"], order["end_min"], order["technician_id"], order["bay_id"])
+                    after = (
+                        action["start_min"],
+                        action["end_min"],
+                        action["technician_id"],
+                        action["bay_id"],
+                    )
+                    if before != after:
+                        touched_technicians.update([order["technician_id"], action["technician_id"]])
+                        touched_bays.update([order["bay_id"], action["bay_id"]])
+                    order.update(
+                        {
+                            "start_min": action["start_min"],
+                            "end_min": action["end_min"],
+                            "technician_id": action["technician_id"],
+                            "bay_id": action["bay_id"],
+                            "status": "SCHEDULED",
+                            "version": int(order.get("version", 1)) + 1,
+                        }
+                    )
+            for resource in state["technicians"]:
+                if resource["id"] in touched_technicians:
+                    resource["version"] = int(resource.get("version", 1)) + 1
+            for resource in state["bays"]:
+                if resource["id"] in touched_bays:
+                    resource["version"] = int(resource.get("version", 1)) + 1
+            state["state_version"] += 1
+            state["snapshot_hash"] = snapshot_hash(state)
+
+            ts = now()
+            c.execute(
+                "UPDATE rooftop_state SET state_json=?,updated_at=? WHERE tenant_id=?",
+                (json.dumps(state), ts, payload["tenant_id"]),
+            )
+            intents = _build_outbox_intents(payload, state)
+            for intent in intents:
+                self._insert_outbox_intent(c, payload["tenant_id"], payload["proposal_id"], intent, ts)
+
+            c.execute(
+                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
+                (
+                    str(uuid4()),
+                    payload["tenant_id"],
+                    payload["proposal_id"],
+                    "PROPOSAL_COMMITTED",
+                    json.dumps(actor),
+                    json.dumps(
+                        {
+                            "reason": reason,
+                            "before_state_version": before_version,
+                            "new_state_version": state["state_version"],
+                            "proposal_hash": payload["read_set"]["snapshot_hash"],
+                            "verifier_version": (payload.get("verification") or {}).get("verifier_version"),
+                            "outbox_intent_count": len(intents),
+                            "outbox_action_types": [i["action_type"] for i in intents],
+                        }
+                    ),
+                    ts,
+                ),
+            )
+            payload["status"] = "COMMITTED"
+            payload["committed_state_version"] = state["state_version"]
+            c.execute(
+                "UPDATE proposals SET payload_json=?,status=? WHERE proposal_id=?",
+                (json.dumps(payload), "COMMITTED", payload["proposal_id"]),
+            )
+            response = {
+                "committed": True,
+                "state_version": state["state_version"],
+                "outbox_status": "SIMULATED_PENDING",
+                "outbox_count": len(intents),
+                "outbox_action_types": [i["action_type"] for i in intents],
+            }
+            if idempotency_key:
+                c.execute(
+                    "INSERT INTO approval_idempotency VALUES(?,?,?,?,?,?)",
+                    (
+                        payload["tenant_id"],
+                        idempotency_key,
+                        payload["proposal_id"],
+                        "APPROVE",
+                        json.dumps({"status": "COMMITTED", "proposal_id": payload["proposal_id"], **response}),
+                        ts,
+                    ),
+                )
+            c.commit()
+            return response
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
+
+    def replay(self, tenant, scenario_id):
+        with self.connection() as c:
+            state = self.get_state(tenant)
+            proposals = [
+                json.loads(x[0])
+                for x in c.execute(
+                    "SELECT payload_json FROM proposals WHERE tenant_id=? ORDER BY created_at", (tenant,)
+                )
+            ]
+            events = [
+                json.loads(x[0])
+                for x in c.execute(
+                    "SELECT payload_json FROM events WHERE tenant_id=? ORDER BY created_at", (tenant,)
+                )
+            ]
+            audits = [
+                {
+                    "event_type": x[0],
+                    "actor": json.loads(x[1]),
+                    "payload": json.loads(x[2]),
+                    "created_at": x[3],
+                    "proposal_id": x[4],
+                }
+                for x in c.execute(
+                    "SELECT event_type,actor_json,payload_json,created_at,proposal_id FROM audit WHERE tenant_id=? ORDER BY created_at",
+                    (tenant,),
+                )
+            ]
+            outbox = [
+                {
+                    "proposal_id": x[0],
+                    "action_type": x[1],
+                    "status": x[2],
+                    "payload": json.loads(x[3]),
+                    "created_at": x[4],
+                }
+                for x in c.execute(
+                    "SELECT proposal_id,action_type,status,payload_json,created_at FROM outbox WHERE tenant_id=? ORDER BY created_at",
+                    (tenant,),
+                )
+            ]
+            return {
+                "scenario_id": scenario_id,
+                "state": state,
+                "proposals": proposals,
+                "events": events,
+                "audit": audits,
+                "outbox": outbox,
+            }
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
