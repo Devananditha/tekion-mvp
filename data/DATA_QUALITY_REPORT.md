@@ -12,10 +12,10 @@
 | S-MATH-01 golden fixture | Preserved untouched (`data/scenario.json`, `currency: USD`) |
 | `generator_version` | `1.0.0` |
 | Hero `seed` | `20261125` |
-| `config_hash` | `0114531fae3cda0a98648c1e9e49b17da78ef2f390f0132535115baaad20ca64` |
-| Hero `dataset_hash` | `7ed0ccb924e82ac701430e88c6a84cd1f487c645e9a3ac2d8f9a67326b510c86` |
+| `config_hash` | `98bbbd68d8ebb45262041e72c6f55b335dba1f9a654434bb65c3f67f710ebbc7` |
+| Hero `dataset_hash` | `67329a1ba1d5e3bc80c7b6b9dd4249c997d8054ed3c357a0e6f8be0a313c69c3` |
 | Year `seed` (`300` working days) | `20260101` |
-| Year `dataset_hash` | `78f9dcc5c76346e4250bcaa91d89789d5833bd99d7a390b3f4b2df5512b0e7e6` |
+| Year `dataset_hash` | `ad18aec95ba281219a26844b02162d078f8724f3bc6982624264d0746c7b2b3b` |
 | Quality gate verdict | **PASS (0 errors)** |
 
 ## BLR-HERO-01 Entity & Gate Counts

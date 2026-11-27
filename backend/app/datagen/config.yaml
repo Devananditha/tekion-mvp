@@ -104,7 +104,7 @@ capacity:
       - {id: "B-04", name: "General Bay 4", capabilities: ["standard", "general", "service", "brakes", "suspension"], lift_capacity_kg: 3800, equipment: ["diagnostic", "brake-bleeder", "strut-press"], online: true}
       - {id: "B-05", name: "General Bay 5", capabilities: ["standard", "general", "service", "running", "electrical", "diagnostics"], lift_capacity_kg: 3500, equipment: ["diagnostic", "general-lift"], online: true}
       - {id: "B-06", name: "General Bay 6", capabilities: ["standard", "general", "service", "running", "brakes"], lift_capacity_kg: 3500, equipment: ["diagnostic", "brake-bleeder"], online: true}
-      - {id: "B-07", name: "General Bay 7", capabilities: ["standard", "general", "service", "running", "diagnostics"], lift_capacity_kg: 3800, equipment: ["diagnostic", "general-lift"], online: true}
+      - {id: "B-07", name: "General Bay 7", capabilities: ["standard", "general", "service", "running", "electrical", "diagnostics"], lift_capacity_kg: 3800, equipment: ["diagnostic", "general-lift"], online: true}
       - {id: "B-08", name: "Heavy & HV Diagnostic Bay", capabilities: ["standard", "heavy", "electrical", "diagnostics", "awd"], lift_capacity_kg: 5000, equipment: ["diagnostic", "high-voltage-isolation", "awd-lift"], online: true}
       - {id: "B-09", name: "Alignment & Tyre Bay", capabilities: ["standard", "tyres", "alignment"], lift_capacity_kg: 3000, equipment: ["tyre-machine", "wheel-aligner"], online: true}
       - {id: "B-10", name: "Express Service Bay", capabilities: ["standard", "express", "general", "service"], lift_capacity_kg: 2600, equipment: ["express-rack", "diagnostic"], online: true}
@@ -127,7 +127,7 @@ capacity:
       - {id: "T-12", name: "M. Shetty", skills: ["electrical", "diagnostics", "running"], certifications: ["high-voltage-safe"], available_from: 480, available_to: 1080}
       - {id: "T-13", name: "G. Joshi", skills: ["general", "service", "running"], certifications: ["basic"], available_from: 480, available_to: 1080}
       - {id: "T-14", name: "H. Patel", skills: ["brakes", "suspension", "general"], certifications: ["brake-certified"], available_from: 480, available_to: 1080}
-      - {id: "T-15", name: "L. Subramanian", skills: ["diagnostics", "electrical", "service"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-15", name: "L. Subramanian", skills: ["diagnostics", "electrical", "service"], certifications: ["basic", "high-voltage-safe"], available_from: 480, available_to: 1080}
       - {id: "T-16", name: "T. Murthy", skills: ["general", "service", "express"], certifications: ["basic"], available_from: 480, available_to: 1080}
 
 throughput_and_mix:

@@ -216,20 +216,23 @@ def _find_slot(
     raise RuntimeError(f"No valid schedule slot found for duration={duration_min}, skills={skills}")
 
 
-def _build_parts_and_stock(config: dict) -> tuple[dict[str, dict], list[dict]]:
+def _build_parts_and_stock(config: dict, *, part_delay_active: bool = True) -> tuple[dict[str, dict], list[dict]]:
+    awd_on_hand = 0 if part_delay_active else 2
+    awd_status = "DELAYED" if part_delay_active else "IN_STOCK"
+    awd_ready = 780 if part_delay_active else 480
     parts_meta = [
         ("PART-BLR-SERV-KIT", "Periodic Maintenance Filter & Oil Kit", "FIT-GRP-SERV-STD", 1, 48, 12, 1650.0, "Z-A1"),
         ("PART-BLR-ENG-MOUNT", "Hydraulic Engine Mount & Belt Kit", "FIT-GRP-ENG-M2", 1, 14, 5, 2950.0, "Z-B2"),
         ("PART-BLR-BRAKE-CAL", "Front Ventilated Caliper & Pad Set", "FIT-GRP-BRK-C4", 1, 10, 4, 3400.0, "Z-B3"),
         ("PART-BLR-HV-RELAY", "HV Auxiliary Isolation Relay Module", "FIT-GRP-HV-R9", 1, 8, 3, 4200.0, "Z-C1"),
         ("PART-BLR-ALIGN-CAM", "Camber Eccentric Bolt & Valve Kit", "FIT-GRP-ALN-V1", 1, 22, 6, 950.0, "Z-A4"),
-        ("PART-BLR-AWD-SOL", "AWD Transfer-Case Actuator Solenoid", "FIT-GRP-AWD-CT2", 1, 0, 2, 6800.0, "Z-H1"),
+        ("PART-BLR-AWD-SOL", "AWD Transfer-Case Actuator Solenoid", "FIT-GRP-AWD-CT2", 1, awd_on_hand, 2, 6800.0, "Z-H1"),
     ]
     parts: dict[str, dict] = {}
     stock: list[dict] = []
     for idx, (pid, pname, fitment, qty, on_hand, min_stk, unit_cost, zone) in enumerate(parts_meta, start=1):
-        status = "DELAYED" if on_hand == 0 else "IN_STOCK"
-        ready_at = 780 if on_hand == 0 else 480
+        status = awd_status if pid == "PART-BLR-AWD-SOL" else "IN_STOCK"
+        ready_at = awd_ready if pid == "PART-BLR-AWD-SOL" else 480
         parts[pid] = {
             "part_id": pid,
             "part_name": pname,
@@ -239,7 +242,7 @@ def _build_parts_and_stock(config: dict) -> tuple[dict[str, dict], list[dict]]:
             "quantity": qty,
             "on_hand": on_hand,
             "min_stock": min_stk,
-            "stock_version": 3 if on_hand == 0 else 1,
+            "stock_version": 3 if pid == "PART-BLR-AWD-SOL" else 1,
             "ready_at": ready_at,
             "status": status,
             "unit_cost_inr": unit_cost,
@@ -453,7 +456,7 @@ def build_day(
     rooftop = cfg["rooftop"]
     bays = [{**deepcopy(b), "evidence_tag": cfg["capacity"]["bays"]["evidence_tag"], "version": 1} for b in cfg["capacity"]["bays"]["inventory"]]
     technicians = [{**deepcopy(t), "evidence_tag": cfg["capacity"]["technicians"]["evidence_tag"], "version": 1} for t in cfg["capacity"]["technicians"]["roster"]]
-    parts, stock = _build_parts_and_stock(cfg)
+    parts, stock = _build_parts_and_stock(cfg, part_delay_active=(hero_mode or disruption_family == "PARTS_DELAY"))
 
     total_ros = int(ro_count if ro_count is not None else cfg["throughput_and_mix"]["ro_per_weekday_base"]["value"])
     mix_cfg = cfg["throughput_and_mix"]["ro_mix"]
@@ -560,8 +563,12 @@ def build_day(
             }
         )
 
-    # Schedule critical/heavy bookings first so fixed B-08 hero intervals never collide with earlier ROs.
-    scheduling_order = sorted(ro_blueprints, key=lambda r: (0 if r["is_hero_crit"] else 1, 0 if r["cat"] == "heavy_awd" else 1, r["idx"]))
+    # Schedule critical/heavy and specialised bays first so general periodic work does not starve specialised bays.
+    cat_rank = {"heavy_awd": 1, "electrical_diagnostic": 2, "tyre_alignment": 3, "brake_suspension": 4, "running_repair": 5, "periodic_service": 6}
+    scheduling_order = sorted(
+        ro_blueprints,
+        key=lambda r: (0 if r["is_hero_crit"] else cat_rank.get(r["cat"], 5), r["idx"]),
+    )
     built_by_idx: dict[int, tuple[dict, dict, list[dict]]] = {}
 
     for bp in scheduling_order:
@@ -624,6 +631,8 @@ def build_day(
                         tick_minutes=tick_minutes,
                     )
                     op_status = "SCHEDULED"
+                    # Hold B-08 continuously across the immobilised bay gap so other ROs cannot use B-08 mid-wait.
+                    busy_bay["B-08"].append((ro_ops[0]["start_min"], e_min))
             else:
                 pref_t = "T-12" if (hero_mode and cat == "electrical_diagnostic" and idx > 14 and "T-12" in {t["id"] for t in technicians}) else None
                 try:
@@ -778,8 +787,8 @@ def build_day(
         )
     if disruption_family == "BAY_OUTAGE":
         bay_lo, bay_hi = cfg["disruption_model"]["bay_outage_interval_days"]["duration_min_range"]
-        outage_dur = _round_tick(rng.randint(bay_lo, bay_hi), tick_minutes, 120)
-        outage_bay = "B-08"
+        outage_dur = _round_tick(rng.randint(bay_lo, min(bay_hi, 300)), tick_minutes, 120)
+        outage_bay = "B-05"
         disruptions.append(
             {
                 "event_id": f"EVT-BLR-BAY-{seed}",

@@ -17,15 +17,24 @@ from app.domain.models import (
 )
 from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
+from app.services.baselines import run_baseline_comparison
 from app.services.ledger import (
     compute_india_rooftop_model,
+    objective_components_summary,
     orders_to_baseline_actions,
     reconcile_decision_ledger,
+    scenario_currency,
 )
 from app.services.readiness import evaluate_all
 from app.services.recovery import create_recovery
-from app.services.store import Store, detect_read_set_mismatches
+from app.services.store import KNOWN_SCENARIOS, Store, detect_read_set_mismatches
 from app.services.verifier import verify_actions
+
+ROLE_FREIGHT_LIMITS_INR: dict[str, float] = {
+    "workshop_controller": 1500.0,
+    "service_manager": 12000.0,
+    "fixed_ops_director": 50000.0,
+}
 
 
 def actor_context(
@@ -150,8 +159,9 @@ def create_app(store: Store | None = None) -> FastAPI:
             )
         proposal_id = str(uuid4())
         source_ids = [d["event_id"] for d in state.get("disruptions", [])] or ["EVT-SOLENOID-DELAY"]
+        selected_supplier = result.get("selected_supplier")
         body = ProposalCreate(
-            supplier_id=result["selected_supplier"]["supplier_id"],
+            supplier_id=selected_supplier["supplier_id"] if selected_supplier else None,
             source_event_ids=source_ids,
             actions=result["actions"],
         )
@@ -324,18 +334,34 @@ def create_app(store: Store | None = None) -> FastAPI:
                 403,
                 detail={"code": "AUTHORITY_DENIED", "message": "Role cannot approve schedule changes"},
             )
-        freight_usd = float(
-            ((proposal.get("recovery") or {}).get("selected_supplier") or {}).get("freight", 0.0)
+        selected_sup = (proposal.get("recovery") or {}).get("selected_supplier") or {}
+        snap_currency = (
+            (proposal.get("baseline_snapshot") or {}).get("currency")
+            or (proposal.get("recovery") or {}).get("currency")
+            or ("INR" if "freight_inr" in selected_sup else "USD")
         )
-        authority_limit = ROLE_FREIGHT_LIMITS[actor.role]
-        if body.decision == "APPROVE" and freight_usd > authority_limit:
-            raise HTTPException(
-                403,
-                detail={
-                    "code": "SPENDING_LIMIT_EXCEEDED",
-                    "message": f"Supplier freight ${freight_usd:.2f} exceeds {actor.role} limit ${authority_limit:.2f}",
-                },
-            )
+        if snap_currency == "INR":
+            freight_amount = float(selected_sup.get("freight_inr", selected_sup.get("freight", 0.0)))
+            authority_limit = ROLE_FREIGHT_LIMITS_INR[actor.role]
+            if body.decision == "APPROVE" and freight_amount > authority_limit:
+                raise HTTPException(
+                    403,
+                    detail={
+                        "code": "SPENDING_LIMIT_EXCEEDED",
+                        "message": f"Supplier freight ₹{freight_amount:.2f} exceeds {actor.role} limit ₹{authority_limit:.2f}",
+                    },
+                )
+        else:
+            freight_amount = float(selected_sup.get("freight", 0.0))
+            authority_limit = ROLE_FREIGHT_LIMITS[actor.role]
+            if body.decision == "APPROVE" and freight_amount > authority_limit:
+                raise HTTPException(
+                    403,
+                    detail={
+                        "code": "SPENDING_LIMIT_EXCEEDED",
+                        "message": f"Supplier freight ${freight_amount:.2f} exceeds {actor.role} limit ${authority_limit:.2f}",
+                    },
+                )
 
         approval_ts = datetime.now(timezone.utc).isoformat()
         if body.decision == "REJECT":
@@ -403,10 +429,31 @@ def create_app(store: Store | None = None) -> FastAPI:
             "verification": verification.model_dump(mode="json") if verification else None,
         }
 
+    @app.get("/api/v1/scenarios")
+    def list_scenarios(actor: Actor = Depends(actor_context)):
+        return store.list_scenarios(actor.tenant_id)
+
+    @app.get("/api/v1/baselines/compare")
+    def compare_baselines(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        baseline_state = store.get_baseline_state(actor.tenant_id)
+        committed = store.get_latest_committed_proposal(actor.tenant_id)
+        eval_snapshot = (committed.get("baseline_snapshot") or baseline_state) if committed else state
+        return run_baseline_comparison(eval_snapshot, baseline_state=baseline_state)
+
     @app.get("/api/v1/replay/{scenario_id}")
     def replay(scenario_id: str, actor: Actor = Depends(actor_context)):
-        if scenario_id != SCENARIO_ID:
+        if scenario_id not in KNOWN_SCENARIOS:
             raise HTTPException(404, detail={"code": "SCENARIO_NOT_FOUND", "message": "Unknown synthetic scenario"})
+        active_id = store.get_state(actor.tenant_id).get("scenario_id", SCENARIO_ID)
+        if scenario_id != active_id:
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "SCENARIO_MISMATCH",
+                    "message": f"Active scenario is {active_id}; reset demo to {scenario_id} before replaying",
+                },
+            )
         trace = store.replay(actor.tenant_id, scenario_id)
         trace["ledger"] = _reconcile_current_ledger(store, actor.tenant_id)
         return trace
@@ -414,13 +461,51 @@ def create_app(store: Store | None = None) -> FastAPI:
     @app.get("/api/v1/metrics")
     def metrics(actor: Actor = Depends(actor_context)):
         state = store.get_state(actor.tenant_id)
+        currency = scenario_currency(state)
         ledger = _reconcile_current_ledger(store, actor.tenant_id)
         base = ledger["baseline"]
         rec = ledger["recovered"]
         delta = ledger["delta"]
+        active_bays = len([b for b in state.get("bays", []) if b.get("online", True)])
+        if currency == "INR":
+            return {
+                "scenario_id": state.get("scenario_id", "BLR-HERO-01"),
+                "evidence": state.get("evidence_label", "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE"),
+                "currency": "INR",
+                "original_promise_min": rec["critical_promise_min"],
+                "original_promise_tick": rec["critical_promise_tick"],
+                "baseline_completion_min": base["critical_completion_min"],
+                "baseline_completion_tick": base["critical_completion_tick"],
+                "recovered_completion_min": rec["critical_completion_min"],
+                "recovered_completion_tick": rec["critical_completion_tick"],
+                "completion_earlier_min": delta["completion_earlier_min"],
+                "completion_earlier_ticks": delta["completion_earlier_ticks"],
+                "minutes_early_vs_promise": rec["minutes_early_vs_promise"],
+                "heavy_bay_blocked_before_min": base["heavy_bay_blocked_min"],
+                "heavy_bay_blocked_after_min": rec["heavy_bay_blocked_min"],
+                "heavy_bay_blocked_avoided_min": delta["heavy_bay_blocked_avoided_min"],
+                "hotshot_freight_inr": rec["freight_inr"],
+                "baseline_gross_inr": base["gross_inr"],
+                "baseline_lateness_inr": base["lateness_inr"],
+                "baseline_objective_inr": base["net_objective_inr"],
+                "recovered_gross_inr": rec["gross_inr"],
+                "recovered_lateness_inr": rec["lateness_inr"],
+                "recovered_objective_inr": rec["net_objective_inr"],
+                "objective_delta_inr": delta["net_objective_delta_inr"],
+                "active_ro_count": rec["total_orders"],
+                "active_bay_count": active_bays,
+                "on_time_promise_pct_before": base["on_time_promise_pct"],
+                "on_time_promise_pct_after": rec["on_time_promise_pct"],
+                "bay_utilization_pct_before": base["bay_utilization_pct"],
+                "bay_utilization_pct_after": rec["bay_utilization_pct"],
+                "state_version": state["state_version"],
+                "objective_components": objective_components_summary(ledger),
+                "ledger": ledger,
+            }
+
         india_model = compute_india_rooftop_model()
         return {
-            "scenario_id": SCENARIO_ID,
+            "scenario_id": state.get("scenario_id", SCENARIO_ID),
             "evidence": "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE",
             "currency": "USD objective only",
             "original_promise_min": rec["critical_promise_min"],
@@ -444,7 +529,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "recovered_objective_usd": rec["net_objective_usd"],
             "objective_delta_usd": delta["net_objective_delta_usd"],
             "active_ro_count": rec["total_orders"],
-            "active_bay_count": len([b for b in state.get("bays", []) if b.get("online", True)]),
+            "active_bay_count": active_bays,
             "on_time_promise_pct_before": base["on_time_promise_pct"],
             "on_time_promise_pct_after": rec["on_time_promise_pct"],
             "bay_utilization_pct_before": base["bay_utilization_pct"],
@@ -453,6 +538,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "annual_rooftop_value_inr": india_model["annual_rooftop_value_inr"],
             "annual_recovery_only_inr": india_model["annual_recovery_only_inr"],
             "financial_model_label": india_model["financial_model_label"],
+            "objective_components": objective_components_summary(ledger),
             "ledger": ledger,
             "india_model": india_model,
         }
@@ -465,11 +551,14 @@ def create_app(store: Store | None = None) -> FastAPI:
             raise HTTPException(422, detail={"code": "ARENA_SETUP_FAILED", "message": str(exc)}) from exc
 
     @app.post("/api/v1/demo/reset")
-    def reset_demo(actor: Actor = Depends(actor_context)):
-        state = store.reset_demo(actor.tenant_id)
+    def reset_demo(scenario_id: str = SCENARIO_ID, actor: Actor = Depends(actor_context)):
+        if scenario_id not in KNOWN_SCENARIOS:
+            raise HTTPException(404, detail={"code": "SCENARIO_NOT_FOUND", "message": f"Unknown scenario {scenario_id!r}"})
+        state = store.reset_demo(actor.tenant_id, scenario_id)
         return {
             "status": "RESET",
-            "scenario_id": SCENARIO_ID,
+            "scenario_id": state.get("scenario_id", scenario_id),
+            "currency": scenario_currency(state),
             "state_version": state["state_version"],
             "state": {**state, "readiness": evaluate_all(state)},
         }

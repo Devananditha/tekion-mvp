@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from app.domain.models import CONSTRAINT_NAMES, ConstraintResult, VerificationResult
 from app.domain.scenario import snapshot_hash
+from app.services.ledger import iter_schedulable_units, resource_disruption_windows
 
 
 def _overlaps(items: list[dict]) -> list[str]:
@@ -33,6 +34,10 @@ def _overlaps(items: list[dict]) -> list[str]:
     return violations
 
 
+def _windows_overlap(a_start: int, a_end: int, b_start: int, b_end: int) -> bool:
+    return a_start < b_end and b_start < a_end
+
+
 def verify_actions(
     proposal_id: str,
     actions: list[dict],
@@ -44,6 +49,10 @@ def verify_actions(
     bays = {x["id"]: x for x in state["bays"]}
     orders = {x["id"]: x for x in state["repair_orders"]}
     offers = {x["supplier_id"]: x for x in state["supplier_offers"]}
+    units = {u["operation_id"]: u for u in iter_schedulable_units(state)}
+    multi_op_mode = bool(state.get("operations"))
+    tech_outages, bay_outages = resource_disruption_windows(state)
+
     errors: dict[str, list[str]] = {f"C{i}": [] for i in range(1, 8)}
 
     if not actions:
@@ -58,50 +67,55 @@ def verify_actions(
         if op_id in seen_ops:
             errors["C3"].append(f"Duplicate operation {op_id}")
         seen_ops.add(op_id)
-        if ro_id in seen_ros:
+        if not multi_op_mode and ro_id in seen_ros:
             errors["C3"].append(f"Duplicate repair order {ro_id}")
         seen_ros.add(ro_id)
         by_op[op_id] = a
 
+        unit = units.get(op_id)
         order = orders.get(ro_id)
-        if not order:
-            errors["C3"].append(f"Unknown repair order {ro_id} in snapshot")
+        if not order or not unit or unit["repair_order_id"] != ro_id:
+            errors["C3"].append(f"Unknown repair order/operation {ro_id}/{op_id} in snapshot")
             continue
         if int(a["start_min"]) < 0 or int(a["end_min"]) <= int(a["start_min"]):
             errors["C5"].append(f"{op_id}: invalid interval [{a['start_min']}, {a['end_min']})")
-        if int(a["end_min"]) - int(a["start_min"]) != int(order["duration_min"]):
+        if int(a["end_min"]) - int(a["start_min"]) != int(unit["duration_min"]):
             errors["C3"].append(
-                f"{op_id}: duration {int(a['end_min']) - int(a['start_min'])} != expected {order['duration_min']}"
+                f"{op_id}: duration {int(a['end_min']) - int(a['start_min'])} != expected {unit['duration_min']}"
             )
+
+    missing_ops = set(units.keys()) - seen_ops
+    for missing_op in sorted(missing_ops):
+        errors["C3"].append(f"Missing scheduled operation {missing_op}")
 
     missing_ros = set(orders.keys()) - seen_ros
     for missing_ro in sorted(missing_ros):
-        errors["C3"].append(f"Missing scheduled operation for {missing_ro}")
+        errors["C3"].append(f"Missing scheduled operations for {missing_ro}")
 
-    # C1: skill and certification (rebuilt from authoritative order snapshot, never trusted from action).
+    # C1: skill and certification (rebuilt from authoritative unit snapshot).
     for a in actions:
-        order = orders.get(a["repair_order_id"])
-        if not order:
+        unit = units.get(a["operation_id"])
+        if not unit:
             continue
         tech = techs.get(a["technician_id"])
         if not tech:
             errors["C1"].append(f"Unknown technician {a['technician_id']}")
             continue
-        needed_skills = set(order.get("required_skills", []))
+        needed_skills = set(unit.get("required_skills", []))
         if not needed_skills.issubset(set(tech.get("skills", []))):
             errors["C1"].append(f"{a['operation_id']}: technician lacks required skill")
-        required_certs = set(order.get("required_certifications", []))
+        required_certs = set(unit.get("required_certifications", []))
         if not required_certs.issubset(set(tech.get("certifications", []))):
             errors["C1"].append(f"{a['operation_id']}: technician lacks required certification")
 
-    # C2: parts readiness (rebuilt from authoritative order & part state).
+    # C2: parts readiness (rebuilt from authoritative unit & part state).
     chosen = offers.get(supplier_id) if supplier_id else None
     for a in actions:
-        order = orders.get(a["repair_order_id"])
-        if not order:
+        unit = units.get(a["operation_id"])
+        if not unit:
             continue
-        req_quantities = order.get("required_part_quantities", {})
-        for part_id in order.get("required_parts", []):
+        req_quantities = unit.get("required_part_quantities", {})
+        for part_id in unit.get("required_parts", []):
             part = state.get("parts", {}).get(part_id)
             if (
                 not part
@@ -127,41 +141,47 @@ def verify_actions(
                     ready_at = int(chosen.get("eta_p50", chosen.get("eta_p90", ready_at)))
             elif part.get("status") not in {"READY", "IN_STOCK", "DELAYED"}:
                 errors["C2"].append(f"{a['operation_id']}: part {part_id} status {part.get('status')} is unavailable")
-            if int(a["start_min"]) < ready_at:
+            if unit.get("status") != "COMPLETED" and int(a["start_min"]) < ready_at:
                 errors["C2"].append(
                     f"{a['operation_id']}: part {part_id} ready at {ready_at}, operation starts at {a['start_min']}"
                 )
 
-    # C3: precedence (rebuilt from authoritative order dependencies).
+    # C3: precedence (rebuilt from authoritative operation dependencies).
     for a in actions:
-        order = orders.get(a["repair_order_id"])
-        if not order:
+        unit = units.get(a["operation_id"])
+        if not unit:
             continue
-        for dep in order.get("dependencies", []):
+        for dep in unit.get("dependencies", []):
             prior = by_op.get(dep)
             if not prior or int(prior["end_min"]) > int(a["start_min"]):
                 errors["C3"].append(f"{a['operation_id']}: dependency {dep} is missing or unfinished")
 
-    # C4: bay capabilities, lift capacity, and equipment (rebuilt from authoritative order).
+    # C4: bay capabilities, lift capacity, equipment, and bay outage windows.
     for a in actions:
-        order = orders.get(a["repair_order_id"])
-        if not order:
+        unit = units.get(a["operation_id"])
+        if not unit:
             continue
         bay = bays.get(a["bay_id"])
         if not bay or not bay.get("online"):
             errors["C4"].append(f"{a['operation_id']}: bay unavailable")
             continue
-        needed = set(order.get("required_skills", []))
+        needed = set(unit.get("required_skills", []))
         if not needed.issubset(set(bay.get("capabilities", []))):
             if not (needed == {"general"} and "standard" in bay.get("capabilities", [])):
                 errors["C4"].append(f"{a['operation_id']}: bay lacks capability {sorted(needed)}")
-        if int(bay.get("lift_capacity_kg", 0)) < int(order.get("required_lift_capacity_kg", 0)):
+        if int(bay.get("lift_capacity_kg", 0)) < int(unit.get("required_lift_capacity_kg", 0)):
             errors["C4"].append(f"{a['operation_id']}: bay lift capacity is insufficient")
-        missing_equipment = set(order.get("required_equipment", [])) - set(bay.get("equipment", []))
+        missing_equipment = set(unit.get("required_equipment", [])) - set(bay.get("equipment", []))
         if missing_equipment:
             errors["C4"].append(f"{a['operation_id']}: bay equipment missing {sorted(missing_equipment)}")
+        if unit.get("status") != "COMPLETED":
+            for out_start, out_end in bay_outages.get(a["bay_id"], []):
+                if _windows_overlap(int(a["start_min"]), int(a["end_min"]), out_start, out_end):
+                    errors["C4"].append(
+                        f"{a['operation_id']}: overlaps bay {a['bay_id']} outage [{out_start}, {out_end})"
+                    )
 
-    # C5: operating calendar (including approved overtime & working days) and technician shift.
+    # C5: operating calendar, working days, technician shift, and technician absence windows.
     calendar = state["operating_calendar"]
     effective_close = int(
         calendar.get("overtime_close_min", calendar["close_min"])
@@ -170,8 +190,8 @@ def verify_actions(
     )
     working_days = set(calendar.get("working_days", [0, 1, 2, 3, 4, 5]))
     for a in actions:
-        order = orders.get(a["repair_order_id"], {})
-        if order.get("scheduled_day") is not None and order["scheduled_day"] not in working_days:
+        unit = units.get(a["operation_id"], {})
+        if unit.get("scheduled_day") is not None and unit["scheduled_day"] not in working_days:
             errors["C5"].append(f"{a['operation_id']}: outside operating working days")
         tech = techs.get(a["technician_id"])
         if not tech:
@@ -180,6 +200,12 @@ def verify_actions(
             errors["C5"].append(f"{a['operation_id']}: outside operating calendar")
         if int(a["start_min"]) < int(tech["available_from"]) or int(a["end_min"]) > int(tech["available_to"]):
             errors["C5"].append(f"{a['operation_id']}: outside technician shift")
+        if unit.get("status") != "COMPLETED":
+            for abs_start, abs_end in tech_outages.get(a["technician_id"], []):
+                if _windows_overlap(int(a["start_min"]), int(a["end_min"]), abs_start, abs_end):
+                    errors["C5"].append(
+                        f"{a['operation_id']}: overlaps technician {a['technician_id']} absence [{abs_start}, {abs_end})"
+                    )
 
     # C6/C7: independent O(N log N) sweep-line checks for technician and bay exclusivity.
     tech_rows = [
@@ -191,23 +217,39 @@ def verify_actions(
         }
         for a in actions
     ]
-    bay_rows = []
+    bay_rows: list[dict] = []
+    actions_by_ro: dict[str, list[dict]] = defaultdict(list)
     for a in actions:
-        order = orders.get(a["repair_order_id"], {})
-        phys_state = order.get("physical_state", a.get("physical_state"))
-        occ_start = int(a["start_min"])
-        if phys_state == "IMMOBILISED" and order.get("bay_occupied_since_min") is not None:
-            occ_start = min(occ_start, int(order["bay_occupied_since_min"]))
+        actions_by_ro[a["repair_order_id"]].append(a)
         bay_rows.append(
             {
                 "resource_id": a["bay_id"],
-                "start_min": occ_start,
-                "end_min": a["end_min"],
+                "start_min": int(a["start_min"]),
+                "end_min": int(a["end_min"]),
                 "operation_id": a["operation_id"],
             }
         )
     errors["C6"].extend(_overlaps(tech_rows))
     errors["C7"].extend(_overlaps(bay_rows))
+
+    # C7 immobilised hold: immobilised RO blocks its occupied bay across its entire span against OTHER ROs.
+    for ro_id, order in orders.items():
+        if order.get("physical_state") != "IMMOBILISED":
+            continue
+        ro_acts = actions_by_ro.get(ro_id, [])
+        if not ro_acts:
+            continue
+        ro_min_s = min(int(x["start_min"]) for x in ro_acts)
+        ro_max_e = max(int(x["end_min"]) for x in ro_acts)
+        occ_start = min(ro_min_s, int(order["bay_occupied_since_min"])) if order.get("bay_occupied_since_min") is not None else ro_min_s
+        auth_bay = order.get("bay_id")
+        for other in actions:
+            if other["repair_order_id"] == ro_id:
+                continue
+            if other["bay_id"] == auth_bay and _windows_overlap(occ_start, ro_max_e, int(other["start_min"]), int(other["end_min"])):
+                errors["C7"].append(
+                    f"{auth_bay}: {ro_id}:IMMOBILISED_HOLD [{occ_start}, {ro_max_e}) overlaps {other['operation_id']}"
+                )
 
     for a in actions:
         order = orders.get(a["repair_order_id"], {})
@@ -229,7 +271,7 @@ def verify_actions(
     return VerificationResult(
         proposal_id=proposal_id,
         verdict="PASS" if not violations else "FAIL",
-        checked_state_version=state["state_version"],
+        checked_state_version=int(state.get("state_version", 1)),
         snapshot_hash=snapshot_hash(state),
         constraints=results,
         violations=violations,

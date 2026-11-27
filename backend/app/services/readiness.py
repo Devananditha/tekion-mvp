@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.domain.models import Readiness
+from app.services.ledger import resource_disruption_windows
 from app.services.recovery import eligible_supplier_offers
 
 
@@ -47,7 +48,17 @@ def classify_order(order: dict, state: dict) -> dict:
     unknown_part_reasons: list[str] = []
     blocked_reasons: list[str] = []
 
-    for part_id in order.get("required_parts", []):
+    ro_ops = [
+        op for op in state.get("operations", []) if op.get("repair_order_id") == order.get("id")
+    ]
+    checked_parts: list[str] = list(order.get("required_parts", []))
+    for op in ro_ops:
+        if op.get("status") != "COMPLETED":
+            for part_id in op.get("required_parts", []):
+                if part_id not in checked_parts:
+                    checked_parts.append(part_id)
+
+    for part_id in checked_parts:
         part = parts_map.get(part_id)
         if (
             not part
@@ -64,6 +75,9 @@ def classify_order(order: dict, state: dict) -> dict:
             blocked_reasons.append(f"Required part {part_id} is not ready")
 
     orders_by_op = {o.get("operation_id"): o for o in state.get("repair_orders", []) if o.get("operation_id")}
+    for op in state.get("operations", []):
+        if op.get("operation_id"):
+            orders_by_op.setdefault(op["operation_id"], op)
     for dep in order.get("dependencies", []):
         if dep not in orders_by_op:
             return {
@@ -112,6 +126,26 @@ def classify_order(order: dict, state: dict) -> dict:
             blocked_reasons.append("Assigned bay lacks required equipment")
 
     slack_min = int(order["promise_min"]) - int(order["end_min"])
+
+    tech_absences, bay_outages = resource_disruption_windows(state)
+    ops_to_check = (
+        [op for op in ro_ops if op.get("status") != "COMPLETED"]
+        if ro_ops
+        else ([order] if order.get("status") != "COMPLETED" else [])
+    )
+    for unit in ops_to_check:
+        u_start = int(unit.get("start_min", 0))
+        u_end = int(unit.get("end_min", 0))
+        tid = unit.get("technician_id")
+        bid = unit.get("bay_id")
+        if tid and any(u_start < w_end and w_start < u_end for w_start, w_end in tech_absences.get(tid, [])):
+            msg = f"Assigned technician {tid} unavailable during scheduled window"
+            if msg not in blocked_reasons:
+                blocked_reasons.append(msg)
+        if bid and any(u_start < w_end and w_start < u_end for w_start, w_end in bay_outages.get(bid, [])):
+            msg = f"Assigned bay {bid} out of service during scheduled window"
+            if msg not in blocked_reasons:
+                blocked_reasons.append(msg)
 
     if blocked_reasons:
         return {

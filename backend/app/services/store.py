@@ -8,15 +8,43 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from app.domain.scenario import build_scenario, snapshot_hash
+from app.domain.scenario import SCENARIO_ID, build_scenario, snapshot_hash
 
 ROOT = Path(__file__).resolve().parents[3]
 DB_PATH = Path(os.getenv("PRAVEX_DB_PATH") or str(ROOT / "data" / "pravex.db"))
+BLR_HERO_SCENARIO_ID = "BLR-HERO-01"
+KNOWN_SCENARIOS: tuple[str, ...] = (SCENARIO_ID, BLR_HERO_SCENARIO_ID)
+
+
+def load_scenario_state(scenario_id: str = SCENARIO_ID) -> dict:
+    """Load an immutable fresh copy of a registered synthetic scenario without mixing currencies."""
+    if scenario_id == SCENARIO_ID:
+        return build_scenario()
+    if scenario_id == BLR_HERO_SCENARIO_ID:
+        blr_path = ROOT / "data" / "scenarios" / "blr_hero_01.json"
+        if blr_path.exists():
+            state = json.loads(blr_path.read_text(encoding="utf-8"))
+        else:
+            from app.datagen.generator import build_hero_day
+
+            state = build_hero_day()
+        state["scenario_id"] = BLR_HERO_SCENARIO_ID
+        state["tenant_id"] = "tenant-demo"
+        state["rooftop_id"] = "roof-demo"
+        state["state_version"] = 42
+        state["tick_minutes"] = int(state.get("tick_minutes", 5))
+        state["currency"] = "INR"
+        state["evidence_label"] = "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE"
+        for op in state.get("operations", []):
+            op.setdefault("version", 1)
+        state["snapshot_hash"] = snapshot_hash(state)
+        return state
+    raise KeyError(f"Unknown synthetic scenario: {scenario_id}")
 
 
 def _entity_versions(state: dict) -> dict[str, dict[str, int]]:
     """Extract version map across all core operational entity types in the snapshot."""
-    return {
+    versions: dict[str, dict[str, int]] = {
         "technicians": {x["id"]: int(x.get("version", 1)) for x in state.get("technicians", [])},
         "bays": {x["id"]: int(x.get("version", 1)) for x in state.get("bays", [])},
         "parts": {k: int(v.get("version", 1)) for k, v in state.get("parts", {}).items()},
@@ -24,6 +52,11 @@ def _entity_versions(state: dict) -> dict[str, dict[str, int]]:
         "supplier_offers": {x["supplier_id"]: int(x.get("version", 1)) for x in state.get("supplier_offers", [])},
         "operating_calendar": {"calendar": int(state.get("operating_calendar", {}).get("version", 1))},
     }
+    if state.get("operations"):
+        versions["operations"] = {
+            x["operation_id"]: int(x.get("version", 1)) for x in state.get("operations", [])
+        }
+    return versions
 
 
 def detect_read_set_mismatches(state: dict, read_set: dict) -> list[dict]:
@@ -209,10 +242,34 @@ class Store:
                 return json.loads(row[0])
         return build_scenario()
 
-    def reset_demo(self, tenant: str = "tenant-demo") -> dict:
-        """Reset all mutable tables for the synthetic rooftop back to the clean v42 S-MATH-01 seed."""
-        state = build_scenario()
+    def list_scenarios(self, tenant: str = "tenant-demo") -> dict:
+        """Return available synthetic demo scenarios and whichever scenario is currently loaded."""
+        state = self.get_state(tenant)
+        return {
+            "active_scenario_id": state.get("scenario_id", SCENARIO_ID),
+            "scenarios": [
+                {
+                    "scenario_id": SCENARIO_ID,
+                    "label": "Stage 2 Golden Replay (USD)",
+                    "currency": "USD",
+                    "description": "4 bays, 6 technicians, 6 single-op ROs — Stage 2 canonical math fixture",
+                    "is_synthetic": True,
+                },
+                {
+                    "scenario_id": BLR_HERO_SCENARIO_ID,
+                    "label": "Metro Auto Group Rooftop #01 — Whitefield, Bengaluru (INR)",
+                    "currency": "INR",
+                    "description": "10 bays, 16 technicians, 31 multi-op ROs (67 operations) synthetic digital twin",
+                    "is_synthetic": True,
+                },
+            ],
+        }
+
+    def reset_demo(self, tenant: str = "tenant-demo", scenario_id: str = SCENARIO_ID) -> dict:
+        """Reset all mutable tables for the synthetic rooftop back to the requested clean scenario seed."""
+        state = load_scenario_state(scenario_id)
         state["tenant_id"] = tenant
+        state["snapshot_hash"] = snapshot_hash(state)
         ts = now()
         c = self.connect()
         try:
@@ -412,32 +469,74 @@ class Store:
 
             # Apply proposed schedule in the same transaction as audit and outbox intents.
             before_version = state["state_version"]
-            by_ro = {a["repair_order_id"]: a for a in payload["actions"]}
-            touched_technicians = set()
-            touched_bays = set()
-            for order in state["repair_orders"]:
-                action = by_ro.get(order["id"])
-                if action:
-                    before = (order["start_min"], order["end_min"], order["technician_id"], order["bay_id"])
-                    after = (
-                        action["start_min"],
-                        action["end_min"],
-                        action["technician_id"],
-                        action["bay_id"],
-                    )
-                    if before != after:
-                        touched_technicians.update([order["technician_id"], action["technician_id"]])
-                        touched_bays.update([order["bay_id"], action["bay_id"]])
-                    order.update(
-                        {
-                            "start_min": action["start_min"],
-                            "end_min": action["end_min"],
-                            "technician_id": action["technician_id"],
-                            "bay_id": action["bay_id"],
-                            "status": "SCHEDULED",
-                            "version": int(order.get("version", 1)) + 1,
-                        }
-                    )
+            touched_technicians: set[str] = set()
+            touched_bays: set[str] = set()
+            if state.get("operations"):
+                by_op = {a["operation_id"]: a for a in payload["actions"] if a.get("operation_id")}
+                ops_by_ro: dict[str, list[dict]] = {}
+                changed_ros: set[str] = set()
+                for op in state["operations"]:
+                    action = by_op.get(op["operation_id"])
+                    if action:
+                        before = (op["start_min"], op["end_min"], op["technician_id"], op["bay_id"])
+                        after = (
+                            action["start_min"],
+                            action["end_min"],
+                            action["technician_id"],
+                            action["bay_id"],
+                        )
+                        if before != after:
+                            touched_technicians.update([op["technician_id"], action["technician_id"]])
+                            touched_bays.update([op["bay_id"], action["bay_id"]])
+                            changed_ros.add(op["repair_order_id"])
+                        op.update(
+                            {
+                                "start_min": action["start_min"],
+                                "end_min": action["end_min"],
+                                "technician_id": action["technician_id"],
+                                "bay_id": action["bay_id"],
+                                "status": "COMPLETED" if op.get("status") == "COMPLETED" else "SCHEDULED",
+                                "version": int(op.get("version", 1)) + 1,
+                            }
+                        )
+                    ops_by_ro.setdefault(op["repair_order_id"], []).append(op)
+                for order in state["repair_orders"]:
+                    ro_ops = ops_by_ro.get(order["id"], [])
+                    if ro_ops:
+                        order["start_min"] = min(int(x["start_min"]) for x in ro_ops)
+                        order["end_min"] = max(int(x["end_min"]) for x in ro_ops)
+                        last_op = max(ro_ops, key=lambda x: (int(x["end_min"]), int(x.get("seq", 0))))
+                        order["technician_id"] = last_op["technician_id"]
+                        order["bay_id"] = last_op["bay_id"]
+                        if order.get("status") != "COMPLETED":
+                            order["status"] = "SCHEDULED"
+                        if order["id"] in changed_ros:
+                            order["version"] = int(order.get("version", 1)) + 1
+            else:
+                by_ro = {a["repair_order_id"]: a for a in payload["actions"]}
+                for order in state["repair_orders"]:
+                    action = by_ro.get(order["id"])
+                    if action:
+                        before = (order["start_min"], order["end_min"], order["technician_id"], order["bay_id"])
+                        after = (
+                            action["start_min"],
+                            action["end_min"],
+                            action["technician_id"],
+                            action["bay_id"],
+                        )
+                        if before != after:
+                            touched_technicians.update([order["technician_id"], action["technician_id"]])
+                            touched_bays.update([order["bay_id"], action["bay_id"]])
+                        order.update(
+                            {
+                                "start_min": action["start_min"],
+                                "end_min": action["end_min"],
+                                "technician_id": action["technician_id"],
+                                "bay_id": action["bay_id"],
+                                "status": "SCHEDULED",
+                                "version": int(order.get("version", 1)) + 1,
+                            }
+                        )
             for resource in state["technicians"]:
                 if resource["id"] in touched_technicians:
                     resource["version"] = int(resource.get("version", 1)) + 1

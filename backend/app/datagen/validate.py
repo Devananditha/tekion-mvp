@@ -257,15 +257,23 @@ def validate_fixture(fixture: dict) -> dict:
     if visited != len(op_map):
         errors.append("Operation dependency graph contains a cycle")
 
-    # Verify zero baseline technician or bay double-booking across generated operations.
+    # Verify zero baseline technician or bay double-booking (including immobilised bay holds).
     for resource_field, label in (("technician_id", "tech"), ("bay_id", "bay")):
-        grouped_ivs: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
+        grouped_ivs: dict[str, list[tuple[int, int, str, str]]] = defaultdict(list)
         for op in operations:
-            grouped_ivs[op[resource_field]].append((int(op["start_min"]), int(op["end_min"]), op["operation_id"]))
+            grouped_ivs[op[resource_field]].append(
+                (int(op["start_min"]), int(op["end_min"]), op["operation_id"], op["repair_order_id"])
+            )
+        if label == "bay":
+            for ro in orders:
+                if ro.get("physical_state") == "IMMOBILISED" and ro.get("bay_occupied_since_min") is not None:
+                    grouped_ivs[ro["bay_id"]].append(
+                        (int(ro["bay_occupied_since_min"]), int(ro["end_min"]), f"{ro['id']}:LOCK", ro["id"])
+                    )
         for res_id, ivs in grouped_ivs.items():
             ivs.sort()
             for a, b in zip(ivs, ivs[1:]):
-                if b[0] < a[1]:
+                if b[0] < a[1] and not (a[3] == b[3] and (":LOCK" in a[2] or ":LOCK" in b[2])):
                     errors.append(f"Baseline {label} overlap on {res_id}: {a[2]} [{a[0]},{a[1]}) vs {b[2]} [{b[0]},{b[1]})")
 
     # Supplier offers & tagged staleness checks.
