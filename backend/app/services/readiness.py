@@ -201,3 +201,218 @@ def classify_order(order: dict, state: dict) -> dict:
 
 def evaluate_all(state: dict) -> list[dict]:
     return [classify_order(o, state) for o in state.get("repair_orders", [])]
+
+
+def build_blast_radius_graph(state: dict) -> dict:
+    """Build Disruption -> RO -> Operation -> Part -> Bay -> Technician -> Promise dependency graph."""
+    readiness_by_ro = {r["repair_order_id"]: r for r in evaluate_all(state)}
+    orders = state.get("repair_orders", [])
+    ops = state.get("operations", [])
+    disruptions = state.get("disruptions", [])
+    parts = state.get("parts", {})
+    bays = {b["id"]: b for b in state.get("bays", [])}
+    techs = {t["id"]: t for t in state.get("technicians", [])}
+
+    disrupted_targets: set[str] = set()
+    disrupted_parts: set[str] = set()
+    disrupted_bays: set[str] = set()
+    disrupted_techs: set[str] = set()
+    for d in disruptions:
+        dtype = d.get("type")
+        if d.get("target"):
+            disrupted_targets.add(str(d["target"]))
+        if d.get("part_id"):
+            disrupted_parts.add(str(d["part_id"]))
+        if dtype == "BAY_OUTAGE" and d.get("target"):
+            disrupted_bays.add(str(d["target"]))
+        if dtype == "TECH_ABSENCE" and d.get("target"):
+            disrupted_techs.add(str(d["target"]))
+
+    ops_by_ro: dict[str, list[dict]] = {}
+    for op in ops:
+        ops_by_ro.setdefault(op["repair_order_id"], []).append(op)
+
+    # Identify directly disrupted or downstream contending ROs sharing impacted resources.
+    impacted_ro_ids: set[str] = set()
+    for o in orders:
+        oid = o["id"]
+        r_status = (readiness_by_ro.get(oid) or {}).get("readiness")
+        ro_ops = ops_by_ro.get(oid, [o])
+        ro_parts = set(o.get("required_parts", [])) | {
+            p for op in ro_ops for p in op.get("required_parts", [])
+        }
+        ro_bays = {o.get("bay_id")} | {op.get("bay_id") for op in ro_ops if op.get("bay_id")}
+        ro_techs = {o.get("technician_id")} | {op.get("technician_id") for op in ro_ops if op.get("technician_id")}
+        if (
+            oid in disrupted_targets
+            or r_status in {"BLOCKED", "AT_RISK", "UNKNOWN"}
+            or (ro_parts & disrupted_parts)
+            or (ro_bays & disrupted_bays)
+            or (ro_techs & disrupted_techs)
+        ):
+            impacted_ro_ids.add(oid)
+            disrupted_bays.update(b for b in ro_bays if b)
+            disrupted_techs.update(t for t in ro_techs if t)
+            disrupted_parts.update(ro_parts)
+
+    # Fallback if everything is READY: include the highest priority ROs for topology visibility.
+    if not impacted_ro_ids and orders:
+        impacted_ro_ids = {o["id"] for o in orders[:3]}
+
+    # Also include downstream ROs sharing the directly impacted bays or technicians.
+    for o in orders:
+        oid = o["id"]
+        if oid in impacted_ro_ids:
+            continue
+        ro_ops = ops_by_ro.get(oid, [o])
+        ro_bays = {o.get("bay_id")} | {op.get("bay_id") for op in ro_ops if op.get("bay_id")}
+        ro_techs = {o.get("technician_id")} | {op.get("technician_id") for op in ro_ops if op.get("technician_id")}
+        if (ro_bays & disrupted_bays) or (ro_techs & disrupted_techs):
+            impacted_ro_ids.add(oid)
+
+    nodes: dict[str, dict] = {}
+    edges: dict[str, dict] = {}
+
+    def _add_node(nid: str, kind: str, label: str, status: str, meta: dict) -> None:
+        if nid not in nodes:
+            nodes[nid] = {"id": nid, "kind": kind, "label": label, "status": status, "meta": meta}
+
+    def _add_edge(src: str, dst: str, relation: str, impact: str = "DIRECT") -> None:
+        eid = f"{src}->{dst}:{relation}"
+        if eid not in edges:
+            edges[eid] = {"id": eid, "source": src, "target": dst, "relation": relation, "impact": impact}
+
+    for d in disruptions:
+        did = f"disruption:{d['event_id']}"
+        _add_node(
+            did,
+            "disruption",
+            f"{d.get('type', 'DISRUPTION')} ({d.get('target', '')})",
+            "ACTIVE",
+            d,
+        )
+        if d.get("part_id") and d["part_id"] in parts:
+            pid = f"part:{d['part_id']}"
+            _add_edge(did, pid, "DELAYS_PART", "DIRECT")
+        if d.get("target") in {o["id"] for o in orders}:
+            _add_edge(did, f"ro:{d['target']}", "IMPACTS_RO", "DIRECT")
+        if d.get("type") == "TECH_ABSENCE" and d.get("target"):
+            _add_edge(did, f"tech:{d['target']}", "UNAVAILABLE_TECH", "DIRECT")
+        if d.get("type") == "BAY_OUTAGE" and d.get("target"):
+            _add_edge(did, f"bay:{d['target']}", "OUTAGE_BAY", "DIRECT")
+
+    blocked_op_count = 0
+    at_risk_promise_count = 0
+    for o in orders:
+        oid = o["id"]
+        if oid not in impacted_ro_ids:
+            continue
+        r_info = readiness_by_ro.get(oid, {})
+        r_state = r_info.get("readiness", "READY")
+        ro_node_id = f"ro:{oid}"
+        _add_node(
+            ro_node_id,
+            "repair_order",
+            f"{oid} · {o.get('vehicle_nameplate') or o.get('vehicle_token', oid)}",
+            r_state,
+            {
+                "priority": o.get("priority", "NORMAL"),
+                "physical_state": o.get("physical_state"),
+                "reasons": r_info.get("reasons", []),
+            },
+        )
+        prom_id = f"promise:{oid}"
+        slack_min = int(o.get("promise_min", 0)) - int(o.get("end_min", 0))
+        prom_status = "AT_RISK" if slack_min < 0 or r_state in {"BLOCKED", "AT_RISK"} else "ON_TRACK"
+        if prom_status == "AT_RISK":
+            at_risk_promise_count += 1
+        _add_node(
+            prom_id,
+            "promise",
+            f"Promise {oid}",
+            prom_status,
+            {"promise_min": o.get("promise_min"), "end_min": o.get("end_min"), "slack_min": slack_min},
+        )
+        _add_edge(ro_node_id, prom_id, "CUSTOMER_PROMISE", "DIRECT" if prom_status == "AT_RISK" else "CONTENDED")
+
+        ro_ops = ops_by_ro.get(oid) or [
+            {
+                "operation_id": o.get("operation_id") or f"OP-{oid}",
+                "repair_order_id": oid,
+                "name": o.get("description") or oid,
+                "status": o.get("status", "SCHEDULED"),
+                "start_min": o.get("start_min"),
+                "end_min": o.get("end_min"),
+                "bay_id": o.get("bay_id"),
+                "technician_id": o.get("technician_id"),
+                "required_parts": o.get("required_parts", []),
+            }
+        ]
+        for op in ro_ops:
+            opid = op["operation_id"]
+            op_node_id = f"op:{opid}"
+            op_status = op.get("status", "SCHEDULED")
+            if op_status in {"WAITING_PARTS", "BLOCKED"} or op.get("technician_id") in disrupted_techs:
+                blocked_op_count += 1
+            _add_node(
+                op_node_id,
+                "operation",
+                f"{opid} · {op.get('name', opid)}",
+                op_status,
+                {"start_min": op.get("start_min"), "end_min": op.get("end_min")},
+            )
+            _add_edge(ro_node_id, op_node_id, "HAS_OPERATION", "DIRECT")
+
+            for p_id in op.get("required_parts", []):
+                part = parts.get(p_id, {"part_id": p_id, "status": "UNKNOWN"})
+                p_node_id = f"part:{p_id}"
+                _add_node(
+                    p_node_id,
+                    "part",
+                    f"{p_id}",
+                    part.get("status", "UNKNOWN"),
+                    {"ready_at": part.get("ready_at"), "quantity": part.get("quantity")},
+                )
+                _add_edge(op_node_id, p_node_id, "REQUIRES_PART", "DIRECT")
+
+            bid = op.get("bay_id")
+            if bid:
+                bay = bays.get(bid, {"id": bid})
+                b_node_id = f"bay:{bid}"
+                _add_node(
+                    b_node_id,
+                    "bay",
+                    f"{bid} · {bay.get('bay_type', 'bay')}",
+                    "OUTAGE" if bid in disrupted_bays else ("ONLINE" if bay.get("online", True) else "OFFLINE"),
+                    {"capabilities": bay.get("capabilities", [])},
+                )
+                _add_edge(op_node_id, b_node_id, "USES_BAY", "CONTENDED")
+
+            tid = op.get("technician_id")
+            if tid:
+                tech = techs.get(tid, {"id": tid})
+                t_node_id = f"tech:{tid}"
+                _add_node(
+                    t_node_id,
+                    "technician",
+                    f"{tid} · {tech.get('name', tid)}",
+                    "ABSENT" if tid in disrupted_techs else "AVAILABLE",
+                    {"skills": tech.get("skills", [])},
+                )
+                _add_edge(op_node_id, t_node_id, "ASSIGNED_TECH", "CONTENDED")
+
+    node_list = list(nodes.values())
+    return {
+        "scenario_id": state.get("scenario_id", "S-MATH-01"),
+        "state_version": state.get("state_version", 1),
+        "nodes": node_list,
+        "edges": list(edges.values()),
+        "summary": {
+            "disrupted_ro_count": len(impacted_ro_ids),
+            "blocked_operation_count": blocked_op_count,
+            "at_risk_promise_count": at_risk_promise_count,
+            "affected_part_count": len([n for n in node_list if n["kind"] == "part"]),
+            "affected_bay_count": len([n for n in node_list if n["kind"] == "bay"]),
+            "affected_technician_count": len([n for n in node_list if n["kind"] == "technician"]),
+        },
+    }

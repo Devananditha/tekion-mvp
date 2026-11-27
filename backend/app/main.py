@@ -25,9 +25,14 @@ from app.services.ledger import (
     reconcile_decision_ledger,
     scenario_currency,
 )
-from app.services.readiness import evaluate_all
+from app.services.readiness import build_blast_radius_graph, evaluate_all
 from app.services.recovery import create_recovery
-from app.services.store import KNOWN_SCENARIOS, Store, detect_read_set_mismatches
+from app.services.store import (
+    IDENTITY_ADAPTER_LABEL,
+    KNOWN_SCENARIOS,
+    Store,
+    detect_read_set_mismatches,
+)
 from app.services.verifier import verify_actions
 
 ROLE_FREIGHT_LIMITS_INR: dict[str, float] = {
@@ -127,7 +132,11 @@ def create_app(store: Store | None = None) -> FastAPI:
     @app.get("/api/v1/state")
     def get_state(actor: Actor = Depends(actor_context)):
         state = store.get_state(actor.tenant_id)
-        return {**state, "readiness": evaluate_all(state)}
+        return {
+            **state,
+            "readiness": evaluate_all(state),
+            "identity_adapter": IDENTITY_ADAPTER_LABEL,
+        }
 
     @app.post("/api/v1/readiness/evaluate")
     def readiness(actor: Actor = Depends(actor_context)):
@@ -165,6 +174,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             source_event_ids=source_ids,
             actions=result["actions"],
         )
+        read_set = _read_set(state)
         payload = {
             "proposal_id": proposal_id,
             "proposer_id": body.proposer_id,
@@ -176,7 +186,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "source_event_ids": body.source_event_ids,
             "actions": [x.model_dump() for x in body.actions],
             "baseline_snapshot": state,
-            "read_set": _read_set(state),
+            "read_set": read_set,
             "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=body.expires_in_minutes)).isoformat(),
             "policy_version": "demo-policy/1.0",
             "status": "PROPOSED",
@@ -199,7 +209,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 "solver_status": result["solver_status"],
                 "termination_reason": result["termination_reason"],
                 "fallback_reason": result["fallback_reason"],
-                "snapshot_hash": payload["read_set"]["snapshot_hash"],
+                "snapshot_hash": read_set["snapshot_hash"],
             },
         )
         return payload
@@ -232,7 +242,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             actor.model_dump(),
             result.model_dump(mode="json"),
         )
-        return result.model_dump(mode="json")
+        return {**result.model_dump(mode="json"), "identity_adapter": IDENTITY_ADAPTER_LABEL}
 
     @app.post("/api/v1/proposals/{proposal_id}/approve")
     def approve_proposal(
@@ -246,11 +256,25 @@ def create_app(store: Store | None = None) -> FastAPI:
         if not proposal or proposal["tenant_id"] != actor.tenant_id:
             raise HTTPException(404, detail={"code": "PROPOSAL_NOT_FOUND", "message": "Proposal not found"})
         if proposal.get("rooftop_id") != actor.rooftop_id:
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "TENANT_SCOPE_DENIED",
+                actor.model_dump(),
+                {"expected_rooftop_id": proposal.get("rooftop_id"), "actor_rooftop_id": actor.rooftop_id},
+            )
             raise HTTPException(
                 403,
                 detail={"code": "TENANT_SCOPE_DENIED", "message": "Cross-rooftop proposal approval rejected"},
             )
         if proposal.get("action_type") not in ALLOWED_ACTION_TYPES:
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "ACTION_NOT_ALLOW_LISTED",
+                actor.model_dump(),
+                {"action_type": proposal.get("action_type")},
+            )
             raise HTTPException(
                 422,
                 detail={
@@ -259,6 +283,13 @@ def create_app(store: Store | None = None) -> FastAPI:
                 },
             )
         if not proposal.get("source_event_ids"):
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "MISSING_EVENT_PROVENANCE",
+                actor.model_dump(),
+                {"reason": "Proposal lacks source event provenance"},
+            )
             raise HTTPException(
                 422,
                 detail={"code": "MISSING_EVENT_PROVENANCE", "message": "Proposal lacks source event provenance"},
@@ -269,7 +300,18 @@ def create_app(store: Store | None = None) -> FastAPI:
             prior_idem = store.get_approval_idempotency(actor.tenant_id, idem_key)
             if prior_idem:
                 if prior_idem["proposal_id"] == proposal_id and prior_idem["decision"] == body.decision:
-                    return {**prior_idem["response"], "duplicate": True}
+                    return {
+                        **prior_idem["response"],
+                        "duplicate": True,
+                        "identity_adapter": IDENTITY_ADAPTER_LABEL,
+                    }
+                store.add_audit(
+                    actor.tenant_id,
+                    proposal_id,
+                    "IDEMPOTENCY_CONFLICT_REJECTED",
+                    actor.model_dump(),
+                    {"idempotency_key": idem_key, "prior_proposal_id": prior_idem["proposal_id"]},
+                )
                 raise HTTPException(
                     409,
                     detail={
@@ -279,11 +321,25 @@ def create_app(store: Store | None = None) -> FastAPI:
                 )
 
         if proposal["status"] in {"COMMITTED", "REJECTED", "STALE"}:
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "INVALID_PROPOSAL_STATE_REJECTED",
+                actor.model_dump(),
+                {"proposal_status": proposal["status"]},
+            )
             raise HTTPException(
                 409,
                 detail={"code": "INVALID_PROPOSAL_STATE", "message": f"Proposal is {proposal['status']}"},
             )
         if datetime.fromisoformat(proposal["expires_at"]) < datetime.now(timezone.utc):
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "PROPOSAL_EXPIRED_REJECTED",
+                actor.model_dump(),
+                {"expires_at": proposal["expires_at"]},
+            )
             raise HTTPException(
                 409,
                 detail={"code": "PROPOSAL_EXPIRED", "message": "Proposal expired; re-plan required"},
@@ -292,6 +348,13 @@ def create_app(store: Store | None = None) -> FastAPI:
         # Step 2 — VERIFY (for APPROVE): rebuild context server-side from claimed snapshot & run C1-C7.
         verification_snapshot = proposal.get("baseline_snapshot") or store.get_state(actor.tenant_id)
         if snapshot_hash(verification_snapshot) != proposal["read_set"]["snapshot_hash"]:
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "SNAPSHOT_HASH_MISMATCH_REJECTED",
+                actor.model_dump(),
+                {"expected_hash": proposal["read_set"]["snapshot_hash"]},
+            )
             raise HTTPException(
                 422,
                 detail={
@@ -330,6 +393,13 @@ def create_app(store: Store | None = None) -> FastAPI:
 
         # Step 3 — AUTHORISE: role allow-list, spending policy limit, human decision + reason + timestamp.
         if actor.role not in ROLE_FREIGHT_LIMITS:
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "AUTHORITY_DENIED",
+                actor.model_dump(),
+                {"role": actor.role},
+            )
             raise HTTPException(
                 403,
                 detail={"code": "AUTHORITY_DENIED", "message": "Role cannot approve schedule changes"},
@@ -344,6 +414,13 @@ def create_app(store: Store | None = None) -> FastAPI:
             freight_amount = float(selected_sup.get("freight_inr", selected_sup.get("freight", 0.0)))
             authority_limit = ROLE_FREIGHT_LIMITS_INR[actor.role]
             if body.decision == "APPROVE" and freight_amount > authority_limit:
+                store.add_audit(
+                    actor.tenant_id,
+                    proposal_id,
+                    "SPENDING_LIMIT_EXCEEDED",
+                    actor.model_dump(),
+                    {"currency": "INR", "freight_inr": freight_amount, "limit_inr": authority_limit},
+                )
                 raise HTTPException(
                     403,
                     detail={
@@ -355,6 +432,13 @@ def create_app(store: Store | None = None) -> FastAPI:
             freight_amount = float(selected_sup.get("freight", 0.0))
             authority_limit = ROLE_FREIGHT_LIMITS[actor.role]
             if body.decision == "APPROVE" and freight_amount > authority_limit:
+                store.add_audit(
+                    actor.tenant_id,
+                    proposal_id,
+                    "SPENDING_LIMIT_EXCEEDED",
+                    actor.model_dump(),
+                    {"currency": "USD", "freight_usd": freight_amount, "limit_usd": authority_limit},
+                )
                 raise HTTPException(
                     403,
                     detail={
@@ -368,6 +452,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             proposal["status"] = "REJECTED"
             proposal["approval"] = {
                 "actor": actor.model_dump(),
+                "identity_adapter": IDENTITY_ADAPTER_LABEL,
                 "decision": "REJECT",
                 "reason": body.reason,
                 "timestamp": approval_ts,
@@ -382,7 +467,12 @@ def create_app(store: Store | None = None) -> FastAPI:
                 actor.model_dump(),
                 proposal["approval"],
             )
-            reject_resp = {"status": "REJECTED", "proposal_id": proposal_id, "duplicate": False}
+            reject_resp = {
+                "status": "REJECTED",
+                "proposal_id": proposal_id,
+                "duplicate": False,
+                "identity_adapter": IDENTITY_ADAPTER_LABEL,
+            }
             if idem_key:
                 store.save_approval_idempotency(
                     actor.tenant_id, idem_key, proposal_id, "REJECT", reject_resp
@@ -391,6 +481,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
         proposal["approval"] = {
             "actor": actor.model_dump(),
+            "identity_adapter": IDENTITY_ADAPTER_LABEL,
             "decision": "APPROVE",
             "reason": body.reason,
             "timestamp": approval_ts,
@@ -406,7 +497,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             idempotency_key=idem_key,
         )
         if result.get("duplicate"):
-            return result
+            return {**result, "identity_adapter": IDENTITY_ADAPTER_LABEL}
         if not result["committed"]:
             raise HTTPException(
                 409,
@@ -417,6 +508,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                     "expected_version": result["expected_version"],
                     "actual_version": result["actual_version"],
                     "entity_mismatches": result.get("entity_mismatches", []),
+                    "rejection_audit_event_id": result.get("rejection_audit_event_id"),
                 },
             )
 
@@ -425,6 +517,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "status": "COMMITTED",
             "proposal_id": proposal_id,
             "duplicate": False,
+            "identity_adapter": IDENTITY_ADAPTER_LABEL,
             **result,
             "verification": verification.model_dump(mode="json") if verification else None,
         }
@@ -440,6 +533,19 @@ def create_app(store: Store | None = None) -> FastAPI:
         committed = store.get_latest_committed_proposal(actor.tenant_id)
         eval_snapshot = (committed.get("baseline_snapshot") or baseline_state) if committed else state
         return run_baseline_comparison(eval_snapshot, baseline_state=baseline_state)
+
+    @app.get("/api/v1/audit/verify-chain")
+    def verify_audit_chain(actor: Actor = Depends(actor_context)):
+        return store.verify_audit_chain(actor.tenant_id)
+
+    @app.post("/api/v1/outbox/reconcile")
+    def reconcile_outbox(actor: Actor = Depends(actor_context)):
+        return store.reconcile_uncertain_outbox(actor.tenant_id, actor.model_dump())
+
+    @app.get("/api/v1/blast-radius")
+    def blast_radius(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        return build_blast_radius_graph(state)
 
     @app.get("/api/v1/replay/{scenario_id}")
     def replay(scenario_id: str, actor: Actor = Depends(actor_context)):

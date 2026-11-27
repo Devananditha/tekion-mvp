@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -9,6 +10,40 @@ from pathlib import Path
 from uuid import uuid4
 
 from app.domain.scenario import SCENARIO_ID, build_scenario, snapshot_hash
+
+GENESIS_HASH = "0" * 64
+IDENTITY_ADAPTER_LABEL = "local_demo_header_adapter_not_production_auth"
+
+
+def _compute_audit_record_hash(
+    *,
+    seq: int,
+    audit_id: str,
+    tenant_id: str,
+    proposal_id: str | None,
+    event_type: str,
+    actor_json: str,
+    payload_json: str,
+    created_at: str,
+    prev_hash: str,
+) -> str:
+    """Compute deterministic SHA-256 link for one row in the local SQLite audit chain."""
+    canonical = json.dumps(
+        {
+            "seq": seq,
+            "audit_id": audit_id,
+            "tenant_id": tenant_id,
+            "proposal_id": proposal_id,
+            "event_type": event_type,
+            "actor_json": actor_json,
+            "payload_json": payload_json,
+            "created_at": created_at,
+            "prev_hash": prev_hash,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 ROOT = Path(__file__).resolve().parents[3]
 DB_PATH = Path(os.getenv("PRAVEX_DB_PATH") or str(ROOT / "data" / "pravex.db"))
@@ -199,11 +234,18 @@ class Store:
                 CREATE TABLE IF NOT EXISTS scenario_baselines (tenant_id TEXT PRIMARY KEY, baseline_json TEXT NOT NULL, created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS proposals (proposal_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, payload_json TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS events (event_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(tenant_id,idempotency_key));
-                CREATE TABLE IF NOT EXISTS audit (audit_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, proposal_id TEXT, event_type TEXT NOT NULL, actor_json TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS audit (audit_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, proposal_id TEXT, event_type TEXT NOT NULL, actor_json TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, prev_hash TEXT NOT NULL DEFAULT '', record_hash TEXT NOT NULL DEFAULT '');
                 CREATE TABLE IF NOT EXISTS outbox (outbox_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, proposal_id TEXT NOT NULL, action_type TEXT NOT NULL, idempotency_key TEXT NOT NULL UNIQUE, status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS approval_idempotency (tenant_id TEXT NOT NULL, idempotency_key TEXT NOT NULL, proposal_id TEXT NOT NULL, decision TEXT NOT NULL, response_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(tenant_id, idempotency_key));
                 """
             )
+            audit_cols = {row[1] for row in c.execute("PRAGMA table_info(audit)").fetchall()}
+            if "seq" not in audit_cols:
+                c.execute("ALTER TABLE audit ADD COLUMN seq INTEGER NOT NULL DEFAULT 0")
+            if "prev_hash" not in audit_cols:
+                c.execute("ALTER TABLE audit ADD COLUMN prev_hash TEXT NOT NULL DEFAULT ''")
+            if "record_hash" not in audit_cols:
+                c.execute("ALTER TABLE audit ADD COLUMN record_hash TEXT NOT NULL DEFAULT ''")
             if not c.execute("SELECT 1 FROM rooftop_state WHERE tenant_id='tenant-demo'").fetchone():
                 state = build_scenario()
                 ts = now()
@@ -320,12 +362,189 @@ class Store:
                 (json.dumps(payload), payload["status"], payload["proposal_id"]),
             )
 
-    def add_audit(self, tenant, proposal_id, event_type, actor, payload):
-        with self.connection() as c:
-            c.execute(
-                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
-                (str(uuid4()), tenant, proposal_id, event_type, json.dumps(actor), json.dumps(payload), now()),
+    def _append_audit_row(
+        self,
+        c,
+        *,
+        tenant_id: str,
+        proposal_id: str | None,
+        event_type: str,
+        actor: dict | str,
+        payload: dict | str,
+        created_at: str | None = None,
+        audit_id: str | None = None,
+    ) -> dict:
+        row = c.execute(
+            "SELECT seq, record_hash FROM audit WHERE tenant_id=? ORDER BY seq DESC, rowid DESC LIMIT 1",
+            (tenant_id,),
+        ).fetchone()
+        next_seq = int(row[0]) + 1 if row and int(row[0]) > 0 else 1
+        prev_hash = str(row[1]) if row and row[1] else GENESIS_HASH
+        aid = audit_id or str(uuid4())
+        ts = created_at or now()
+        actor_json = actor if isinstance(actor, str) else json.dumps(actor, sort_keys=True)
+        payload_json = payload if isinstance(payload, str) else json.dumps(payload, sort_keys=True)
+        record_hash = _compute_audit_record_hash(
+            seq=next_seq,
+            audit_id=aid,
+            tenant_id=tenant_id,
+            proposal_id=proposal_id,
+            event_type=event_type,
+            actor_json=actor_json,
+            payload_json=payload_json,
+            created_at=ts,
+            prev_hash=prev_hash,
+        )
+        c.execute(
+            "INSERT INTO audit(audit_id, tenant_id, proposal_id, event_type, actor_json, payload_json, created_at, seq, prev_hash, record_hash) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (aid, tenant_id, proposal_id, event_type, actor_json, payload_json, ts, next_seq, prev_hash, record_hash),
+        )
+        return {
+            "audit_id": aid,
+            "seq": next_seq,
+            "prev_hash": prev_hash,
+            "record_hash": record_hash,
+            "created_at": ts,
+        }
+
+    def add_audit(self, tenant, proposal_id, event_type, actor, payload) -> dict:
+        c = self.connect()
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            entry = self._append_audit_row(
+                c,
+                tenant_id=tenant,
+                proposal_id=proposal_id,
+                event_type=event_type,
+                actor=actor,
+                payload=payload,
             )
+            c.commit()
+            return entry
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
+
+    def verify_audit_chain(self, tenant: str = "tenant-demo") -> dict:
+        """Recompute SHA-256 hash chain across all persisted local SQLite audit rows."""
+        with self.connection() as c:
+            rows = c.execute(
+                "SELECT audit_id, tenant_id, proposal_id, event_type, actor_json, payload_json, created_at, seq, prev_hash, record_hash "
+                "FROM audit WHERE tenant_id=? ORDER BY seq ASC, rowid ASC",
+                (tenant,),
+            ).fetchall()
+        prev = GENESIS_HASH
+        for idx, r in enumerate(rows):
+            expected_seq = idx + 1
+            actual_seq = int(r[7])
+            actual_prev = str(r[8] or "")
+            actual_hash = str(r[9] or "")
+            recomputed = _compute_audit_record_hash(
+                seq=actual_seq,
+                audit_id=str(r[0]),
+                tenant_id=str(r[1]),
+                proposal_id=r[2],
+                event_type=str(r[3]),
+                actor_json=str(r[4]),
+                payload_json=str(r[5]),
+                created_at=str(r[6]),
+                prev_hash=actual_prev,
+            )
+            if actual_seq != expected_seq or actual_prev != prev or actual_hash != recomputed:
+                return {
+                    "valid": False,
+                    "checked_records": idx + 1,
+                    "broken_at_id": actual_seq if actual_seq > 0 else expected_seq,
+                    "broken_audit_id": str(r[0]),
+                    "head_hash": actual_hash,
+                    "expected_hash": recomputed,
+                    "scope": "local_demo_sqlite",
+                }
+            prev = actual_hash
+        return {
+            "valid": True,
+            "checked_records": len(rows),
+            "broken_at_id": None,
+            "broken_audit_id": None,
+            "head_hash": prev,
+            "scope": "local_demo_sqlite",
+        }
+
+    def outbox_digest(self, tenant: str = "tenant-demo") -> str:
+        with self.connection() as c:
+            rows = c.execute(
+                "SELECT outbox_id, proposal_id, action_type, idempotency_key, status, payload_json "
+                "FROM outbox WHERE tenant_id=? ORDER BY created_at ASC, outbox_id ASC",
+                (tenant,),
+            ).fetchall()
+        canonical = json.dumps([list(r) for r in rows], separators=(",", ":"))
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def outbox_summary(self, tenant: str = "tenant-demo") -> dict[str, int]:
+        with self.connection() as c:
+            rows = c.execute(
+                "SELECT status, COUNT(*) FROM outbox WHERE tenant_id=? GROUP BY status",
+                (tenant,),
+            ).fetchall()
+        counts = {"SIMULATED_PENDING": 0, "UNCERTAIN": 0, "RECONCILED": 0, "FAILED": 0}
+        for st, cnt in rows:
+            counts[str(st)] = int(cnt)
+        counts["total"] = sum(v for k, v in counts.items() if k != "total")
+        return counts
+
+    def reconcile_uncertain_outbox(self, tenant: str = "tenant-demo", actor: dict | None = None) -> dict:
+        actor_info = actor or {"actor_id": "outbox-reconciler", "role": "system"}
+        c = self.connect()
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            before_rows = c.execute(
+                "SELECT status, COUNT(*) FROM outbox WHERE tenant_id=? GROUP BY status", (tenant,)
+            ).fetchall()
+            before_counts = {"SIMULATED_PENDING": 0, "UNCERTAIN": 0, "RECONCILED": 0, "FAILED": 0}
+            for st, cnt in before_rows:
+                before_counts[str(st)] = int(cnt)
+            before_counts["total"] = sum(v for k, v in before_counts.items() if k != "total")
+
+            uncertain = c.execute(
+                "SELECT outbox_id FROM outbox WHERE tenant_id=? AND status='UNCERTAIN'",
+                (tenant,),
+            ).fetchall()
+            reconciled_ids = [str(r[0]) for r in uncertain]
+            if reconciled_ids:
+                c.execute(
+                    "UPDATE outbox SET status='SIMULATED_PENDING' WHERE tenant_id=? AND status='UNCERTAIN'",
+                    (tenant,),
+                )
+                self._append_audit_row(
+                    c,
+                    tenant_id=tenant,
+                    proposal_id=None,
+                    event_type="OUTBOX_UNCERTAIN_RECONCILED",
+                    actor=actor_info,
+                    payload={"reconciled_outbox_ids": reconciled_ids, "reconciled_count": len(reconciled_ids)},
+                )
+            after_rows = c.execute(
+                "SELECT status, COUNT(*) FROM outbox WHERE tenant_id=? GROUP BY status", (tenant,)
+            ).fetchall()
+            after_counts = {"SIMULATED_PENDING": 0, "UNCERTAIN": 0, "RECONCILED": 0, "FAILED": 0}
+            for st, cnt in after_rows:
+                after_counts[str(st)] = int(cnt)
+            after_counts["total"] = sum(v for k, v in after_counts.items() if k != "total")
+            c.commit()
+            return {
+                "status": "RECONCILED" if reconciled_ids else "CLEAN",
+                "reconciled_count": len(reconciled_ids),
+                "reconciled_outbox_ids": reconciled_ids,
+                "before_counts": before_counts,
+                "after_counts": after_counts,
+            }
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
 
     def get_approval_idempotency(self, tenant: str, idempotency_key: str) -> dict | None:
         with self.connection() as c:
@@ -349,12 +568,15 @@ class Store:
             )
 
     def ingest_event(self, tenant, payload):
-        with self.connection() as c:
+        c = self.connect()
+        try:
+            c.execute("BEGIN IMMEDIATE")
             old = c.execute(
                 "SELECT event_id,payload_json FROM events WHERE tenant_id=? AND idempotency_key=?",
                 (tenant, payload["idempotency_key"]),
             ).fetchone()
             if old:
+                c.commit()
                 return {"duplicate": True, "event": json.loads(old[1])}
             event = {**payload, "event_id": str(uuid4()), "tenant_id": tenant}
             c.execute(
@@ -369,19 +591,21 @@ class Store:
                 "UPDATE rooftop_state SET state_json=?,updated_at=? WHERE tenant_id=?",
                 (json.dumps(state), now(), tenant),
             )
-            c.execute(
-                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
-                (
-                    str(uuid4()),
-                    tenant,
-                    None,
-                    "EVENT_INGESTED",
-                    json.dumps({"actor_id": "source-adapter", "role": "system"}),
-                    json.dumps(event),
-                    now(),
-                ),
+            self._append_audit_row(
+                c,
+                tenant_id=tenant,
+                proposal_id=None,
+                event_type="EVENT_INGESTED",
+                actor={"actor_id": "source-adapter", "role": "system"},
+                payload=event,
             )
+            c.commit()
             return {"duplicate": False, "event": event, "state_version": state["state_version"]}
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
 
     def _insert_outbox_intent(self, c, tenant_id: str, proposal_id: str, intent: dict, created_at: str) -> None:
         c.execute(
@@ -430,25 +654,19 @@ class Store:
             entity_mismatches = detect_read_set_mismatches(state, payload["read_set"])
 
             if state["state_version"] != expected or entity_mismatches:
-                c.execute(
-                    "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
-                    (
-                        str(uuid4()),
-                        payload["tenant_id"],
-                        payload["proposal_id"],
-                        "STALE_COMMIT_REJECTED",
-                        json.dumps(actor),
-                        json.dumps(
-                            {
-                                "expected_version": expected,
-                                "actual_version": state["state_version"],
-                                "entity_mismatches": entity_mismatches,
-                                "reason": "STALE_READ_SET",
-                                "occ_code": "OCC_VERSION_MISMATCH",
-                            }
-                        ),
-                        now(),
-                    ),
+                rej_audit = self._append_audit_row(
+                    c,
+                    tenant_id=payload["tenant_id"],
+                    proposal_id=payload["proposal_id"],
+                    event_type="STALE_COMMIT_REJECTED",
+                    actor=actor,
+                    payload={
+                        "expected_version": expected,
+                        "actual_version": state["state_version"],
+                        "entity_mismatches": entity_mismatches,
+                        "reason": "STALE_READ_SET",
+                        "occ_code": "OCC_VERSION_MISMATCH",
+                    },
                 )
                 payload["status"] = "STALE"
                 payload["stale_actual_version"] = state["state_version"]
@@ -465,6 +683,7 @@ class Store:
                     "expected_version": expected,
                     "actual_version": state["state_version"],
                     "entity_mismatches": entity_mismatches,
+                    "rejection_audit_event_id": rej_audit["audit_id"],
                 }
 
             # Apply proposed schedule in the same transaction as audit and outbox intents.
@@ -555,27 +774,22 @@ class Store:
             for intent in intents:
                 self._insert_outbox_intent(c, payload["tenant_id"], payload["proposal_id"], intent, ts)
 
-            c.execute(
-                "INSERT INTO audit VALUES(?,?,?,?,?,?,?)",
-                (
-                    str(uuid4()),
-                    payload["tenant_id"],
-                    payload["proposal_id"],
-                    "PROPOSAL_COMMITTED",
-                    json.dumps(actor),
-                    json.dumps(
-                        {
-                            "reason": reason,
-                            "before_state_version": before_version,
-                            "new_state_version": state["state_version"],
-                            "proposal_hash": payload["read_set"]["snapshot_hash"],
-                            "verifier_version": (payload.get("verification") or {}).get("verifier_version"),
-                            "outbox_intent_count": len(intents),
-                            "outbox_action_types": [i["action_type"] for i in intents],
-                        }
-                    ),
-                    ts,
-                ),
+            commit_audit = self._append_audit_row(
+                c,
+                tenant_id=payload["tenant_id"],
+                proposal_id=payload["proposal_id"],
+                event_type="PROPOSAL_COMMITTED",
+                actor=actor,
+                payload={
+                    "reason": reason,
+                    "before_state_version": before_version,
+                    "new_state_version": state["state_version"],
+                    "proposal_hash": payload["read_set"]["snapshot_hash"],
+                    "verifier_version": (payload.get("verification") or {}).get("verifier_version"),
+                    "outbox_intent_count": len(intents),
+                    "outbox_action_types": [i["action_type"] for i in intents],
+                },
+                created_at=ts,
             )
             payload["status"] = "COMMITTED"
             payload["committed_state_version"] = state["state_version"]
@@ -589,6 +803,7 @@ class Store:
                 "outbox_status": "SIMULATED_PENDING",
                 "outbox_count": len(intents),
                 "outbox_action_types": [i["action_type"] for i in intents],
+                "commit_audit_id": commit_audit["audit_id"],
             }
             if idempotency_key:
                 c.execute(
@@ -627,14 +842,19 @@ class Store:
             ]
             audits = [
                 {
-                    "event_type": x[0],
-                    "actor": json.loads(x[1]),
-                    "payload": json.loads(x[2]),
-                    "created_at": x[3],
-                    "proposal_id": x[4],
+                    "audit_id": x[0],
+                    "event_type": x[1],
+                    "actor": json.loads(x[2]),
+                    "payload": json.loads(x[3]),
+                    "created_at": x[4],
+                    "proposal_id": x[5],
+                    "seq": int(x[6]),
+                    "prev_hash": x[7],
+                    "record_hash": x[8],
                 }
                 for x in c.execute(
-                    "SELECT event_type,actor_json,payload_json,created_at,proposal_id FROM audit WHERE tenant_id=? ORDER BY created_at",
+                    "SELECT audit_id,event_type,actor_json,payload_json,created_at,proposal_id,seq,prev_hash,record_hash "
+                    "FROM audit WHERE tenant_id=? ORDER BY seq ASC, rowid ASC",
                     (tenant,),
                 )
             ]
@@ -653,11 +873,13 @@ class Store:
             ]
             return {
                 "scenario_id": scenario_id,
+                "identity_adapter": IDENTITY_ADAPTER_LABEL,
                 "state": state,
                 "proposals": proposals,
                 "events": events,
                 "audit": audits,
                 "outbox": outbox,
+                "outbox_summary": self.outbox_summary(tenant),
             }
 
 
