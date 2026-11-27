@@ -99,6 +99,7 @@ Frontend: http://localhost:5173 · API: http://localhost:8000/docs.
 | GET | `/api/v1/replay/{scenario_id}` | Replay ledger |
 | GET | `/api/v1/metrics` | Canonical synthetic metrics |
 | POST | `/api/v1/agent-arena/run` | Concurrency proof |
+| POST | `/api/v1/demo/reset` | Reset local synthetic demo back to `v42` |
 
 The demo adapter uses `X-Tenant-ID`, `X-Rooftop-ID`, `X-Actor-ID` and `X-Role` headers to make role behavior inspectable. It is **not production authentication**. Set `PRAVEX_API_TOKEN` to require a bearer token for local shared demos; production requires a real identity provider, signed claims, tenant membership and server-enforced policy.
 
@@ -109,7 +110,7 @@ cd backend
 pytest
 ```
 
-The current backend suite covers supplier filters, `P²` + Welford ETA statistics, strict `UNKNOWN → BLOCKED → AT_RISK → READY` readiness, `CP_SAT_OPTIMAL` & deterministic fallback scheduling, intentional `C1–C7` violation rejections, canonical ledger reconciliation (`+$300.50` delta), guarded commit with 3 typed simulated outbox intents, stale abort (`OCC_VERSION_MISMATCH` / HTTP 409) with zero outbox effects, idempotent event & approval intake, atomic rollback fault-injection, Agent Arena concurrency, role/spending/tenant/rooftop denials, and entity-version mismatches. The Playwright golden-path test source is included under `frontend/e2e` and `npm run build` (`tsc -b && vite build`) is verified.
+The current backend suite (`34 passed`, verified 2026-11-28 on Python `3.11.4` / `ortools 9.15.6755`) covers supplier filters, `P²` + Welford ETA statistics, strict `UNKNOWN → BLOCKED → AT_RISK → READY` readiness, separate solver status contracts (`engine=CP_SAT`, `solver_status=OPTIMAL`, `termination_reason=PROVEN_OPTIMAL`) & fail-closed verified fallback (`DETERMINISTIC_FALLBACK`), intentional `C1–C7` violation rejections, canonical ledger reconciliation (`+$300.50` delta), guarded commit with 3 typed simulated outbox intents, stale abort (`OCC_VERSION_MISMATCH` / HTTP 409) with zero outbox effects, idempotent event & approval intake, atomic rollback fault-injection, Agent Arena concurrency, role/spending/tenant/rooftop denials, and entity-version mismatches. Frontend `npm ci`, `npm run build` (`tsc -b && vite build`), and Playwright E2E (`frontend/e2e/golden-path.spec.ts`, `2 passed`) are verified against the live local servers.
 
 ## Project structure
 

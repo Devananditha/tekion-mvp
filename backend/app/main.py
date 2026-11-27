@@ -139,6 +139,11 @@ def create_app(store: Store | None = None) -> FastAPI:
                 422,
                 detail={
                     "code": "RECOVERY_INFEASIBLE",
+                    "no_recovery_reason": result.get("no_recovery_reason", "NO_FEASIBLE_SCHEDULE"),
+                    "engine": result.get("engine"),
+                    "solver_status": result.get("solver_status"),
+                    "termination_reason": result.get("termination_reason"),
+                    "fallback_reason": result.get("fallback_reason"),
                     "message": result["reason"],
                     "rejected_offers": result["rejected_offers"],
                 },
@@ -165,6 +170,10 @@ def create_app(store: Store | None = None) -> FastAPI:
             "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=body.expires_in_minutes)).isoformat(),
             "policy_version": "demo-policy/1.0",
             "status": "PROPOSED",
+            "engine": result["engine"],
+            "solver_status": result["solver_status"],
+            "termination_reason": result["termination_reason"],
+            "fallback_reason": result["fallback_reason"],
             "recovery": result,
             "verification": None,
             "approval": None,
@@ -176,7 +185,10 @@ def create_app(store: Store | None = None) -> FastAPI:
             "PROPOSAL_CREATED",
             actor.model_dump(),
             {
+                "engine": result["engine"],
                 "solver_status": result["solver_status"],
+                "termination_reason": result["termination_reason"],
+                "fallback_reason": result["fallback_reason"],
                 "snapshot_hash": payload["read_set"]["snapshot_hash"],
             },
         )

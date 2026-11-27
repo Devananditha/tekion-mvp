@@ -495,3 +495,45 @@ def test_immutable_baseline_preserved_after_commits_and_demo_reset(client):
     replay_clean = c.get("/api/v1/replay/S-MATH-01").json()
     assert replay_clean["proposals"] == []
     assert replay_clean["outbox"] == []
+
+
+def test_proposal_exposes_truthful_solver_status_contract_and_infeasible_422_metadata(client, monkeypatch):
+    c, _ = client
+    proposal = create_proposal(c)
+    assert proposal["engine"] == "CP_SAT"
+    assert proposal["solver_status"] == "OPTIMAL"
+    assert proposal["termination_reason"] == "PROVEN_OPTIMAL"
+    assert proposal["fallback_reason"] is None
+    assert proposal["recovery"]["engine"] == "CP_SAT"
+    assert proposal["recovery"]["solver_status"] == "OPTIMAL"
+    assert proposal["recovery"]["termination_reason"] == "PROVEN_OPTIMAL"
+    assert proposal["recovery"]["fallback_reason"] is None
+
+    import app.main as main_mod
+
+    monkeypatch.setattr(
+        main_mod,
+        "create_recovery",
+        lambda state, **kwargs: {
+            "status": "INFEASIBLE",
+            "outcome": "NO_RECOVERY",
+            "no_recovery_reason": "FALLBACK_VERIFICATION_FAILED",
+            "engine": "DETERMINISTIC_FALLBACK",
+            "solver_status": "NOT_RUN",
+            "termination_reason": "DEPENDENCY_UNAVAILABLE",
+            "fallback_reason": "ORTOOLS_NOT_INSTALLED",
+            "reason": "Deterministic fallback failed independent C1-C7 verification.",
+            "accepted_offers": [],
+            "rejected_offers": [],
+            "actions": [],
+        },
+    )
+    resp = c.post("/api/v1/recovery/proposals")
+    assert resp.status_code == 422
+    detail = resp.json()["detail"]
+    assert detail["code"] == "RECOVERY_INFEASIBLE"
+    assert detail["no_recovery_reason"] == "FALLBACK_VERIFICATION_FAILED"
+    assert detail["engine"] == "DETERMINISTIC_FALLBACK"
+    assert detail["solver_status"] == "NOT_RUN"
+    assert detail["termination_reason"] == "DEPENDENCY_UNAVAILABLE"
+    assert detail["fallback_reason"] == "ORTOOLS_NOT_INSTALLED"

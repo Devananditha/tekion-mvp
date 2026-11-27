@@ -1002,7 +1002,11 @@ export default function App() {
                       <b>Proposal {proposal.proposal_id.slice(0, 8)}</b>
                       <small>
                         Read-set v{proposal.read_set.state_version} ·{' '}
-                        {proposal.solver_status || proposal.recovery?.solver_status} · Status {proposal.status}
+                        {proposal.engine || proposal.recovery?.engine || 'CP_SAT'} ·{' '}
+                        {proposal.solver_status || proposal.recovery?.solver_status}
+                        {(proposal.fallback_reason || proposal.recovery?.fallback_reason) &&
+                          ` (${proposal.fallback_reason || proposal.recovery?.fallback_reason})`}{' '}
+                        · Status {proposal.status}
                       </small>
                     </div>
                     <div>

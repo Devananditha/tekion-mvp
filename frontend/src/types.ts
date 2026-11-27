@@ -85,7 +85,10 @@ export type CommitResult = {
 export type Proposal = {
   proposal_id: string;
   status: string;
+  engine?: string;
   solver_status?: string;
+  termination_reason?: string;
+  fallback_reason?: string | null;
   supplier_id: string;
   actions: any[];
   recovery: any;

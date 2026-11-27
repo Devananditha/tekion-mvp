@@ -52,6 +52,45 @@ class ProposalStatus(StrEnum):
     STALE = "STALE"
 
 
+class SolverEngine(StrEnum):
+    CP_SAT = "CP_SAT"
+    DETERMINISTIC_FALLBACK = "DETERMINISTIC_FALLBACK"
+
+
+class SolverStatus(StrEnum):
+    OPTIMAL = "OPTIMAL"
+    FEASIBLE = "FEASIBLE"
+    INFEASIBLE = "INFEASIBLE"
+    MODEL_INVALID = "MODEL_INVALID"
+    UNKNOWN = "UNKNOWN"
+    NOT_RUN = "NOT_RUN"
+
+
+class TerminationReason(StrEnum):
+    PROVEN_OPTIMAL = "PROVEN_OPTIMAL"
+    TIME_LIMIT = "TIME_LIMIT"
+    CANCELLED = "CANCELLED"
+    DEPENDENCY_UNAVAILABLE = "DEPENDENCY_UNAVAILABLE"
+    MODEL_INVALID = "MODEL_INVALID"
+    NO_SOLUTION = "NO_SOLUTION"
+
+
+class FallbackReason(StrEnum):
+    ORTOOLS_NOT_INSTALLED = "ORTOOLS_NOT_INSTALLED"
+    CP_SAT_INFEASIBLE = "CP_SAT_INFEASIBLE"
+    CP_SAT_TIME_LIMIT = "CP_SAT_TIME_LIMIT"
+    CP_SAT_MODEL_INVALID = "CP_SAT_MODEL_INVALID"
+    CP_SAT_CANCELLED = "CP_SAT_CANCELLED"
+    CP_SAT_NO_SOLUTION = "CP_SAT_NO_SOLUTION"
+
+
+class SolverExecutionMetadata(BaseModel):
+    engine: SolverEngine
+    solver_status: SolverStatus
+    termination_reason: TerminationReason
+    fallback_reason: FallbackReason | None = None
+
+
 class Actor(BaseModel):
     tenant_id: str = "tenant-demo"
     rooftop_id: str = "roof-demo"

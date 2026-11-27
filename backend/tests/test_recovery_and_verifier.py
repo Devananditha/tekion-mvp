@@ -73,7 +73,11 @@ def test_canonical_recovery_passes_independent_c1_to_c7_and_reconciles_ledger():
     state = build_scenario()
     recovery = create_recovery(state)
     assert recovery["status"] == "FEASIBLE"
-    assert recovery["solver_status"] == "CP_SAT_OPTIMAL"
+    # Stage 3 §6/§7 solver contract: never conflate engine, native status, termination, and fallback.
+    assert recovery["engine"] == "CP_SAT"
+    assert recovery["solver_status"] == "OPTIMAL"
+    assert recovery["termination_reason"] == "PROVEN_OPTIMAL"
+    assert recovery["fallback_reason"] is None
     assert recovery["selected_supplier"]["supplier_id"] == "REGIONAL-HOTSHOT"
     assert recovery["selected_supplier"]["eta_stats"]["estimation_method"] == "P2_WELFORD_STREAMING"
 
@@ -149,9 +153,76 @@ def test_cp_sat_fallback_works_when_ortools_unavailable(monkeypatch):
     state = build_scenario()
     recovery = create_recovery(state)
     assert recovery["status"] == "FEASIBLE"
-    assert recovery["solver_status"] == "DETERMINISTIC_FALLBACK"
+    assert recovery["engine"] == "DETERMINISTIC_FALLBACK"
+    assert recovery["solver_status"] == "NOT_RUN"
+    assert recovery["termination_reason"] == "DEPENDENCY_UNAVAILABLE"
+    assert recovery["fallback_reason"] == "ORTOOLS_NOT_INSTALLED"
     res = verify_actions("fallback-test", recovery["actions"], state, recovery["selected_supplier"]["supplier_id"])
     assert res.verdict == "PASS"
+
+
+def test_cp_sat_unknown_time_limit_preserves_native_status_and_runs_verified_fallback(monkeypatch):
+    from ortools.sat.python import cp_model
+
+    monkeypatch.setattr(cp_model.CpSolver, "solve", lambda self, model: cp_model.UNKNOWN)
+    state = build_scenario()
+    recovery = create_recovery(state)
+    assert recovery["status"] == "FEASIBLE"
+    assert recovery["engine"] == "DETERMINISTIC_FALLBACK"
+    assert recovery["solver_status"] == "UNKNOWN"
+    assert recovery["termination_reason"] == "TIME_LIMIT"
+    assert recovery["fallback_reason"] == "CP_SAT_TIME_LIMIT"
+    res = verify_actions("timeout-fallback", recovery["actions"], state, recovery["selected_supplier"]["supplier_id"])
+    assert res.verdict == "PASS"
+
+
+def test_cp_sat_feasible_without_optimal_proof_preserves_feasible_status(monkeypatch):
+    from ortools.sat.python import cp_model
+
+    orig_solve = cp_model.CpSolver.solve
+    call_count = {"n": 0}
+
+    def partial_solve(self, model):
+        res = orig_solve(self, model)
+        call_count["n"] += 1
+        # Simulate stage 2 tie-break timing out with a feasible (non-proven-optimal) assignment.
+        if call_count["n"] == 2 and res == cp_model.OPTIMAL:
+            return cp_model.FEASIBLE
+        return res
+
+    monkeypatch.setattr(cp_model.CpSolver, "solve", partial_solve)
+    state = build_scenario()
+    recovery = create_recovery(state)
+    assert recovery["status"] == "FEASIBLE"
+    assert recovery["engine"] == "CP_SAT"
+    assert recovery["solver_status"] == "FEASIBLE"
+    assert recovery["termination_reason"] == "TIME_LIMIT"
+    assert recovery["fallback_reason"] is None
+
+
+def test_fallback_fails_closed_when_independent_verifier_rejects_schedule(monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("ortools"):
+            raise ImportError("Simulated missing ortools")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    state = build_scenario()
+    # Corrupt B-04 equipment so fallback's unguarded scheduler emits an action that fails C4 verification.
+    next(b for b in state["bays"] if b["id"] == "B-04")["equipment"] = []
+    recovery = create_recovery(state)
+    assert recovery["status"] == "INFEASIBLE"
+    assert recovery["outcome"] == "NO_RECOVERY"
+    assert recovery["no_recovery_reason"] == "FALLBACK_VERIFICATION_FAILED"
+    assert recovery["actions"] == []
+    assert recovery["engine"] == "DETERMINISTIC_FALLBACK"
+    assert recovery["solver_status"] == "NOT_RUN"
+    assert recovery["termination_reason"] == "DEPENDENCY_UNAVAILABLE"
+    assert recovery["fallback_reason"] == "ORTOOLS_NOT_INSTALLED"
 
 
 def test_verifier_detects_double_booked_technician():
@@ -323,5 +394,8 @@ def test_c1_to_c7_names_and_glossary_terms_match_canonical_contract():
     recovery = create_recovery(state)
     res = verify_actions("glossary-check", recovery["actions"], state, recovery["selected_supplier"]["supplier_id"])
     assert {c.constraint_id: c.name for c in res.constraints} == expected_names
-    assert recovery["solver_status"] == "CP_SAT_OPTIMAL"
+    assert recovery["engine"] == "CP_SAT"
+    assert recovery["solver_status"] == "OPTIMAL"
+    assert recovery["termination_reason"] == "PROVEN_OPTIMAL"
+    assert recovery["fallback_reason"] is None
     assert recovery["selected_supplier"]["eta_stats"]["estimation_method"] == "P2_WELFORD_STREAMING"

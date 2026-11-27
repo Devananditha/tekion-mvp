@@ -49,6 +49,7 @@ test('4-minute demo flow reconciles KPIs, commits 3 outbox intents, and replays 
   await expect(page.locator('.offer-row.selected').getByText('Regional Hotshot')).toBeVisible();
   await expect(page.getByText(/FITMENT_MISMATCH_OR_UNKNOWN/)).toBeVisible();
   await expect(page.getByText(/EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS/)).toBeVisible();
+  await expect(page.getByText(/CP_SAT · OPTIMAL/i)).toBeVisible();
 
   await page.getByRole('button', { name: /Verification/i }).click();
   await expect(page.getByText('C1 · Skill and certification')).toBeVisible();

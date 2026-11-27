@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from app.domain.models import FallbackReason, SolverEngine, SolverStatus, TerminationReason
 from app.services.eta_stats import evaluate_offer_eta
 from app.services.ledger import (
     DEFAULT_OVERTIME_USD_PER_MIN,
@@ -10,6 +11,7 @@ from app.services.ledger import (
     priority_weight,
     reconcile_decision_ledger,
 )
+from app.services.verifier import verify_actions
 
 
 def _bay_supports_skills(bay: dict, needed_skills: set[str]) -> bool:
@@ -235,12 +237,46 @@ def _cp_sat_plan(
     state: dict,
     part_ready_by_order: dict[str, int],
     supplier_freight_usd: float = 0.0,
-) -> tuple[list[dict], str] | None:
-    """Solve whole-shop scheduling in discrete integer ticks under 4-tier lexicographic policy."""
+) -> dict:
+    """Solve whole-shop scheduling in discrete ticks and return truthful native solver metadata."""
     try:
         from ortools.sat.python import cp_model
     except Exception:
-        return None
+        return {
+            "actions": None,
+            "engine": SolverEngine.CP_SAT.value,
+            "solver_status": SolverStatus.NOT_RUN.value,
+            "termination_reason": TerminationReason.DEPENDENCY_UNAVAILABLE.value,
+            "fallback_reason": FallbackReason.ORTOOLS_NOT_INSTALLED.value,
+        }
+
+    def _infeasible_result() -> dict:
+        return {
+            "actions": None,
+            "engine": SolverEngine.CP_SAT.value,
+            "solver_status": SolverStatus.INFEASIBLE.value,
+            "termination_reason": TerminationReason.NO_SOLUTION.value,
+            "fallback_reason": FallbackReason.CP_SAT_INFEASIBLE.value,
+        }
+
+    def _map_non_solution(native_status: int) -> dict:
+        if native_status == cp_model.MODEL_INVALID:
+            return {
+                "actions": None,
+                "engine": SolverEngine.CP_SAT.value,
+                "solver_status": SolverStatus.MODEL_INVALID.value,
+                "termination_reason": TerminationReason.MODEL_INVALID.value,
+                "fallback_reason": FallbackReason.CP_SAT_MODEL_INVALID.value,
+            }
+        if native_status == cp_model.INFEASIBLE:
+            return _infeasible_result()
+        return {
+            "actions": None,
+            "engine": SolverEngine.CP_SAT.value,
+            "solver_status": SolverStatus.UNKNOWN.value,
+            "termination_reason": TerminationReason.TIME_LIMIT.value,
+            "fallback_reason": FallbackReason.CP_SAT_TIME_LIMIT.value,
+        }
 
     calendar = state["operating_calendar"]
     tick_unit = _determine_tick_unit(state, part_ready_by_order)
@@ -269,7 +305,7 @@ def _cp_sat_plan(
 
     for order in state["repair_orders"]:
         if order.get("physical_state") in {None, "", "UNKNOWN"}:
-            return None
+            return _infeasible_result()
         oid = order["id"]
         duration_tick = to_ticks(order["duration_min"])
         is_in_progress = order.get("status") == "IN_PROGRESS"
@@ -288,7 +324,7 @@ def _cp_sat_plan(
             latest_start_tick = horizon_tick - duration_tick
 
         if earliest_tick > latest_start_tick or earliest_tick + duration_tick > horizon_tick:
-            return None
+            return _infeasible_result()
 
         start = model.new_int_var(earliest_tick, latest_start_tick, f"start_{oid}")
         end = model.new_int_var(earliest_tick + duration_tick, horizon_tick, f"end_{oid}")
@@ -353,7 +389,7 @@ def _cp_sat_plan(
                 candidates.append((presence, tech["id"], bay["id"]))
 
         if not candidates:
-            return None
+            return _infeasible_result()
         model.add(sum(x[0] for x in candidates) == 1)
         chosen[oid] = candidates
 
@@ -386,8 +422,12 @@ def _cp_sat_plan(
     model.minimize(tier1_expr)
     solver, status = _solve_stage()
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return None
-    status_name = "CP_SAT_OPTIMAL" if status == cp_model.OPTIMAL else "CP_SAT_FEASIBLE"
+        return _map_non_solution(status)
+
+    solver_status = SolverStatus.OPTIMAL if status == cp_model.OPTIMAL else SolverStatus.FEASIBLE
+    termination_reason = (
+        TerminationReason.PROVEN_OPTIMAL if status == cp_model.OPTIMAL else TerminationReason.TIME_LIMIT
+    )
 
     if status == cp_model.OPTIMAL:
         best_tier1 = int(solver.value(tier1_expr))
@@ -407,7 +447,8 @@ def _cp_sat_plan(
         if status2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             solver = solver2
             if status2 == cp_model.FEASIBLE:
-                status_name = "CP_SAT_FEASIBLE"
+                solver_status = SolverStatus.FEASIBLE
+                termination_reason = TerminationReason.TIME_LIMIT
             else:
                 best_tier2 = int(solver.value(tier2_expr))
                 model.add(tier2_expr == best_tier2)
@@ -425,7 +466,8 @@ def _cp_sat_plan(
                 if status3 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
                     solver = solver3
                     if status3 == cp_model.FEASIBLE:
-                        status_name = "CP_SAT_FEASIBLE"
+                        solver_status = SolverStatus.FEASIBLE
+                        termination_reason = TerminationReason.TIME_LIMIT
                     else:
                         best_tier3 = int(solver.value(tier3_expr))
                         model.add(tier3_expr == best_tier3)
@@ -442,14 +484,15 @@ def _cp_sat_plan(
                         if status4 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
                             solver = solver4
                             if status4 == cp_model.FEASIBLE:
-                                status_name = "CP_SAT_FEASIBLE"
+                                solver_status = SolverStatus.FEASIBLE
+                                termination_reason = TerminationReason.TIME_LIMIT
 
     plan: list[dict] = []
     for order in state["repair_orders"]:
         oid = order["id"]
         selected = next((x for x in chosen[oid] if solver.value(x[0]) == 1), None)
         if not selected:
-            return None
+            return _infeasible_result()
         s_tick = int(solver.value(starts[oid]))
         e_tick = int(solver.value(ends[oid]))
         plan.append(
@@ -472,7 +515,13 @@ def _cp_sat_plan(
                 "movement_required": False,
             }
         )
-    return plan, status_name
+    return {
+        "actions": plan,
+        "engine": SolverEngine.CP_SAT.value,
+        "solver_status": solver_status.value,
+        "termination_reason": termination_reason.value,
+        "fallback_reason": None,
+    }
 
 
 def _target_part_id(state: dict) -> str:
@@ -498,8 +547,15 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
     if not accepted:
         return {
             "status": "INFEASIBLE",
+            "outcome": "NO_RECOVERY",
+            "no_recovery_reason": "NO_ELIGIBLE_SUPPLIER",
+            "engine": SolverEngine.CP_SAT.value,
+            "solver_status": SolverStatus.NOT_RUN.value,
+            "termination_reason": TerminationReason.NO_SOLUTION.value,
+            "fallback_reason": None,
             "reason": "No supplier offer passes fitment, quantity, stock, quote, freshness, receiving, and geography gates.",
             "accepted_offers": [],
+            "pareto_frontier": [],
             "rejected_offers": rejected,
             "actions": [],
         }
@@ -509,13 +565,28 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
 
     comparator_baseline = baseline_state or state
     baseline_actions = orders_to_baseline_actions(comparator_baseline)
-    feasible_candidates: list[tuple[tuple[int, int, int, int, str], dict, list[dict], str, dict]] = []
+    feasible_candidates: list[tuple[tuple[int, int, int, int, str], dict, list[dict], dict, dict]] = []
     infeasible_offers: list[dict] = []
+    last_failure: dict = {
+        "engine": SolverEngine.CP_SAT.value,
+        "solver_status": SolverStatus.INFEASIBLE.value,
+        "termination_reason": TerminationReason.NO_SOLUTION.value,
+        "fallback_reason": FallbackReason.CP_SAT_INFEASIBLE.value,
+        "no_recovery_reason": "NO_FEASIBLE_SCHEDULE",
+    }
 
     for offer in frontier:
         ready_map = _part_ready_map(state, {part_id: int(offer["eta_p50"])})
         solved = _cp_sat_plan(state, ready_map, supplier_freight_usd=float(offer["freight"]))
-        if solved is None:
+        if solved["actions"] is not None:
+            actions = solved["actions"]
+            solver_meta = {
+                "engine": SolverEngine.CP_SAT.value,
+                "solver_status": solved["solver_status"],
+                "termination_reason": solved["termination_reason"],
+                "fallback_reason": None,
+            }
+        else:
             fallback = _fallback_plan(state, ready_map)
             if fallback is None:
                 infeasible_item = deepcopy(offer)
@@ -523,10 +594,37 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
                     "EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS"
                 ]
                 infeasible_offers.append(infeasible_item)
+                if last_failure.get("no_recovery_reason") != "FALLBACK_VERIFICATION_FAILED":
+                    last_failure = {
+                        "engine": SolverEngine.DETERMINISTIC_FALLBACK.value,
+                        "solver_status": solved["solver_status"],
+                        "termination_reason": solved["termination_reason"],
+                        "fallback_reason": solved["fallback_reason"],
+                        "no_recovery_reason": "EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS",
+                    }
                 continue
-            actions, solver_status = fallback, "DETERMINISTIC_FALLBACK"
-        else:
-            actions, solver_status = solved
+            fallback_check = verify_actions("fallback-gate", fallback, state, offer["supplier_id"])
+            if fallback_check.verdict != "PASS":
+                infeasible_item = deepcopy(offer)
+                infeasible_item["rejection_reasons"] = ["FALLBACK_VERIFICATION_FAILED"]
+                infeasible_item["verification_violations"] = fallback_check.violations
+                infeasible_offers.append(infeasible_item)
+                last_failure = {
+                    "engine": SolverEngine.DETERMINISTIC_FALLBACK.value,
+                    "solver_status": solved["solver_status"],
+                    "termination_reason": solved["termination_reason"],
+                    "fallback_reason": solved["fallback_reason"],
+                    "no_recovery_reason": "FALLBACK_VERIFICATION_FAILED",
+                    "verification_violations": fallback_check.violations,
+                }
+                continue
+            actions = fallback
+            solver_meta = {
+                "engine": SolverEngine.DETERMINISTIC_FALLBACK.value,
+                "solver_status": solved["solver_status"],
+                "termination_reason": solved["termination_reason"],
+                "fallback_reason": solved["fallback_reason"],
+            }
 
         ledger = reconcile_decision_ledger(
             state,
@@ -544,14 +642,21 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
             int(ledger["churn"]["churn_min"]),
             offer["supplier_id"],
         )
-        feasible_candidates.append((rank_key, offer, actions, solver_status, ledger))
+        feasible_candidates.append((rank_key, offer, actions, solver_meta, ledger))
 
     rejected.extend(infeasible_offers)
 
     if not feasible_candidates:
+        failure_msg = (
+            "Fallback schedule failed independent C1-C7 verification."
+            if last_failure["no_recovery_reason"] == "FALLBACK_VERIFICATION_FAILED"
+            else "No Pareto-frontier supplier offer yields a feasible schedule within operating calendar and hard constraints."
+        )
         return {
             "status": "INFEASIBLE",
-            "reason": "No Pareto-frontier supplier offer yields a feasible schedule within operating calendar and hard constraints.",
+            "outcome": "NO_RECOVERY",
+            **last_failure,
+            "reason": failure_msg,
             "accepted_offers": accepted,
             "pareto_frontier": frontier,
             "rejected_offers": rejected,
@@ -559,7 +664,7 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
         }
 
     feasible_candidates.sort(key=lambda item: item[0])
-    best_rank, selected, actions, solver_status, ledger = feasible_candidates[0]
+    best_rank, selected, actions, solver_meta, ledger = feasible_candidates[0]
 
     for rank_key, loser_offer, _, _, _ in feasible_candidates[1:]:
         loser = deepcopy(loser_offer)
@@ -579,7 +684,10 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
 
     return {
         "status": "FEASIBLE",
-        "solver_status": solver_status,
+        "engine": solver_meta["engine"],
+        "solver_status": solver_meta["solver_status"],
+        "termination_reason": solver_meta["termination_reason"],
+        "fallback_reason": solver_meta["fallback_reason"],
         "selected_supplier": selected,
         "accepted_offers": accepted,
         "pareto_frontier": frontier,
