@@ -1,0 +1,339 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../lib/api';
+import {
+  BaselineComparison,
+  BlastRadiusGraph,
+  ChainVerification,
+  CommitResult,
+  CurrencyCode,
+  DisruptionTrend,
+  Metrics,
+  Proposal,
+  ScenariosPayload,
+  State,
+  Tab,
+} from '../types';
+import { detectCurrency } from '../lib/format';
+
+export function usePravexConsole() {
+  const [tab, setTab] = useState<Tab>('Overview');
+  const [scenarios, setScenarios] = useState<ScenariosPayload | null>(null);
+  const [state, setState] = useState<State | null>(null);
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [infeasibleDetail, setInfeasibleDetail] = useState<any>(null);
+  const [commitResult, setCommitResult] = useState<CommitResult | null>(null);
+  const [replay, setReplay] = useState<any>(null);
+  const [arena, setArena] = useState<any>(null);
+  const [chainVerification, setChainVerification] = useState<ChainVerification | null>(null);
+  const [blastRadius, setBlastRadius] = useState<BlastRadiusGraph | null>(null);
+  const [baselineCompare, setBaselineCompare] = useState<BaselineComparison | null>(null);
+  const [trend, setTrend] = useState<DisruptionTrend | null>(null);
+  const [analyticsMode, setAnalyticsMode] = useState<CurrencyCode>('USD');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [approvalReason, setApprovalReason] = useState(
+    'Reviewed the recovered schedule and verified constraints.'
+  );
+  const [showApprove, setShowApprove] = useState(false);
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      const [scens, s, m, tr] = await Promise.all([
+        api<ScenariosPayload>('/api/v1/scenarios'),
+        api<State>('/api/v1/state'),
+        api<Metrics>('/api/v1/metrics'),
+        api<DisruptionTrend>('/api/v1/disruptions/trend'),
+      ]);
+      setScenarios(scens);
+      setState(s);
+      setMetrics(m);
+      setTrend(tr);
+      const cur = detectCurrency(s.currency || m.currency || s.scenario_id);
+      setAnalyticsMode(cur);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  const refreshReplay = useCallback(
+    async (explicitScenarioId?: string) => {
+      try {
+        const sid = explicitScenarioId || state?.scenario_id || 'S-MATH-01';
+        const data = await api<any>(`/api/v1/replay/${sid}`);
+        setReplay(data);
+      } catch (e) {
+        setError((e as Error).message);
+      }
+    },
+    [state?.scenario_id]
+  );
+
+  const refreshBlastRadius = useCallback(async () => {
+    try {
+      setBlastRadius(await api<BlastRadiusGraph>('/api/v1/blast-radius'));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  const refreshBaselines = useCallback(async () => {
+    try {
+      setBaselineCompare(await api<BaselineComparison>('/api/v1/baselines/compare'));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  const verifyHashChain = useCallback(async () => {
+    setBusy('chain');
+    setError('');
+    try {
+      const res = await api<ChainVerification>('/api/v1/audit/verify-chain');
+      setChainVerification(res);
+      setNotice(
+        res.valid
+          ? `Hash chain verified (${res.scope}): ${res.checked_records} records valid.`
+          : `Hash chain broken at record #${res.broken_at_id}!`
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
+  useEffect(() => {
+    if (busy || !state) return;
+    if (tab === 'Disruptions' && !blastRadius) {
+      void refreshBlastRadius();
+    }
+    if (tab === 'Recovery' && !baselineCompare) {
+      void refreshBaselines();
+    }
+    if ((tab === 'History & audit' || tab === 'Recovery' || tab === 'Agent Arena') && !replay) {
+      void refreshReplay(state.scenario_id);
+    }
+  }, [busy, tab, state, blastRadius, baselineCompare, replay, refreshBlastRadius, refreshBaselines, refreshReplay]);
+
+  const switchScenario = async (targetScenarioId: string) => {
+    setBusy('reset');
+    setError('');
+    setNotice('');
+    try {
+      const res = await api<{ status: string; scenario_id: string; state_version: number; state?: State }>(
+        `/api/v1/demo/reset?scenario_id=${encodeURIComponent(targetScenarioId)}`,
+        { method: 'POST' }
+      );
+      if (res.state) setState(res.state);
+      setProposal(null);
+      setInfeasibleDetail(null);
+      setCommitResult(null);
+      setArena(null);
+      setChainVerification(null);
+      setBlastRadius(null);
+      setBaselineCompare(null);
+      setReplay(null);
+      setShowApprove(false);
+      await load();
+      if (tab === 'Disruptions') await refreshBlastRadius();
+      if (tab === 'Recovery') await refreshBaselines();
+      if (tab === 'History & audit') await refreshReplay(res.scenario_id);
+      setNotice(`Active rooftop switched to clean ${res.scenario_id} baseline (v${res.state_version}).`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const resetDemo = async () => {
+    const activeId = state?.scenario_id || 'S-MATH-01';
+    await switchScenario(activeId);
+  };
+
+  const runRecovery = async (navigateToRecovery = true) => {
+    setBusy('recovery');
+    setError('');
+    setNotice('');
+    setCommitResult(null);
+    setInfeasibleDetail(null);
+    try {
+      const p = await api<Proposal>('/api/v1/recovery/proposals', { method: 'POST' });
+      const v = await api<any>(`/api/v1/proposals/${p.proposal_id}/verify`, { method: 'POST' });
+      setProposal({ ...p, verification: v, status: v.verdict === 'PASS' ? 'VERIFIED' : 'REJECTED' });
+      setNotice('Recovery plan generated and independently checked against C1–C7.');
+      if (navigateToRecovery) setTab('Recovery');
+      void refreshBaselines();
+    } catch (e: any) {
+      if (e?.detail?.code === 'RECOVERY_INFEASIBLE') {
+        setInfeasibleDetail(e.detail);
+      }
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const approve = async () => {
+    if (!proposal) return;
+    setBusy('approve');
+    setError('');
+    try {
+      const res = await api<CommitResult>(`/api/v1/proposals/${proposal.proposal_id}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({
+          decision: 'APPROVE',
+          reason: approvalReason,
+          idempotency_key: `ui-approve-${proposal.proposal_id}`,
+        }),
+      });
+      setCommitResult(res);
+      setProposal((prev) =>
+        prev ? { ...prev, status: 'COMMITTED', committed_state_version: res.state_version } : prev
+      );
+      setNotice(
+        `Proposal committed locally (v${res.state_version}). Recorded ${res.outbox_count} simulated outbox intents; no external DMS or supplier action was dispatched.`
+      );
+      setShowApprove(false);
+      await load();
+      await refreshReplay();
+    } catch (e) {
+      const msg = (e as Error).message;
+      setError(msg);
+      setShowApprove(false);
+      if (msg.includes('STALE_READ_SET') || msg.includes('OCC_VERSION_MISMATCH')) {
+        setProposal((prev) => (prev ? { ...prev, status: 'STALE' } : prev));
+      }
+      await load();
+      await refreshReplay();
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const reject = async () => {
+    if (!proposal) return;
+    setBusy('reject');
+    try {
+      await api(`/api/v1/proposals/${proposal.proposal_id}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ decision: 'REJECT', reason: approvalReason }),
+      });
+      setProposal({ ...proposal, status: 'REJECTED' });
+      setNotice('Proposal rejected and recorded in the audit trail.');
+      await refreshReplay();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const simulateEvent = async () => {
+    setBusy('event');
+    setError('');
+    try {
+      const targetRo = state?.disruptions?.[0]?.target || state?.repair_orders?.[0]?.id || 'RO-104';
+      await api('/api/v1/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          event_type: 'PARTS_DELAY_RECHECK',
+          target: targetRo,
+          source: 'operations-hub-demo',
+          idempotency_key: `demo-${crypto.randomUUID()}`,
+          payload: { note: 'Operator initiated synthetic event' },
+        }),
+      });
+      setNotice('Synthetic disruption event ingested. State version advanced; existing proposals will now be stale.');
+      await load();
+      await refreshReplay();
+      if (tab === 'Disruptions') await refreshBlastRadius();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const runArena = async (targetTab: Tab = 'Agent Arena') => {
+    setBusy('arena');
+    setError('');
+    try {
+      const res = await api<any>('/api/v1/agent-arena/run', { method: 'POST' });
+      await Promise.all([load(), refreshReplay(res.scenario_id)]);
+      setArena(res);
+      setNotice('Agent Arena completed: first writer committed; stale contender rejected with zero side effects.');
+      setTab(targetTab);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const reconcileOutbox = async () => {
+    setBusy('reconcile');
+    setError('');
+    try {
+      const res = await api<any>('/api/v1/outbox/reconcile', { method: 'POST' });
+      await refreshReplay();
+      setNotice(`Outbox reconciled: ${res.reconciled_count} uncertain intent(s) restored cleanly.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return {
+    tab,
+    setTab,
+    scenarios,
+    state,
+    metrics,
+    proposal,
+    infeasibleDetail,
+    commitResult,
+    replay,
+    arena,
+    chainVerification,
+    blastRadius,
+    baselineCompare,
+    trend,
+    analyticsMode,
+    setAnalyticsMode,
+    busy,
+    error,
+    setError,
+    notice,
+    setNotice,
+    approvalReason,
+    setApprovalReason,
+    showApprove,
+    setShowApprove,
+    load,
+    refreshReplay,
+    refreshBlastRadius,
+    refreshBaselines,
+    verifyHashChain,
+    switchScenario,
+    resetDemo,
+    runRecovery,
+    approve,
+    reject,
+    simulateEvent,
+    runArena,
+    reconcileOutbox,
+  };
+}

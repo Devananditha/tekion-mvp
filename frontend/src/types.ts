@@ -1,3 +1,29 @@
+export type Tab =
+  | 'Overview'
+  | 'Workshop'
+  | 'Disruptions'
+  | 'Recovery'
+  | 'Promise tracker'
+  | 'Verification'
+  | 'Agent Arena'
+  | 'History & audit'
+  | 'Analytics';
+
+export type CurrencyCode = 'USD' | 'INR';
+
+export type ScenarioOption = {
+  scenario_id: string;
+  label: string;
+  currency: CurrencyCode;
+  description: string;
+  is_synthetic: boolean;
+};
+
+export type ScenariosPayload = {
+  active_scenario_id: string;
+  scenarios: ScenarioOption[];
+};
+
 export type Order = {
   id: string;
   concern: string;
@@ -9,8 +35,29 @@ export type Order = {
   technician_id: string;
   bay_id: string;
   physical_state: string;
+  vehicle_token?: string;
+  vehicle_nameplate?: string;
   required_skills?: string[];
   required_certifications?: string[];
+  required_parts?: string[];
+  bay_occupied_since_min?: number | null;
+};
+
+export type Operation = {
+  operation_id: string;
+  repair_order_id: string;
+  sequence: number;
+  name: string;
+  start_min: number;
+  end_min: number;
+  duration_min: number;
+  technician_id: string;
+  bay_id: string;
+  status: string;
+  required_skills?: string[];
+  required_certifications?: string[];
+  required_parts?: string[];
+  dependencies?: string[];
 };
 
 export type Readiness = {
@@ -24,19 +71,42 @@ export type Readiness = {
 
 export type State = {
   scenario_id: string;
+  currency?: CurrencyCode;
   state_version: number;
   snapshot_hash: string;
+  identity_adapter?: string;
   repair_orders: Order[];
+  operations?: Operation[];
   technicians: any[];
   bays: any[];
+  parts?: Record<string, any>;
+  operating_calendar?: { open_min: number; close_min: number; overtime_close_min?: number; tick_minutes?: number };
   supplier_offers: any[];
   readiness: Readiness[];
   evidence_label: string;
   disruptions: any[];
 };
 
+export type RecommendedPlanSummary = {
+  status: string;
+  engine: string;
+  solver_status: string;
+  termination_reason?: string | null;
+  fallback_reason?: string | null;
+  solver_runtime_ms?: number | null;
+  supplier_id?: string | null;
+  supplier_name?: string | null;
+  eta_p10?: number | null;
+  eta_p50?: number | null;
+  eta_p90?: number | null;
+  freight_cost?: number;
+  currency?: CurrencyCode;
+  actions?: any[];
+};
+
 export type Metrics = {
   scenario_id: string;
+  currency: string;
   original_promise_min: number;
   original_promise_tick: number;
   baseline_completion_min: number;
@@ -49,14 +119,22 @@ export type Metrics = {
   heavy_bay_blocked_before_min: number;
   heavy_bay_blocked_after_min: number;
   heavy_bay_blocked_avoided_min: number;
-  hotshot_freight_usd: number;
-  baseline_gross_usd: number;
-  baseline_lateness_usd: number;
-  baseline_objective_usd: number;
-  recovered_gross_usd: number;
-  recovered_lateness_usd: number;
-  recovered_objective_usd: number;
-  objective_delta_usd: number;
+  hotshot_freight_usd?: number;
+  baseline_gross_usd?: number;
+  baseline_lateness_usd?: number;
+  baseline_objective_usd?: number;
+  recovered_gross_usd?: number;
+  recovered_lateness_usd?: number;
+  recovered_objective_usd?: number;
+  objective_delta_usd?: number;
+  hotshot_freight_inr?: number;
+  baseline_gross_inr?: number;
+  baseline_lateness_inr?: number;
+  baseline_objective_inr?: number;
+  recovered_gross_inr?: number;
+  recovered_lateness_inr?: number;
+  recovered_objective_inr?: number;
+  objective_delta_inr?: number;
   active_ro_count: number;
   active_bay_count: number;
   on_time_promise_pct_before: number;
@@ -64,11 +142,13 @@ export type Metrics = {
   bay_utilization_pct_before: number;
   bay_utilization_pct_after: number;
   state_version: number;
-  annual_rooftop_value_inr: number;
-  annual_recovery_only_inr: number;
+  annual_rooftop_value_inr?: number;
+  annual_recovery_only_inr?: number;
   evidence: string;
-  financial_model_label: string;
+  financial_model_label?: string;
+  objective_components?: any[];
   ledger?: any;
+  recommended_plan?: RecommendedPlanSummary | null;
 };
 
 export type CommitResult = {
@@ -80,6 +160,8 @@ export type CommitResult = {
   outbox_count: number;
   outbox_action_types: string[];
   duplicate?: boolean;
+  identity_adapter?: string;
+  commit_audit_id?: string;
 };
 
 export type Proposal = {
@@ -89,10 +171,55 @@ export type Proposal = {
   solver_status?: string;
   termination_reason?: string;
   fallback_reason?: string | null;
-  supplier_id: string;
+  supplier_id: string | null;
   actions: any[];
   recovery: any;
   verification?: any;
   read_set: any;
   committed_state_version?: number;
+};
+
+export type BlastRadiusGraph = {
+  scenario_id: string;
+  state_version: number;
+  nodes: { id: string; kind: string; label: string; status: string; meta: Record<string, any> }[];
+  edges: { id: string; source: string; target: string; relation: string; impact: string }[];
+  summary: {
+    disrupted_ro_count: number;
+    blocked_operation_count: number;
+    at_risk_promise_count: number;
+    affected_part_count: number;
+    affected_bay_count: number;
+    affected_technician_count: number;
+  };
+};
+
+export type BaselineComparison = {
+  scenario_id: string;
+  currency: CurrencyCode;
+  snapshot_hash: string;
+  planners: Record<string, any>;
+  comparison: Record<string, number | null>;
+};
+
+export type ChainVerification = {
+  valid: boolean;
+  checked_records: number;
+  broken_at_id: number | null;
+  broken_audit_id?: string | null;
+  head_hash: string;
+  scope: string;
+};
+
+export type DisruptionTrend = {
+  scenario_id: string;
+  days: {
+    date: string;
+    label: string;
+    parts_delay: number;
+    tech_absence: number;
+    bay_outage: number;
+    blocked_ro_count: number;
+    source: string;
+  }[];
 };

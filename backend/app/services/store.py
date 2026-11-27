@@ -284,6 +284,22 @@ class Store:
                 return json.loads(row[0])
         return build_scenario()
 
+    def get_consistent_snapshots(self, tenant: str = "tenant-demo") -> tuple[dict, dict, dict | None]:
+        """Read active state, baseline state, and latest committed proposal in one SQLite connection."""
+        with self.connection() as c:
+            row = c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id=?", (tenant,)).fetchone()
+            if not row:
+                raise KeyError("Tenant state not found")
+            state = json.loads(row[0])
+            b_row = c.execute("SELECT baseline_json FROM scenario_baselines WHERE tenant_id=?", (tenant,)).fetchone()
+            baseline = json.loads(b_row[0]) if b_row else state
+            p_row = c.execute(
+                "SELECT payload_json FROM proposals WHERE tenant_id=? AND status='COMMITTED' ORDER BY created_at DESC LIMIT 1",
+                (tenant,),
+            ).fetchone()
+            committed = json.loads(p_row[0]) if p_row else None
+            return state, baseline, committed
+
     def list_scenarios(self, tenant: str = "tenant-demo") -> dict:
         """Return available synthetic demo scenarios and whichever scenario is currently loaded."""
         state = self.get_state(tenant)

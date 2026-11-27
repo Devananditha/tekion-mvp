@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -67,33 +68,69 @@ def _read_set(state: dict) -> dict:
     return build_read_set(state)
 
 
-def _reconcile_current_ledger(store: Store, tenant_id: str) -> dict:
-    """Compute canonical baseline-vs-recovered ledger using immutable initial unmitigated baseline."""
-    baseline_state = store.get_baseline_state(tenant_id)
+@lru_cache(maxsize=4)
+def _synthetic_6day_history(reference_scenario: str) -> list[dict]:
+    """Generate 6 deterministic pre-disruption working days using W1 generator (cached)."""
+    from app.datagen.generator import build_day
+
+    families = ("PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE", "PARTS_DELAY", "BAY_OUTAGE", "TECH_ABSENCE")
+    dates = ("2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-23", "2026-11-24")
+    history: list[dict] = []
+    for idx, (date_str, fam) in enumerate(zip(dates, families)):
+        day = build_day(20261118 + idx, disruption_family=fam)
+        disr = day.get("disruptions", [])
+        blocked_ros = sum(1 for o in day.get("repair_orders", []) if o.get("status") == "WAITING_PARTS")
+        history.append(
+            {
+                "date": date_str,
+                "label": date_str[5:],
+                "parts_delay": sum(1 for d in disr if d.get("type") == "PARTS_DELAY"),
+                "tech_absence": sum(1 for d in disr if d.get("type") == "TECH_ABSENCE"),
+                "bay_outage": sum(1 for d in disr if d.get("type") == "BAY_OUTAGE"),
+                "blocked_ro_count": blocked_ros,
+                "source": "synthetic_datagen_history",
+            }
+        )
+    return history
+
+
+def _reconcile_current_ledger_with_preview(
+    store: Store,
+    tenant_id: str,
+    *,
+    snapshot_bundle: tuple[dict, dict, dict | None] | None = None,
+) -> tuple[dict, dict | None]:
+    """Compute canonical ledger against immutable initial baseline and return any recovery preview."""
+    state, baseline_state, committed = snapshot_bundle or store.get_consistent_snapshots(tenant_id)
     baseline_actions = orders_to_baseline_actions(baseline_state)
-    committed = store.get_latest_committed_proposal(tenant_id)
     if committed:
         recovered_actions = committed["actions"]
         supplier = (committed.get("recovery") or {}).get("selected_supplier")
-        return reconcile_decision_ledger(
+        ledger = reconcile_decision_ledger(
             committed.get("baseline_snapshot") or baseline_state,
             baseline_actions,
             recovered_actions,
             selected_supplier=supplier,
             baseline_state=baseline_state,
         )
+        return ledger, committed.get("recovery")
 
-    state = store.get_state(tenant_id)
     recovery = create_recovery(state, baseline_state=baseline_state)
     if recovery.get("status") == "FEASIBLE" and recovery.get("ledger"):
-        return recovery["ledger"]
-    return reconcile_decision_ledger(
+        return recovery["ledger"], recovery
+    ledger = reconcile_decision_ledger(
         state,
         baseline_actions,
         orders_to_baseline_actions(state),
         selected_supplier=None,
         baseline_state=baseline_state,
     )
+    return ledger, recovery
+
+
+def _reconcile_current_ledger(store: Store, tenant_id: str) -> dict:
+    ledger, _ = _reconcile_current_ledger_with_preview(store, tenant_id)
+    return ledger
 
 
 def create_app(store: Store | None = None) -> FastAPI:
@@ -564,15 +601,67 @@ def create_app(store: Store | None = None) -> FastAPI:
         trace["ledger"] = _reconcile_current_ledger(store, actor.tenant_id)
         return trace
 
+    @app.get("/api/v1/disruptions/trend")
+    def disruption_trend(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        scen_id = state.get("scenario_id", SCENARIO_ID)
+        disr = state.get("disruptions", [])
+        blocked_today = sum(
+            1
+            for r in evaluate_all(state)
+            if r.get("readiness") in {"BLOCKED", "AT_RISK", "UNKNOWN"}
+        )
+        prior_days = _synthetic_6day_history(scen_id)
+        today = {
+            "date": "2026-11-25" if scen_id == "BLR-HERO-01" else "2026-11-18",
+            "label": "Today",
+            "parts_delay": sum(1 for d in disr if d.get("type") == "PARTS_DELAY"),
+            "tech_absence": sum(1 for d in disr if d.get("type") == "TECH_ABSENCE"),
+            "bay_outage": sum(1 for d in disr if d.get("type") == "BAY_OUTAGE"),
+            "blocked_ro_count": blocked_today,
+            "source": "active_scenario",
+        }
+        return {"scenario_id": scen_id, "days": [*prior_days, today]}
+
     @app.get("/api/v1/metrics")
     def metrics(actor: Actor = Depends(actor_context)):
-        state = store.get_state(actor.tenant_id)
-        currency = scenario_currency(state)
-        ledger = _reconcile_current_ledger(store, actor.tenant_id)
+        snapshot_bundle = store.get_consistent_snapshots(actor.tenant_id)
+        state = snapshot_bundle[0]
+        ledger, preview_rec = _reconcile_current_ledger_with_preview(
+            store, actor.tenant_id, snapshot_bundle=snapshot_bundle
+        )
+        currency = ledger.get("currency") or scenario_currency(state)
         base = ledger["baseline"]
         rec = ledger["recovered"]
         delta = ledger["delta"]
         active_bays = len([b for b in state.get("bays", []) if b.get("online", True)])
+        sup = preview_rec.get("selected_supplier") if preview_rec else None
+        recommended_plan = (
+            {
+                "status": preview_rec.get("status", "FEASIBLE"),
+                "engine": preview_rec.get("engine", "CP_SAT"),
+                "solver_status": preview_rec.get("solver_status", "OPTIMAL"),
+                "termination_reason": preview_rec.get("termination_reason"),
+                "fallback_reason": preview_rec.get("fallback_reason"),
+                "solver_runtime_ms": preview_rec.get("solver_runtime_ms"),
+                "supplier_id": sup.get("supplier_id") if sup else None,
+                "supplier_name": sup.get("supplier_name") if sup else None,
+                "eta_p10": sup.get("eta_p10") if sup else None,
+                "eta_p50": sup.get("eta_p50") if sup else None,
+                "eta_p90": sup.get("eta_p90") if sup else None,
+                "freight_cost": (
+                    sup.get("freight_inr", sup.get("freight", 0.0))
+                    if currency == "INR"
+                    else sup.get("freight", 0.0)
+                )
+                if sup
+                else 0.0,
+                "currency": currency,
+                "actions": preview_rec.get("actions", []),
+            }
+            if preview_rec
+            else None
+        )
         if currency == "INR":
             return {
                 "scenario_id": state.get("scenario_id", "BLR-HERO-01"),
@@ -607,6 +696,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 "state_version": state["state_version"],
                 "objective_components": objective_components_summary(ledger),
                 "ledger": ledger,
+                "recommended_plan": recommended_plan,
             }
 
         india_model = compute_india_rooftop_model()
@@ -647,6 +737,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "objective_components": objective_components_summary(ledger),
             "ledger": ledger,
             "india_model": india_model,
+            "recommended_plan": recommended_plan,
         }
 
     @app.post("/api/v1/agent-arena/run")

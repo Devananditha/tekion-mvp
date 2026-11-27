@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ request }) => {
+  await request.post('http://127.0.0.1:8000/api/v1/demo/reset?scenario_id=S-MATH-01');
+});
+
 test('4-minute demo flow reconciles KPIs, commits 3 outbox intents, and replays arithmetic without console errors', async ({ page }) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
