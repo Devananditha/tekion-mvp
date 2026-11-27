@@ -1,0 +1,261 @@
+# PRAVEX W1 Generator Configuration
+# Fictional dealer: Metro Auto Group — Rooftop #01, Whitefield, Bengaluru
+# Every numeric or behavioral calibration parameter carries an evidence tag:
+#   OBSERVED | DERIVED | ASSUMPTION | SYNTHETIC
+
+generator_version: "1.0.0"
+
+rooftop:
+  rooftop_name: "Metro Auto Group — Rooftop #01, Whitefield, Bengaluru"
+  tenant_id: "tenant-blr-demo"
+  rooftop_id: "blr-whitefield-01"
+  timezone: "Asia/Kolkata"
+  currency: "INR"
+  baseline_date: "2026-11-25"
+  localities:
+    value:
+      - "Whitefield"
+      - "KR Puram"
+      - "Mahadevapura"
+      - "Marathahalli"
+      - "Brookefield"
+      - "Varthur"
+      - "Indiranagar"
+    evidence_tag: "SYNTHETIC"
+    rationale: "Bengaluru locality context for synthetic delivery/service zone flavour; contains zero customer addresses."
+  vehicle_nameplates:
+    value:
+      - nameplate: "HatchLite LX"
+        segment: "hatchback"
+        lift_kg: 2200
+        powertrain: "ICE"
+      - nameplate: "UrbanCompact VXi"
+        segment: "compact_sedan"
+        lift_kg: 2400
+        powertrain: "ICE"
+      - nameplate: "MetroSedan ZX"
+        segment: "sedan"
+        lift_kg: 2600
+        powertrain: "ICE"
+      - nameplate: "CrossTour AWD"
+        segment: "awd_suv"
+        lift_kg: 4500
+        powertrain: "HYBRID_AWD"
+      - nameplate: "VoltGlide EV"
+        segment: "ev_crossover"
+        lift_kg: 2900
+        powertrain: "EV"
+      - nameplate: "TrailBlazer SUV"
+        segment: "suv"
+        lift_kg: 3200
+        powertrain: "ICE"
+    evidence_tag: "SYNTHETIC"
+    rationale: "Fictional vehicle nameplates avoiding real OEM trademarks and model codes."
+
+operating_calendar:
+  open_min:
+    value: 480
+    evidence_tag: "ASSUMPTION"
+    rationale: "08:00 IST workshop open per §7.3 rooftop shift."
+  close_min:
+    value: 1080
+    evidence_tag: "ASSUMPTION"
+    rationale: "18:00 IST regular shift close (600 min = 10h) per §7.3."
+  overtime_close_min:
+    value: 1200
+    evidence_tag: "ASSUMPTION"
+    rationale: "20:00 IST hard overtime ceiling when explicitly approved."
+  overtime_inr_per_min:
+    value: 18.0
+    evidence_tag: "ASSUMPTION"
+    rationale: "Assumed incremental overtime cost per minute in INR (single currency)."
+  tick_minutes:
+    value: 5
+    evidence_tag: "ASSUMPTION"
+    rationale: "Discrete 5-minute scheduling quantum matching S-MATH-01 solver contract."
+  working_days:
+    value: [0, 1, 2, 3, 4, 5]
+    evidence_tag: "ASSUMPTION"
+    rationale: "Monday-Saturday regular service operation; Sunday reduced/closed per §7.3."
+  holidays:
+    value:
+      - date: "2026-01-26"
+        name: "Republic Day (Karnataka workshop holiday)"
+      - date: "2026-05-01"
+        name: "May Day / Karnataka Labour Day"
+      - date: "2026-08-15"
+        name: "Independence Day"
+      - date: "2026-10-02"
+        name: "Gandhi Jayanti"
+      - date: "2026-11-01"
+        name: "Karnataka Rajyotsava"
+    evidence_tag: "ASSUMPTION"
+    rationale: "Data-driven Karnataka holiday closure list so calendar shifts remain data, not hardcoded branches."
+
+capacity:
+  bays:
+    evidence_tag: "ASSUMPTION"
+    source_id: "acpro_oem_workshops"
+    rationale: "10-bay Whitefield rooftop anchored to Autocar Pro India OEM facility benchmark (8-10 bays avg, 1-2 express)."
+    inventory:
+      - {id: "B-01", name: "General Bay 1", capabilities: ["standard", "general", "service", "running", "brakes"], lift_capacity_kg: 3500, equipment: ["diagnostic", "general-lift"], online: true}
+      - {id: "B-02", name: "General Bay 2", capabilities: ["standard", "general", "service", "running", "brakes"], lift_capacity_kg: 3500, equipment: ["diagnostic", "general-lift", "brake-bleeder"], online: true}
+      - {id: "B-03", name: "General Bay 3", capabilities: ["standard", "general", "service", "running", "suspension"], lift_capacity_kg: 3500, equipment: ["diagnostic", "general-lift", "strut-press"], online: true}
+      - {id: "B-04", name: "General Bay 4", capabilities: ["standard", "general", "service", "brakes", "suspension"], lift_capacity_kg: 3800, equipment: ["diagnostic", "brake-bleeder", "strut-press"], online: true}
+      - {id: "B-05", name: "General Bay 5", capabilities: ["standard", "general", "service", "running", "electrical", "diagnostics"], lift_capacity_kg: 3500, equipment: ["diagnostic", "general-lift"], online: true}
+      - {id: "B-06", name: "General Bay 6", capabilities: ["standard", "general", "service", "running", "brakes"], lift_capacity_kg: 3500, equipment: ["diagnostic", "brake-bleeder"], online: true}
+      - {id: "B-07", name: "General Bay 7", capabilities: ["standard", "general", "service", "running", "diagnostics"], lift_capacity_kg: 3800, equipment: ["diagnostic", "general-lift"], online: true}
+      - {id: "B-08", name: "Heavy & HV Diagnostic Bay", capabilities: ["standard", "heavy", "electrical", "diagnostics", "awd"], lift_capacity_kg: 5000, equipment: ["diagnostic", "high-voltage-isolation", "awd-lift"], online: true}
+      - {id: "B-09", name: "Alignment & Tyre Bay", capabilities: ["standard", "tyres", "alignment"], lift_capacity_kg: 3000, equipment: ["tyre-machine", "wheel-aligner"], online: true}
+      - {id: "B-10", name: "Express Service Bay", capabilities: ["standard", "express", "general", "service"], lift_capacity_kg: 2600, equipment: ["express-rack", "diagnostic"], online: true}
+  technicians:
+    evidence_tag: "ASSUMPTION"
+    source_id: "motorindia_pl"
+    rationale: "16 synthetic technicians (1.6 per bay within Motor India 1.5-2.0 benchmark; Stage 2's 10 flagged low for 10 bays). Initials + ID only."
+    roster:
+      - {id: "T-01", name: "A. Rao", skills: ["general", "service", "express"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-02", name: "R. Nair", skills: ["general", "service", "express"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-03", name: "K. Gowda", skills: ["general", "service", "running"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-04", name: "S. Iyer", skills: ["heavy", "electrical", "diagnostics", "awd"], certifications: ["high-voltage-safe", "awd-specialist"], available_from: 480, available_to: 1080}
+      - {id: "T-05", name: "P. Menon", skills: ["general", "brakes", "suspension"], certifications: ["brake-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-06", name: "V. Kulkarni", skills: ["general", "brakes", "running"], certifications: ["brake-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-07", name: "M. Hegde", skills: ["tyres", "alignment", "general"], certifications: ["alignment-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-08", name: "D. Bhat", skills: ["tyres", "alignment", "service"], certifications: ["alignment-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-09", name: "N. Shetty", skills: ["general", "service", "running"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-10", name: "B. Kumar", skills: ["general", "running", "suspension"], certifications: ["brake-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-11", name: "C. Deshmukh", skills: ["general", "service", "express"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-12", name: "M. Shetty", skills: ["electrical", "diagnostics", "running"], certifications: ["high-voltage-safe"], available_from: 480, available_to: 1080}
+      - {id: "T-13", name: "G. Joshi", skills: ["general", "service", "running"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-14", name: "H. Patel", skills: ["brakes", "suspension", "general"], certifications: ["brake-certified"], available_from: 480, available_to: 1080}
+      - {id: "T-15", name: "L. Subramanian", skills: ["diagnostics", "electrical", "service"], certifications: ["basic"], available_from: 480, available_to: 1080}
+      - {id: "T-16", name: "T. Murthy", skills: ["general", "service", "express"], certifications: ["basic"], available_from: 480, available_to: 1080}
+
+throughput_and_mix:
+  ro_per_weekday_base:
+    value: 33
+    low: 25
+    high: 45
+    evidence_tag: "ASSUMPTION"
+    source_id: "acpro_oem_workshops"
+    rationale: "~1,000 cars/month across ~300 working days (~2.5-3.3 cars/bay/day across 10 bays incl. express bay)."
+  working_days_per_year:
+    value: 300
+    evidence_tag: "ASSUMPTION"
+    rationale: "Mon-Sat minus 12-13 Karnataka/public closure days."
+  annual_ro_band:
+    base_low: 10000
+    base_high: 12000
+    stage2_high_case: 15000
+    evidence_tag: "ASSUMPTION"
+    rationale: "10,000-12,000 base case (~33 RO/day * 300 days); Stage 2's 15,000 retained only as high-volume sensitivity case."
+  lateness_inr_per_min:
+    value: 12.0
+    evidence_tag: "ASSUMPTION"
+    rationale: "Illustrative weighted lateness penalty proxy in INR per minute beyond promised pickup time."
+  ro_mix:
+    periodic_service:
+      share: 0.55
+      gross_inr_range: [4800, 7200]
+      duration_min_range: [60, 120]
+      evidence_tag: "ASSUMPTION"
+      source_id: "spinny_icici_dzire_service"
+      rationale: "Routine service dominates Indian workshop throughput; ticket anchored between consumer blog benchmarks and BS floor."
+    running_repair:
+      share: 0.20
+      gross_inr_range: [5500, 9500]
+      duration_min_range: [95, 165]
+      evidence_tag: "ASSUMPTION"
+      rationale: "Unscheduled mechanical/running repairs modelled as multi-op inspection -> repair -> road test chains."
+    brake_suspension:
+      share: 0.10
+      gross_inr_range: [6000, 10000]
+      duration_min_range: [90, 150]
+      evidence_tag: "ASSUMPTION"
+      rationale: "Safety-critical brake/strut work requiring brake-certified techs and bleeders/presses."
+    electrical_diagnostic:
+      share: 0.08
+      gross_inr_range: [5500, 10000]
+      duration_min_range: [90, 180]
+      evidence_tag: "ASSUMPTION"
+      rationale: "HV/ECU fault tracing and harness repair; higher ETA/skill sensitivity."
+    tyre_alignment:
+      share: 0.04
+      gross_inr_range: [4000, 6800]
+      duration_min_range: [60, 90]
+      evidence_tag: "ASSUMPTION"
+      rationale: "Dedicated tyre/alignment bay operations."
+    heavy_awd:
+      share: 0.03
+      gross_inr_range: [8500, 10000]
+      duration_min_range: [150, 225]
+      evidence_tag: "ASSUMPTION"
+      rationale: "Low-frequency, high-lift AWD/heavy drivetrain work gated on Bay B-08 and HV/AWD certs."
+
+disruption_model:
+  parts_stall_prior:
+    value: 0.035
+    low: 0.02
+    high: 0.06
+    stage2_sensitivity: 0.05
+    evidence_tag: "DERIVED"
+    source_id: "jdp_us_csi_2025"
+    rationale: "US-derived prior: 12% not fixed right first visit * 28% parts unavailable = 3.36% -> 0.035 base assumption; NOT observed India stall rate."
+  tech_absence_interval_days:
+    value: 15
+    low: 8
+    high: 30
+    evidence_tag: "ASSUMPTION"
+    rationale: "Approx 1 technician absence per 15 working days."
+  bay_outage_interval_days:
+    value: 40
+    duration_min_range: [120, 360]
+    evidence_tag: "ASSUMPTION"
+    rationale: "Approx 1 bay outage per 40 working days lasting 2-6 hours."
+  parts_delay_shock_min:
+    median: 180
+    lognormal_sigma: 0.55
+    min_value: 90
+    max_value: 2880
+    evidence_tag: "ASSUMPTION"
+    rationale: "Lognormal parts delay with +3h (180 min) median and heavy tail to +2d (2880 min) matching §7.4."
+
+supply_lanes:
+  OEM_REGIONAL_DEPOT:
+    p50_lead_min: 1440
+    p90_lead_min: 2880
+    freight_inr: 450
+    evidence_tag: "ASSUMPTION"
+    rationale: "Next-day regional depot lane (24h P50 / 48h P90) per §7.4."
+  CENTRAL_DEPOT:
+    p50_lead_min: 4320
+    p90_lead_min: 8640
+    freight_inr: 250
+    evidence_tag: "ASSUMPTION"
+    rationale: "Central depot lane (3d P50 / 6d P90) per §7.4."
+  LOCAL_MARKET:
+    p50_lead_min: 180
+    p90_lead_min: 360
+    freight_inr: 650
+    evidence_tag: "ASSUMPTION"
+    rationale: "Same-day local market runner (3h P50 / 6h P90) per §7.4."
+  HOTSHOT_COURIER:
+    p50_lead_min: 120
+    p50_range_min: [90, 150]
+    p90_lead_min: 150
+    p90_range_min: [135, 210]
+    freight_inr: 1850
+    freight_inr_range: [800, 2500]
+    evidence_tag: "ASSUMPTION"
+    rationale: "Whitefield/Bengaluru hotshot courier lane (90-150 min P50 at freight INR 800-2,500) per §7.4."
+
+hero_scenario:
+  scenario_id: "BLR-HERO-01"
+  seed: 20261125
+  ro_count: 31
+  day_name: "Wednesday"
+  scheduled_day: 2
+  disruption_observed_at_min: 675
+  critical_part_slip_min: 180
+  critical_promise_min: 960
+  evidence_tag: "SYNTHETIC"
+  rationale: "Hand-curated hero seed from generator config: 31 ROs in flight Wednesday morning, critical heavy-bay part slips +3h on 16:00 promise, and second tech T-12 calls in absent at 11:15."
