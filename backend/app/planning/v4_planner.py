@@ -6,6 +6,7 @@ import time
 from typing import Any
 
 from app.domain.models import FallbackReason, SolverEngine, SolverStatus, TerminationReason
+from app.planner import selection
 from app.planner.dispatch import Plan, schedule
 from app.planner.ensemble import plan_ensemble
 from app.planner.model import Bay, Job, PRIORITY_W, Tech, finalize_flex
@@ -186,21 +187,43 @@ class V4Planner:
 
             tech_outages, bay_outages = resource_disruption_windows(state)
 
-            def _is_op_disrupted(u: dict[str, Any], order: dict[str, Any]) -> bool:
+            unit_by_id = {u["operation_id"]: u for u in units}
+            disrupted_memo: dict[str, bool] = {}
+
+            def _is_op_disrupted(u: dict[str, Any], order: dict[str, Any], visited: set[str] | None = None) -> bool:
                 op_id = u["operation_id"]
+                if op_id in disrupted_memo:
+                    return disrupted_memo[op_id]
+                if visited is None:
+                    visited = set()
+                if op_id in visited:
+                    return False
+                visited.add(op_id)
+
                 if op_id in parts_delay_overrides:
+                    disrupted_memo[op_id] = True
                     return True
                 for pid in (u.get("required_parts", []) or order.get("required_parts", [])):
                     if pid in disrupted_part_ids or state.get("parts", {}).get(pid, {}).get("status") == "DELAYED":
+                        disrupted_memo[op_id] = True
                         return True
                 s_min = int(u.get("start_min", order.get("start_min", open_min)))
                 e_min = s_min + int(u["duration_min"])
                 t_id = u.get("technician_id") or order.get("technician_id")
                 b_id = u.get("bay_id") or order.get("bay_id")
                 if t_id and any(s_min < oe and os_ < e_min for os_, oe in tech_outages.get(t_id, [])):
+                    disrupted_memo[op_id] = True
                     return True
                 if b_id and any(s_min < oe and os_ < e_min for os_, oe in bay_outages.get(b_id, [])):
+                    disrupted_memo[op_id] = True
                     return True
+                for dep_id in u.get("dependencies", []):
+                    dep_u = unit_by_id.get(dep_id)
+                    dep_order = orders_by_id.get(dep_u["repair_order_id"]) if dep_u else order
+                    if dep_u and _is_op_disrupted(dep_u, dep_order, visited):
+                        disrupted_memo[op_id] = True
+                        return True
+                disrupted_memo[op_id] = False
                 return False
 
             # Pre-book ALL immutable/frozen operations across ALL waves BEFORE scheduling any wave
@@ -314,6 +337,34 @@ class V4Planner:
                         plan=plan_obj,
                     )
                     log_entry = {"wave": wave_idx, "chosen": "A (EDD-PF)", "jobs": len(wave_jobs)}
+                elif options.strategy == PlannerStrategy.V4_CPSAT:
+                    wave_budget = max(0.2, float(options.time_limit_sec) / max(1, len(waves)))
+                    todo = [j for j in wave_jobs if not j.blocked]
+                    r = selection.solve_day(
+                        plan_obj,
+                        todo,
+                        hint={},
+                        time_limit=wave_budget,
+                        seed=options.seed,
+                        compact_s=0.5,
+                    )
+                    p_wave = Plan(techs, bays)
+                    for j in todo:
+                        if j.id in r.get("sel", {}):
+                            p_wave.place(j, r["sel"][j.id])
+                    horizon = close_min
+                    rest = sorted((j for j in todo if j.id not in p_wave.asg), key=lambda j: (j.promise, j.id))
+                    for j in rest:
+                        slot = p_wave.best_slot(j, limit=horizon)
+                        if slot is not None:
+                            p_wave.place(j, slot)
+                    log_entry = {
+                        "wave": wave_idx,
+                        "chosen": "C (CP-SAT Standalone)",
+                        "status": r.get("status"),
+                        "selected": len(r.get("sel", {})),
+                        "jobs": len(wave_jobs),
+                    }
                 else:
                     # Bounded per-wave time budget
                     wave_budget = max(0.2, float(options.time_limit_sec) / max(1, len(waves)))
@@ -321,7 +372,7 @@ class V4Planner:
                         wave_jobs,
                         techs,
                         bays,
-                        use_cpsat=use_cpsat,
+                        use_cpsat=True,
                         time_per_day=wave_budget,
                         max_extra_days=0,
                         frozen=frozen_items,
@@ -372,6 +423,28 @@ class V4Planner:
                 )
 
             runtime_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            if options.strategy == PlannerStrategy.V4_HEURISTIC:
+                engine_name = "V4_HEURISTIC"
+                diag_extras: dict[str, Any] = {"strategy": "heuristic_edd"}
+            elif options.strategy == PlannerStrategy.V4_CPSAT:
+                engine_name = "V4_CPSAT_STANDALONE"
+                diag_extras = {"strategy": "cpsat_standalone_exact"}
+            else:
+                engine_name = "V4_ENSEMBLE"
+                chosen_list = [str(entry.get("chosen")) for entry in engine_logs if "chosen" in entry]
+                diag_extras = {
+                    "strategy": "ensemble_composite",
+                    "selection_reason": f"Ensemble wave selections: {', '.join(chosen_list)}",
+                    "candidate_comparison": [
+                        {
+                            "wave": e.get("wave"),
+                            "heuristic_a_value": e.get("A_on_time_value"),
+                            "chosen": e.get("chosen"),
+                        }
+                        for e in engine_logs
+                    ],
+                }
+
             # Every schedulable unit must be assigned to be feasible
             all_assigned = len(unassigned) == 0 and len(actions) == len(units)
             if not all_assigned:
@@ -394,7 +467,7 @@ class V4Planner:
                     termination_reason=TerminationReason.NO_SOLUTION.value,
                     no_recovery_reason="V4_INCOMPLETE_ASSIGNMENT",
                     reason=f"V4 planner left {len(unassigned)} operation(s) unassigned within operating window.",
-                    diagnostics={"engine_logs": engine_logs, "waves": len(waves), "active_disruptions": len(active_disruption_list)},
+                    diagnostics={"engine": engine_name, "engine_logs": engine_logs, "waves": len(waves), "active_disruptions": len(active_disruption_list), **diag_extras},
                     input_snapshot_hash=snapshot.snapshot_hash,
                 )
 
@@ -409,7 +482,7 @@ class V4Planner:
                 "status": "FEASIBLE",
                 "outcome": "RECOVERED",
                 "currency": currency,
-                "engine": "V4_PLANNER_V3",
+                "engine": engine_name,
                 "solver_status": SolverStatus.OPTIMAL.value if use_cpsat else SolverStatus.FEASIBLE.value,
                 "termination_reason": TerminationReason.PROVEN_OPTIMAL.value if use_cpsat else "FEASIBLE",
                 "fallback_reason": None,
@@ -441,7 +514,7 @@ class V4Planner:
                 runtime_ms=runtime_ms,
                 solver_status=raw_recovery["solver_status"],
                 termination_reason=raw_recovery["termination_reason"],
-                diagnostics={"engine_logs": engine_logs, "waves": len(waves)},
+                diagnostics={"engine": engine_name, "engine_logs": engine_logs, "waves": len(waves), **diag_extras},
                 input_snapshot_hash=snapshot.snapshot_hash,
                 raw_recovery=raw_recovery,
             )

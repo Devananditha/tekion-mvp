@@ -105,6 +105,12 @@ def verify_actions(
         unit = units.get(a["operation_id"])
         if not unit:
             continue
+        # DEF-04: Validate completed operations against their historical state;
+        # do not penalize historical assignments for current catalog skill changes.
+        is_completed = unit.get("status") == "COMPLETED" or orders.get(a["repair_order_id"], {}).get("status") == "COMPLETED"
+        if is_completed:
+            continue
+
         tech = techs.get(a["technician_id"])
         if not tech:
             errors["C1"].append(f"Unknown technician {a['technician_id']}")
@@ -177,7 +183,7 @@ def verify_actions(
                 if int(part.get("quantity", 0)) < needed_qty:
                     errors["C2"].append(f"{a['operation_id']}: insufficient stock quantity for part {part_id}")
                 p_status = part.get("status")
-                if p_status in {"READY", "IN_STOCK"}:
+                if p_status in {"READY", "IN_STOCK", "LOW_STOCK"}:
                     ready_at = int(part.get("ready_at", 0) or 0)
                 elif p_status == "DELAYED":
                     if part.get("ready_at") is None:
@@ -238,6 +244,40 @@ def verify_actions(
     )
     working_days = set(calendar.get("working_days", [0, 1, 2, 3, 4, 5]))
     explicit_now = state.get("now_min")
+    # Pre-compute direct and causal disruptions for C5 immutability checks
+    direct_disrupted_op_ids: set[str] = set()
+    for op_id, unit_obj in units.items():
+        u_s = int(unit_obj.get("start_min", 0))
+        u_e = int(unit_obj.get("end_min", u_s + int(unit_obj.get("duration_min", 0))))
+        t_id = unit_obj.get("technician_id")
+        b_id = unit_obj.get("bay_id")
+        if (
+            part_ready_by_op.get(op_id, 0) > u_s
+            or (t_id and any(_windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in tech_outages.get(t_id, [])))
+            or (b_id and any(_windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in bay_outages.get(b_id, [])))
+        ):
+            direct_disrupted_op_ids.add(op_id)
+
+    def _is_causally_disrupted(op_id: str, visited: set[str] | None = None) -> bool:
+        if visited is None:
+            visited = set()
+        if op_id in visited:
+            return False
+        visited.add(op_id)
+        if op_id in direct_disrupted_op_ids:
+            return True
+        unit_obj = units.get(op_id)
+        if not unit_obj:
+            return False
+        u_orig_start = int(unit_obj.get("start_min", 0))
+        for dep_id in unit_obj.get("dependencies", []):
+            dep_act = by_op.get(dep_id)
+            if dep_act and int(dep_act.get("end_min", 0)) > u_orig_start:
+                return True
+            if _is_causally_disrupted(dep_id, visited):
+                return True
+        return False
+
     for a in actions:
         unit = units.get(a["operation_id"], {})
         if unit.get("scheduled_day") is not None and unit["scheduled_day"] not in working_days:
@@ -266,11 +306,7 @@ def verify_actions(
                 errors["C5"].append(f"{a['operation_id']}: COMPLETED operation is immutable")
         elif unit.get("status") == "IN_PROGRESS":
             u_s, u_e = int(unit["start_min"]), int(unit["end_min"])
-            disrupted_ip = part_ready_by_op.get(unit["operation_id"], 0) > u_s or any(
-                _windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in tech_outages.get(unit["technician_id"], [])
-            ) or any(
-                _windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in bay_outages.get(unit["bay_id"], [])
-            )
+            disrupted_ip = _is_causally_disrupted(unit["operation_id"])
             if not disrupted_ip and (
                 int(a["start_min"]) != u_s
                 or int(a["end_min"]) != u_e

@@ -70,18 +70,24 @@ def future_parts_delay_overrides(state: dict) -> dict[str, int]:
     now_min = scenario_now_min(state)
     all_disruptions = state.get("disruptions", [])
     active_part_ids = {
-        str(item["part_id"])
+        str(item.get("part_id") or (item.get("target") if str(item.get("target", "")).startswith("PART-") else None))
         for item in all_disruptions
-        if item.get("type") == "PARTS_DELAY" and item.get("part_id") and is_disruption_active_at_now(item, now_min)
+        if (item.get("type") or item.get("event_type")) == "PARTS_DELAY"
+        and is_disruption_active_at_now(item, now_min)
     }
+    active_part_ids.discard(None)
     open_min = int(state.get("operating_calendar", {}).get("open_min", 480))
     overrides: dict[str, int] = {}
     for item in all_disruptions:
-        if item.get("type") != "PARTS_DELAY" or not item.get("part_id"):
+        dtype = item.get("type") or item.get("event_type")
+        if dtype != "PARTS_DELAY":
             continue
+        pid = item.get("part_id") or (item.get("target") if str(item.get("target", "")).startswith("PART-") else None)
+        if not pid:
+            continue
+        pid = str(pid)
         if is_disruption_active_at_now(item, now_min):
             continue
-        pid = str(item["part_id"])
         if pid in active_part_ids:
             continue
         orig_eta = item.get("original_eta_min")
@@ -96,18 +102,33 @@ def resource_disruption_windows(
     tech_outages: dict[str, list[tuple[int, int]]] = {}
     bay_outages: dict[str, list[tuple[int, int]]] = {}
     for item in active_disruptions(state):
-        dtype = item.get("type")
-        target = item.get("target")
-        if not target:
+        if not isinstance(item, dict):
             continue
-        if dtype == "TECH_ABSENCE" and item.get("absent_from_min") is not None and item.get("absent_to_min") is not None:
-            tech_outages.setdefault(str(target), []).append(
-                (int(item["absent_from_min"]), int(item["absent_to_min"]))
-            )
-        elif dtype == "BAY_OUTAGE" and item.get("offline_from_min") is not None and item.get("offline_to_min") is not None:
-            bay_outages.setdefault(str(target), []).append(
-                (int(item["offline_from_min"]), int(item["offline_to_min"]))
-            )
+        dtype = (item.get("type") or item.get("event_type") or "").strip().upper()
+        if dtype == "TECH_ABSENCE":
+            target = item.get("target") or item.get("technician_id") or item.get("resource_id")
+            s_val = item.get("absent_from_min") if item.get("absent_from_min") is not None else item.get("start_min")
+            if s_val is None:
+                s_val = item.get("from_min")
+            e_val = item.get("absent_to_min") if item.get("absent_to_min") is not None else item.get("end_min")
+            if e_val is None:
+                e_val = item.get("to_min")
+            if target and s_val is not None and e_val is not None:
+                tech_outages.setdefault(str(target), []).append((int(s_val), int(e_val)))
+        elif dtype == "BAY_OUTAGE":
+            target = item.get("target") or item.get("bay_id") or item.get("resource_id")
+            s_val = item.get("offline_from_min") if item.get("offline_from_min") is not None else item.get("start_min")
+            if s_val is None:
+                s_val = item.get("from_min")
+            e_val = item.get("offline_to_min") if item.get("offline_to_min") is not None else item.get("end_min")
+            if e_val is None:
+                e_val = item.get("to_min")
+            if target and s_val is not None and e_val is not None:
+                bay_outages.setdefault(str(target), []).append((int(s_val), int(e_val)))
+    for t in tech_outages:
+        tech_outages[t].sort()
+    for b in bay_outages:
+        bay_outages[b].sort()
     return tech_outages, bay_outages
 
 

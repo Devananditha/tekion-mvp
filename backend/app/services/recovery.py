@@ -884,11 +884,14 @@ def _find_disrupted_part_ids(state: dict) -> list[str]:
             for pid in unit.get("required_parts", []):
                 _push(str(pid))
         for pid in unit.get("required_parts", []):
-            if str(pid) not in future_overrides and parts.get(pid, {}).get("status") not in {"READY", "IN_STOCK"}:
+            if str(pid) not in future_overrides and parts.get(pid, {}).get("status") not in {"READY", "IN_STOCK", "LOW_STOCK", "AVAILABLE"}:
                 _push(str(pid))
     for disruption in active_disruptions(state):
-        if disruption.get("type") == "PARTS_DELAY" and disruption.get("part_id"):
-            _push(str(disruption["part_id"]))
+        dtype = disruption.get("type") or disruption.get("event_type")
+        if dtype == "PARTS_DELAY":
+            pid = disruption.get("part_id") or (disruption.get("target") if str(disruption.get("target", "")).startswith("PART-") else None)
+            if pid:
+                _push(str(pid))
     return seen
 
 
