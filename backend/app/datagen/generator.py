@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import random
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 
 from app.services.eta_stats import evaluate_offer_eta
 
@@ -315,7 +315,7 @@ def _build_supplier_offers(
             "eta_samples": hotshot_samples,
             "freight_inr": float(hotshot_freight_inr),
             "currency": "INR",
-            "quote_valid": bool(hotshot_available),
+            "quote_valid": hotshot_available,
             "expires_at": "2026-11-25T13:30:00+05:30",
             "fresh": True,
             "staleness_tagged": False,
