@@ -1,0 +1,43 @@
+# Source registry. URLs are candidates to re-verify before calibration.
+# Synthetic operational records are not sourced from public datasets.
+sources:
+  - source_id: jdp_india_csi_2023
+    title: J.D. Power India Customer Service Index Study 2023
+    publisher: J.D. Power
+    url: https://www.jdpower.com/business/press-releases/2023-india-customer-service-index-study
+    accessed: 2026-11-27
+    geography: India
+    tier: A
+    variables_used: [handover experience design context]
+    transformation: Qualitative UX context only; not used as repair-duration data
+    limitations: Candidate URL and exact study wording require independent re-verification
+  - source_id: fada_pv_cy2025
+    title: FADA CY2025 retail release (reported by Deccan Herald)
+    publisher: Deccan Herald / FADA
+    url: https://www.deccanherald.com/business/automobile-retail-sales-up-771-at-28161228-units-on-2025-fada-3853027
+    accessed: 2026-11-27
+    geography: India
+    tier: B
+    variables_used: [passenger-vehicle retail context]
+    transformation: Context only; not used to infer dealership service throughput
+    limitations: Secondary reporting; not a service-demand dataset
+  - source_id: autocarpro_oem_workshops
+    title: How India's top 2 OEMs service 2m cars every month
+    publisher: Autocar Professional
+    url: https://www.autocarpro.in/features/india-oems-service-cars-26600
+    accessed: 2026-11-27
+    geography: India
+    tier: B
+    variables_used: [indicative bay and throughput context]
+    transformation: Sanity-check context only
+    limitations: Article date and present-day applicability require re-verification
+  - source_id: pravex_synthetic_rooftop
+    title: PRAVEX Bengaluru synthetic rooftop generator
+    publisher: PRAVEX team
+    url: null
+    accessed: 2026-11-27
+    geography: Bengaluru, Karnataka, India
+    tier: SYNTHETIC
+    variables_used: [repair orders, technician calendars, bays, supplier offers, disruptions]
+    transformation: Deterministic generation from published config and seed
+    limitations: Not observed DMS data; generated assumptions must not be represented as dealer facts

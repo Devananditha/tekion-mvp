@@ -1,0 +1,861 @@
+{
+ "machine": {
+  "python": "3.12.3",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "cpus": 1,
+  "pinned_requirements_sha256": "de0c47c66cebe8ce"
+ },
+ "summary": {
+  "FIFO-v1_mean": 71.71,
+  "EDD-PF_mean": 88.64,
+  "wins": 30,
+  "verifier_failures": 0,
+  "reported_FIFO-v1_mean": 71.71,
+  "reported_EDD-PF_mean": 88.64,
+  "min_gain_pts": 13.07,
+  "deterministic_rerun_identical": true,
+  "same_denominator_all_rows": true,
+  "reproduces_reported_headline": true
+ },
+ "per_seed": [
+  {
+   "seed": 1,
+   "dataset_sha256": "f7a8e49b75a7fc8cdbb2ce7b85014feb8bb6d241a1aebca19914c339aaf1f334",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.13,
+   "FIFO-v1": {
+    "on_time_all_pct": 67.73,
+    "assigned_pct": 95.33,
+    "on_time_feasible_cohort_pct": 70.85,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.53,
+    "assigned_pct": 99.4,
+    "on_time_feasible_cohort_pct": 91.56,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 2,
+   "dataset_sha256": "b059370366df5033626911148a1850e93e5d9f57372e4c9656e41c400ff5e4b2",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 66.93,
+    "assigned_pct": 95.13,
+    "on_time_feasible_cohort_pct": 70.06,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.4,
+    "assigned_pct": 99.4,
+    "on_time_feasible_cohort_pct": 91.49,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 3,
+   "dataset_sha256": "6e0b1b30f2e4c65332281b1d6353821cfccee112063eb70c40551035f076f62f",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 72.73,
+    "assigned_pct": 96.6,
+    "on_time_feasible_cohort_pct": 76.35,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 90.0,
+    "assigned_pct": 99.8,
+    "on_time_feasible_cohort_pct": 94.47,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 4,
+   "dataset_sha256": "8d254be5c646ccb977f123ee1ad16acf8eaabe34736336f46770ea1ac9be93e6",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.33,
+   "FIFO-v1": {
+    "on_time_all_pct": 76.2,
+    "assigned_pct": 95.53,
+    "on_time_feasible_cohort_pct": 79.6,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.27,
+    "assigned_pct": 99.4,
+    "on_time_feasible_cohort_pct": 93.25,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 5,
+   "dataset_sha256": "a46cfcaff4e881fa24a020538411c2abefa76a9cf77bf9cdcf134e016baf8e54",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.33,
+   "FIFO-v1": {
+    "on_time_all_pct": 70.73,
+    "assigned_pct": 95.73,
+    "on_time_feasible_cohort_pct": 74.88,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.2,
+    "assigned_pct": 99.47,
+    "on_time_feasible_cohort_pct": 92.31,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 6,
+   "dataset_sha256": "591bde08d68dbe6f155fe05b05b29861aba6b50aa7a65b0585e3fe279832439f",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.47,
+   "FIFO-v1": {
+    "on_time_all_pct": 72.93,
+    "assigned_pct": 95.87,
+    "on_time_feasible_cohort_pct": 76.18,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.4,
+    "assigned_pct": 99.8,
+    "on_time_feasible_cohort_pct": 93.38,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 7,
+   "dataset_sha256": "26d7f9eb4ac63460908065384cc6775e434fc203db33c118e04f26dbe04a58e5",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 76.27,
+    "assigned_pct": 97.2,
+    "on_time_feasible_cohort_pct": 80.0,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 90.6,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 95.03,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 8,
+   "dataset_sha256": "cf104c956200cb4728c9a3614f1084d0a45875ca6c9a79e977508fbbc0d64b3f",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.6,
+   "FIFO-v1": {
+    "on_time_all_pct": 70.6,
+    "assigned_pct": 96.13,
+    "on_time_feasible_cohort_pct": 73.7,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.87,
+    "assigned_pct": 99.93,
+    "on_time_feasible_cohort_pct": 92.76,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 9,
+   "dataset_sha256": "cdc37424aa69491f0e8370c0cadbc9d76ceedfaa3fafcd444e54bfc001878b17",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 73.13,
+    "assigned_pct": 96.07,
+    "on_time_feasible_cohort_pct": 77.36,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.93,
+    "assigned_pct": 99.73,
+    "on_time_feasible_cohort_pct": 94.08,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 10,
+   "dataset_sha256": "97f9194fa5dfc18eb0f61617a2c9dfad5ad84cbed5719dc70f2d839a2c3d7225",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.4,
+   "FIFO-v1": {
+    "on_time_all_pct": 73.8,
+    "assigned_pct": 96.33,
+    "on_time_feasible_cohort_pct": 77.3,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.0,
+    "assigned_pct": 99.73,
+    "on_time_feasible_cohort_pct": 93.23,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 11,
+   "dataset_sha256": "2419086c9f99fa043fad06d151914ea46c8fedf99d4e15e570249d30a4a20cca",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 96.4,
+   "FIFO-v1": {
+    "on_time_all_pct": 76.27,
+    "assigned_pct": 97.27,
+    "on_time_feasible_cohort_pct": 78.9,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 90.07,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 93.17,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 12,
+   "dataset_sha256": "ee9f38e15e6652c091cfb9fd5c7004d51820da5758181d49eebdac9a5dcd4943",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.13,
+   "FIFO-v1": {
+    "on_time_all_pct": 69.53,
+    "assigned_pct": 96.0,
+    "on_time_feasible_cohort_pct": 73.04,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.93,
+    "assigned_pct": 99.67,
+    "on_time_feasible_cohort_pct": 92.37,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 13,
+   "dataset_sha256": "e29c9a70fb4aaa824e9cc42b539aeaa665cf7ddf37be1c4f991db45083076ac8",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.47,
+   "FIFO-v1": {
+    "on_time_all_pct": 71.67,
+    "assigned_pct": 94.87,
+    "on_time_feasible_cohort_pct": 75.54,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.4,
+    "assigned_pct": 99.2,
+    "on_time_feasible_cohort_pct": 92.13,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 14,
+   "dataset_sha256": "94bd4ca38d16a2263e0c201943809430706fb58ffd45677a424a20fa9d17e77e",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.53,
+   "FIFO-v1": {
+    "on_time_all_pct": 69.87,
+    "assigned_pct": 95.47,
+    "on_time_feasible_cohort_pct": 72.78,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.6,
+    "assigned_pct": 99.07,
+    "on_time_feasible_cohort_pct": 92.29,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 15,
+   "dataset_sha256": "fbc0d93bce8d045da3594d0b7311dc4136ddca91c269c7953b0cc98178f1da1f",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.47,
+   "FIFO-v1": {
+    "on_time_all_pct": 70.6,
+    "assigned_pct": 95.8,
+    "on_time_feasible_cohort_pct": 73.8,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.8,
+    "assigned_pct": 99.8,
+    "on_time_feasible_cohort_pct": 92.82,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 16,
+   "dataset_sha256": "49fa05e7b9fe023f720c78070619b99d07da29f596955506dc3a1f97f982918f",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 71.73,
+    "assigned_pct": 96.53,
+    "on_time_feasible_cohort_pct": 75.77,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.67,
+    "assigned_pct": 99.93,
+    "on_time_feasible_cohort_pct": 92.61,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 17,
+   "dataset_sha256": "caeb0a38b226b0897199d350d2824ff0202deb8915b5f29db49f98fed994c86e",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.33,
+   "FIFO-v1": {
+    "on_time_all_pct": 73.2,
+    "assigned_pct": 97.27,
+    "on_time_feasible_cohort_pct": 76.73,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 90.8,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 95.18,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 18,
+   "dataset_sha256": "ff9f0ab6c033e8ff4f1d16976465965a7e08e28a88ce56361ba5626d05692abd",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 70.67,
+    "assigned_pct": 96.53,
+    "on_time_feasible_cohort_pct": 73.97,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.93,
+    "assigned_pct": 99.6,
+    "on_time_feasible_cohort_pct": 93.09,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 19,
+   "dataset_sha256": "98fc60015050deab100523118a4b574755dfb940a4dc89f6044cb8c158c95a26",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.2,
+   "FIFO-v1": {
+    "on_time_all_pct": 69.6,
+    "assigned_pct": 96.07,
+    "on_time_feasible_cohort_pct": 72.85,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.33,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 92.46,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 20,
+   "dataset_sha256": "d7cbe41b4e87eb0b02bb830435ca72f0b35427f263e2a91a808b8e7f2dec439b",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.87,
+   "FIFO-v1": {
+    "on_time_all_pct": 66.73,
+    "assigned_pct": 95.67,
+    "on_time_feasible_cohort_pct": 70.34,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.07,
+    "assigned_pct": 99.33,
+    "on_time_feasible_cohort_pct": 91.78,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 21,
+   "dataset_sha256": "97baa96d5d18c594115550147075b9641e748d0ac81c56ba336449a49c9e0669",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.87,
+   "FIFO-v1": {
+    "on_time_all_pct": 72.27,
+    "assigned_pct": 95.73,
+    "on_time_feasible_cohort_pct": 75.96,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.27,
+    "assigned_pct": 99.27,
+    "on_time_feasible_cohort_pct": 92.78,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 22,
+   "dataset_sha256": "4c3f88156c827e20f6673e1ba8be1840ec8f57b544ec2d62b1b8280cb4f31d1d",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.0,
+   "FIFO-v1": {
+    "on_time_all_pct": 73.87,
+    "assigned_pct": 96.4,
+    "on_time_feasible_cohort_pct": 77.43,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.8,
+    "assigned_pct": 99.67,
+    "on_time_feasible_cohort_pct": 94.13,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 23,
+   "dataset_sha256": "4b64a1ceac5ae61c2e43dfef0c770a435ca2eaa17bb6242e1b7e95579cb10c8b",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.67,
+   "FIFO-v1": {
+    "on_time_all_pct": 66.93,
+    "assigned_pct": 95.07,
+    "on_time_feasible_cohort_pct": 70.51,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 87.53,
+    "assigned_pct": 99.07,
+    "on_time_feasible_cohort_pct": 92.21,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 24,
+   "dataset_sha256": "236a1c790a7ba3bb4f982dbdb8e1af3c451933ba032ba1b8ead91e637d1c0f41",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.27,
+   "FIFO-v1": {
+    "on_time_all_pct": 71.27,
+    "assigned_pct": 96.07,
+    "on_time_feasible_cohort_pct": 74.49,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.2,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 92.2,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 25,
+   "dataset_sha256": "7a4b73b8ff0c4ef5b7053211b354e741f4bfd84fcd9bfd587846050dadb1b39c",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.73,
+   "FIFO-v1": {
+    "on_time_all_pct": 74.87,
+    "assigned_pct": 97.07,
+    "on_time_feasible_cohort_pct": 78.86,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.33,
+    "assigned_pct": 99.73,
+    "on_time_feasible_cohort_pct": 94.1,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 26,
+   "dataset_sha256": "f9bc0f1b9e324ec45267e12f70cbd035db37a36e4c74f0f2e834b8fdf5de7678",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.87,
+   "FIFO-v1": {
+    "on_time_all_pct": 68.73,
+    "assigned_pct": 95.2,
+    "on_time_feasible_cohort_pct": 72.25,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 86.73,
+    "assigned_pct": 99.67,
+    "on_time_feasible_cohort_pct": 91.17,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 27,
+   "dataset_sha256": "2a1a79f53b187b6784868c41b9f8d2e322ba47279a04efb0665dde0afb0b294a",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.73,
+   "FIFO-v1": {
+    "on_time_all_pct": 75.07,
+    "assigned_pct": 96.27,
+    "on_time_feasible_cohort_pct": 79.13,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 89.67,
+    "assigned_pct": 99.93,
+    "on_time_feasible_cohort_pct": 94.52,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 28,
+   "dataset_sha256": "8b82f369d03bd018dd69efe84e3561a6642f3dace8dacb4a06a9909e75bc032c",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.13,
+   "FIFO-v1": {
+    "on_time_all_pct": 72.0,
+    "assigned_pct": 96.13,
+    "on_time_feasible_cohort_pct": 75.63,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.93,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 93.42,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 29,
+   "dataset_sha256": "c60fe8c1c5ae63320c97e27df0448046a92d97dacb7e8076375b77b0eb5a1e17",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 94.13,
+   "FIFO-v1": {
+    "on_time_all_pct": 73.6,
+    "assigned_pct": 96.33,
+    "on_time_feasible_cohort_pct": 78.02,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.33,
+    "assigned_pct": 99.67,
+    "on_time_feasible_cohort_pct": 93.64,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  },
+  {
+   "seed": 30,
+   "dataset_sha256": "5c036d58e78949d0d46e75e107b18979a8fabdb7e9cc5bec8ce7a36c6dab0698",
+   "orders": 1500,
+   "technicians": 20,
+   "bays": 12,
+   "ceiling_pct": 95.6,
+   "FIFO-v1": {
+    "on_time_all_pct": 71.8,
+    "assigned_pct": 96.67,
+    "on_time_feasible_cohort_pct": 74.69,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   },
+   "EDD-PF": {
+    "on_time_all_pct": 88.53,
+    "assigned_pct": 99.8,
+    "on_time_feasible_cohort_pct": 92.09,
+    "verifier_valid": true,
+    "verifier_violations": 0,
+    "denominator": 1500
+   }
+  }
+ ],
+ "scale": [
+  {
+   "orders": 1000,
+   "repeats": 5,
+   "FIFO-v1": {
+    "planner_runtime_median_s": 0.22,
+    "planner_runtime_p90_s": 0.23,
+    "verifier_runtime_median_s": 0.0,
+    "on_time_all_pct": 74.6,
+    "assigned_pct": 96.4,
+    "on_time_feasible_cohort_pct": 78.69,
+    "ceiling_pct": 94.7,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "EDD-PF": {
+    "planner_runtime_median_s": 0.13,
+    "planner_runtime_p90_s": 0.18,
+    "verifier_runtime_median_s": 0.0,
+    "on_time_all_pct": 89.4,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 94.3,
+    "ceiling_pct": 94.7,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "peak_rss_mb": 22.1
+  },
+  {
+   "orders": 1500,
+   "repeats": 5,
+   "FIFO-v1": {
+    "planner_runtime_median_s": 0.33,
+    "planner_runtime_p90_s": 0.36,
+    "verifier_runtime_median_s": 0.0,
+    "on_time_all_pct": 76.27,
+    "assigned_pct": 97.2,
+    "on_time_feasible_cohort_pct": 80.0,
+    "ceiling_pct": 95.27,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "EDD-PF": {
+    "planner_runtime_median_s": 0.22,
+    "planner_runtime_p90_s": 0.23,
+    "verifier_runtime_median_s": 0.0,
+    "on_time_all_pct": 90.6,
+    "assigned_pct": 100.0,
+    "on_time_feasible_cohort_pct": 95.03,
+    "ceiling_pct": 95.27,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "peak_rss_mb": 22.1
+  },
+  {
+   "orders": 5000,
+   "repeats": 5,
+   "FIFO-v1": {
+    "planner_runtime_median_s": 1.17,
+    "planner_runtime_p90_s": 1.22,
+    "verifier_runtime_median_s": 0.01,
+    "on_time_all_pct": 70.64,
+    "assigned_pct": 95.66,
+    "on_time_feasible_cohort_pct": 73.95,
+    "ceiling_pct": 95.28,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "EDD-PF": {
+    "planner_runtime_median_s": 1.97,
+    "planner_runtime_p90_s": 2.0,
+    "verifier_runtime_median_s": 0.01,
+    "on_time_all_pct": 88.66,
+    "assigned_pct": 98.82,
+    "on_time_feasible_cohort_pct": 92.82,
+    "ceiling_pct": 95.28,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "peak_rss_mb": 25.5
+  },
+  {
+   "orders": 10000,
+   "repeats": 3,
+   "FIFO-v1": {
+    "planner_runtime_median_s": 2.46,
+    "planner_runtime_p90_s": 2.51,
+    "verifier_runtime_median_s": 0.02,
+    "on_time_all_pct": 71.43,
+    "assigned_pct": 96.06,
+    "on_time_feasible_cohort_pct": 74.91,
+    "ceiling_pct": 95.08,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "EDD-PF": {
+    "planner_runtime_median_s": 8.54,
+    "planner_runtime_p90_s": 9.52,
+    "verifier_runtime_median_s": 0.02,
+    "on_time_all_pct": 88.2,
+    "assigned_pct": 98.66,
+    "on_time_feasible_cohort_pct": 92.5,
+    "ceiling_pct": 95.08,
+    "verifier_valid": true,
+    "technicians": 20,
+    "bays": 12
+   },
+   "peak_rss_mb": 32.1
+  }
+ ],
+ "wall_s": 99.5
+}

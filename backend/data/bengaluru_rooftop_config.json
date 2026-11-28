@@ -1,0 +1,70 @@
+{
+  "dataset_id": "BLR-ROOFTOP-SYNTH-01",
+  "generator_version": "1.0.0",
+  "seed": 20261127,
+  "location": {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "country": "India",
+    "timezone": "Asia/Kolkata",
+    "localities": [
+      "Whitefield",
+      "Electronic City",
+      "Koramangala",
+      "Hebbal",
+      "Yelahanka"
+    ]
+  },
+  "rooftop": {
+    "name": "Bengaluru Central Service Hub",
+    "evidence": "SYNTHETIC",
+    "bay_count": 8,
+    "technician_count": 13,
+    "repair_order_count": 31
+  },
+  "mix": {
+    "vehicle_models": [
+      "Maruti Baleno",
+      "Hyundai i20",
+      "Tata Nexon",
+      "Honda City",
+      "Kia Sonet",
+      "Toyota Glanza"
+    ],
+    "priorities": {
+      "CRITICAL": 0.1,
+      "HIGH": 0.25,
+      "NORMAL": 0.65
+    },
+    "operation_minutes": [
+      30,
+      45,
+      60,
+      75,
+      90,
+      120
+    ]
+  },
+  "assumptions": {
+    "working_day_start": "08:00",
+    "working_day_end": "19:00",
+    "working_days_per_week": 6,
+    "bay_count_basis": "scenario assumption, not measured dealership data",
+    "technician_count_basis": "scenario assumption, not measured dealership data",
+    "supplier_eta_basis": "synthetic samples generated from seed",
+    "parts_price_basis": "omitted from customer value claims"
+  },
+  "evidence_tags": {
+    "observed_external_facts": [],
+    "derived_external_metrics": [],
+    "scenario_assumptions": [
+      "bay_count",
+      "technician_count",
+      "repair_order_count",
+      "vehicle_mix",
+      "operation_durations",
+      "supplier_eta"
+    ],
+    "synthetic_records": "generated from seed + config"
+  }
+}

@@ -1,0 +1,1232 @@
+{
+  "benchmark_id": "BLR-PAIRED-20261127-30",
+  "evidence": "SYNTHETIC \u2014 heuristic baselines only; not a solver-vs-solver claim",
+  "seed_start": 20261127,
+  "seed_count": 30,
+  "paired": true,
+  "paired_completed_seed_count": 30,
+  "policies": [
+    "FIFO",
+    "EDD"
+  ],
+  "metrics": {
+    "FIFO": {
+      "weighted_late_minutes": {
+        "mean": 2139.97,
+        "median": 2017.0,
+        "p90": 3140.0,
+        "n": 30
+      },
+      "total_late_minutes": {
+        "mean": 898.33,
+        "median": 916.0,
+        "p90": 1263.0,
+        "n": 30
+      },
+      "on_time_pct": {
+        "mean": 53.98,
+        "median": 54.84,
+        "p90": 61.29,
+        "n": 30
+      },
+      "scheduled_orders": {
+        "mean": 30.87,
+        "median": 31.0,
+        "p90": 31.0,
+        "n": 30
+      },
+      "unassigned_orders": {
+        "mean": 0.13,
+        "median": 0.0,
+        "p90": 0.0,
+        "n": 30
+      },
+      "feasibility_pct": {
+        "mean": 99.57,
+        "median": 100.0,
+        "p90": 100.0,
+        "n": 30
+      },
+      "bay_utilization_pct": {
+        "mean": 41.91,
+        "median": 42.33,
+        "p90": 45.45,
+        "n": 30
+      },
+      "schedule_churn_minutes": {
+        "mean": 1043.9,
+        "median": 1009.5,
+        "p90": 1455.0,
+        "n": 30
+      }
+    },
+    "EDD": {
+      "weighted_late_minutes": {
+        "mean": 2240.13,
+        "median": 1957.5,
+        "p90": 4069.0,
+        "n": 30
+      },
+      "total_late_minutes": {
+        "mean": 957.97,
+        "median": 942.5,
+        "p90": 1306.0,
+        "n": 30
+      },
+      "on_time_pct": {
+        "mean": 43.87,
+        "median": 41.94,
+        "p90": 54.84,
+        "n": 30
+      },
+      "scheduled_orders": {
+        "mean": 30.87,
+        "median": 31.0,
+        "p90": 31.0,
+        "n": 30
+      },
+      "unassigned_orders": {
+        "mean": 0.13,
+        "median": 0.0,
+        "p90": 0.0,
+        "n": 30
+      },
+      "feasibility_pct": {
+        "mean": 99.57,
+        "median": 100.0,
+        "p90": 100.0,
+        "n": 30
+      },
+      "bay_utilization_pct": {
+        "mean": 41.88,
+        "median": 42.19,
+        "p90": 45.45,
+        "n": 30
+      },
+      "schedule_churn_minutes": {
+        "mean": 1432.47,
+        "median": 1438.0,
+        "p90": 1827.0,
+        "n": 30
+      }
+    }
+  },
+  "config_sha256": "eb049233950dbf9ea6c957b6a102eb2876c7bdbe413bf76db5046497f3a28365",
+  "engine_versions": {
+    "benchmark": "pravex-fifo-edd/1.1.0",
+    "python": "stdlib-random/statistics"
+  },
+  "solver_settings": {
+    "heuristics": "deterministic earliest available qualified technician and capability-compatible bay",
+    "tick_minutes": 5,
+    "external_solver": false
+  },
+  "paired_differences": {
+    "weighted_late_minutes": {
+      "edd_minus_fifo_mean": 100.17,
+      "median": 170.5,
+      "n": 30
+    },
+    "total_late_minutes": {
+      "edd_minus_fifo_mean": 59.63,
+      "median": 60.5,
+      "n": 30
+    },
+    "on_time_pct": {
+      "edd_minus_fifo_mean": -10.11,
+      "median": -9.67,
+      "n": 30
+    },
+    "scheduled_orders": {
+      "edd_minus_fifo_mean": 0.0,
+      "median": 0.0,
+      "n": 30
+    },
+    "unassigned_orders": {
+      "edd_minus_fifo_mean": 0.0,
+      "median": 0.0,
+      "n": 30
+    },
+    "feasibility_pct": {
+      "edd_minus_fifo_mean": 0.0,
+      "median": 0.0,
+      "n": 30
+    },
+    "bay_utilization_pct": {
+      "edd_minus_fifo_mean": -0.04,
+      "median": 0.0,
+      "n": 30
+    },
+    "schedule_churn_minutes": {
+      "edd_minus_fifo_mean": 388.57,
+      "median": 354.5,
+      "n": 30
+    }
+  },
+  "runs": [
+    {
+      "seed": 20261127,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T08"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1689.0,
+            "total_late_minutes": 1089.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.62,
+            "schedule_churn_minutes": 1093.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1515.0,
+            "total_late_minutes": 1069.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.62,
+            "schedule_churn_minutes": 1167.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261128,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B06"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2282.0,
+            "total_late_minutes": 1263.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 30.0,
+            "unassigned_orders": 1.0,
+            "feasibility_pct": 96.77,
+            "bay_utilization_pct": 42.33,
+            "schedule_churn_minutes": 1363.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 4069.0,
+            "total_late_minutes": 1437.0,
+            "on_time_pct": 45.16,
+            "scheduled_orders": 30.0,
+            "unassigned_orders": 1.0,
+            "feasibility_pct": 96.77,
+            "bay_utilization_pct": 42.05,
+            "schedule_churn_minutes": 1827.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261129,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1940.0,
+            "total_late_minutes": 962.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.76,
+            "schedule_churn_minutes": 872.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1335.0,
+            "total_late_minutes": 768.0,
+            "on_time_pct": 38.71,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.76,
+            "schedule_churn_minutes": 986.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261130,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T12"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2710.0,
+            "total_late_minutes": 924.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.33,
+            "schedule_churn_minutes": 979.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1973.0,
+            "total_late_minutes": 1016.0,
+            "on_time_pct": 35.48,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.33,
+            "schedule_churn_minutes": 1685.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261131,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B03"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1197.0,
+            "total_late_minutes": 715.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.18,
+            "schedule_churn_minutes": 1092.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1386.0,
+            "total_late_minutes": 798.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.18,
+            "schedule_churn_minutes": 1449.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261132,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2124.0,
+            "total_late_minutes": 675.0,
+            "on_time_pct": 61.29,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.34,
+            "schedule_churn_minutes": 963.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1622.0,
+            "total_late_minutes": 933.0,
+            "on_time_pct": 45.16,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.34,
+            "schedule_churn_minutes": 1518.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261133,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T11"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2034.0,
+            "total_late_minutes": 781.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.47,
+            "schedule_churn_minutes": 1143.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2401.0,
+            "total_late_minutes": 698.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.47,
+            "schedule_churn_minutes": 1175.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261134,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B05"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2194.0,
+            "total_late_minutes": 863.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 918.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2273.0,
+            "total_late_minutes": 1142.0,
+            "on_time_pct": 38.71,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 1491.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261135,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2761.0,
+            "total_late_minutes": 596.0,
+            "on_time_pct": 64.52,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 36.36,
+            "schedule_churn_minutes": 290.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3093.0,
+            "total_late_minutes": 913.0,
+            "on_time_pct": 38.71,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 36.36,
+            "schedule_churn_minutes": 1427.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261136,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T01"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2866.0,
+            "total_late_minutes": 915.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 46.59,
+            "schedule_churn_minutes": 1062.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3580.0,
+            "total_late_minutes": 1282.0,
+            "on_time_pct": 22.58,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 46.59,
+            "schedule_churn_minutes": 2447.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261137,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B04"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1352.0,
+            "total_late_minutes": 1186.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 29.0,
+            "unassigned_orders": 2.0,
+            "feasibility_pct": 93.55,
+            "bay_utilization_pct": 40.62,
+            "schedule_churn_minutes": 1337.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1583.0,
+            "total_late_minutes": 1007.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 29.0,
+            "unassigned_orders": 2.0,
+            "feasibility_pct": 93.55,
+            "bay_utilization_pct": 40.62,
+            "schedule_churn_minutes": 1463.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261138,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 918.0,
+            "total_late_minutes": 507.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.17,
+            "schedule_churn_minutes": 1023.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1806.0,
+            "total_late_minutes": 690.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.17,
+            "schedule_churn_minutes": 1581.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261139,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T08"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2852.0,
+            "total_late_minutes": 1206.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 38.92,
+            "schedule_churn_minutes": 1458.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2597.0,
+            "total_late_minutes": 959.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 38.92,
+            "schedule_churn_minutes": 1425.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261140,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B02"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3587.0,
+            "total_late_minutes": 1691.0,
+            "on_time_pct": 35.48,
+            "scheduled_orders": 30.0,
+            "unassigned_orders": 1.0,
+            "feasibility_pct": 96.77,
+            "bay_utilization_pct": 38.07,
+            "schedule_churn_minutes": 2069.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 4137.0,
+            "total_late_minutes": 1666.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 30.0,
+            "unassigned_orders": 1.0,
+            "feasibility_pct": 96.77,
+            "bay_utilization_pct": 37.22,
+            "schedule_churn_minutes": 2059.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261141,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 927.0,
+            "total_late_minutes": 709.0,
+            "on_time_pct": 67.74,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.19,
+            "schedule_churn_minutes": 985.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 699.0,
+            "total_late_minutes": 607.0,
+            "on_time_pct": 61.29,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.19,
+            "schedule_churn_minutes": 1283.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261142,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T04"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 401.0,
+            "total_late_minutes": 381.0,
+            "on_time_pct": 61.29,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.91,
+            "schedule_churn_minutes": 595.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1143.0,
+            "total_late_minutes": 736.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 40.91,
+            "schedule_churn_minutes": 1160.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261143,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B01"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1784.0,
+            "total_late_minutes": 730.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 44.32,
+            "schedule_churn_minutes": 987.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1942.0,
+            "total_late_minutes": 740.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 44.32,
+            "schedule_churn_minutes": 1233.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261144,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 5030.0,
+            "total_late_minutes": 1157.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.74,
+            "schedule_churn_minutes": 1262.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 4069.0,
+            "total_late_minutes": 1306.0,
+            "on_time_pct": 35.48,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.74,
+            "schedule_churn_minutes": 1584.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261145,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T03"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2789.0,
+            "total_late_minutes": 825.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.45,
+            "schedule_churn_minutes": 996.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3660.0,
+            "total_late_minutes": 834.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.45,
+            "schedule_churn_minutes": 1224.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261146,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B07"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2000.0,
+            "total_late_minutes": 926.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 888.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2128.0,
+            "total_late_minutes": 996.0,
+            "on_time_pct": 32.26,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 1187.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261147,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 754.0,
+            "total_late_minutes": 232.0,
+            "on_time_pct": 74.19,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.48,
+            "schedule_churn_minutes": 545.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1208.0,
+            "total_late_minutes": 456.0,
+            "on_time_pct": 64.52,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 41.48,
+            "schedule_churn_minutes": 1078.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261148,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T01"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2167.0,
+            "total_late_minutes": 608.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 519.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1916.0,
+            "total_late_minutes": 659.0,
+            "on_time_pct": 45.16,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 928.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261149,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B07"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1780.0,
+            "total_late_minutes": 917.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 875.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1848.0,
+            "total_late_minutes": 921.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 42.9,
+            "schedule_churn_minutes": 1162.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261150,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1002.0,
+            "total_late_minutes": 457.0,
+            "on_time_pct": 45.16,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 36.93,
+            "schedule_churn_minutes": 202.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1196.0,
+            "total_late_minutes": 547.0,
+            "on_time_pct": 45.16,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 36.93,
+            "schedule_churn_minutes": 586.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261151,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T02"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2523.0,
+            "total_late_minutes": 1086.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 47.16,
+            "schedule_churn_minutes": 1455.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3052.0,
+            "total_late_minutes": 1217.0,
+            "on_time_pct": 38.71,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 47.16,
+            "schedule_churn_minutes": 1807.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261152,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B05"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 3140.0,
+            "total_late_minutes": 996.0,
+            "on_time_pct": 54.84,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.45,
+            "schedule_churn_minutes": 1123.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2416.0,
+            "total_late_minutes": 952.0,
+            "on_time_pct": 32.26,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 45.45,
+            "schedule_churn_minutes": 1565.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261153,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1156.0,
+            "total_late_minutes": 1078.0,
+            "on_time_pct": 58.06,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 38.92,
+            "schedule_churn_minutes": 922.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1339.0,
+            "total_late_minutes": 1025.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 38.92,
+            "schedule_churn_minutes": 1126.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261154,
+      "disruption": {
+        "type": "TECHNICIAN_ABSENCE",
+        "resource_id": "BLR-T13"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1557.0,
+            "total_late_minutes": 1271.0,
+            "on_time_pct": 51.61,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 39.49,
+            "schedule_churn_minutes": 1358.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 2121.0,
+            "total_late_minutes": 1433.0,
+            "on_time_pct": 35.48,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 39.49,
+            "schedule_churn_minutes": 1799.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261155,
+      "disruption": {
+        "type": "BAY_OFFLINE",
+        "resource_id": "BLR-B04"
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 4918.0,
+            "total_late_minutes": 1331.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 35.51,
+            "schedule_churn_minutes": 1549.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 4090.0,
+            "total_late_minutes": 1255.0,
+            "on_time_pct": 38.71,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 35.51,
+            "schedule_churn_minutes": 1988.0
+          }
+        }
+      }
+    },
+    {
+      "seed": 20261156,
+      "disruption": {
+        "type": "PROMISE_PRESSURE",
+        "resource_id": null
+      },
+      "results": {
+        "FIFO": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1765.0,
+            "total_late_minutes": 873.0,
+            "on_time_pct": 48.39,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.47,
+            "schedule_churn_minutes": 1394.0
+          }
+        },
+        "EDD": {
+          "status": "COMPLETE",
+          "metrics": {
+            "weighted_late_minutes": 1007.0,
+            "total_late_minutes": 677.0,
+            "on_time_pct": 41.94,
+            "scheduled_orders": 31.0,
+            "unassigned_orders": 0.0,
+            "feasibility_pct": 100.0,
+            "bay_utilization_pct": 43.47,
+            "schedule_churn_minutes": 1564.0
+          }
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Does not include CP-SAT results in this baseline comparison.",
+    "Synthetic resource/repair-order mix is not a dealer sample.",
+    "P90 is an empirical order statistic over generated seeds, not a population confidence interval.",
+    "Weighted lateness is calculated for scheduled jobs only; interpret it with unassigned_orders and feasibility_pct."
+  ],
+  "infeasible_or_partial_runs": {
+    "FIFO": 3,
+    "EDD": 3
+  },
+  "error_runs": {
+    "FIFO": 0,
+    "EDD": 0
+  }
+}

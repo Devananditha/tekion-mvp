@@ -1,0 +1,7 @@
+{
+ "module": "RECOVER",
+ "python": "3.12.3",
+ "evidence": "SYNTHETIC - assumptions, not dealer observations",
+ "solver": "OR-Tools CP-SAT, deterministic-time limits, 1 worker",
+ "cells": {}
+}

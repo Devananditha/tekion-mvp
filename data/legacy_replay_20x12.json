@@ -1,0 +1,81 @@
+{
+ "workload": {
+  "days": 70,
+  "orders_per_day": 71.4,
+  "demand_min_per_day": 4902,
+  "bay_supply": 7920,
+  "tech_supply": 11400,
+  "bay_load_pct": 61.9,
+  "tech_load_pct": 43.0
+ },
+ "simple_ceiling_v1": {
+  "N": 5000,
+  "blocked_pct": 18.06,
+  "impossible_at_arrival_pct": 41.02,
+  "zero_slack_pct": 9.92,
+  "hard_ceiling_all_orders_pct": 48.74
+ },
+ "eligibility_minutes_pct": {
+  "minutes_by_n_eligible_techs": {
+   "3": 61.2,
+   "4": 9.3,
+   "7": 29.4
+  },
+  "minutes_by_n_eligible_bays": {
+   "0": 1.2,
+   "3": 71.1,
+   "12": 27.7
+  }
+ },
+ "oracle_ceiling_all_pct": 42.92,
+ "runs": {
+  "FIFO-v1": {
+   "on_time_all_pct": 32.4,
+   "assigned_pct": 67.5,
+   "attainment_of_ceiling_pct": 75.49,
+   "bay_util_pct": 40.44,
+   "runtime_s": 0.12,
+   "verifier_valid": true
+  },
+  "EDD-v1": {
+   "on_time_all_pct": 26.62,
+   "assigned_pct": 65.78,
+   "attainment_of_ceiling_pct": 62.02,
+   "bay_util_pct": 39.0,
+   "runtime_s": 0.12,
+   "verifier_valid": true
+  },
+  "FIFO-GF": {
+   "on_time_all_pct": 20.68,
+   "assigned_pct": 80.62,
+   "attainment_of_ceiling_pct": 48.18,
+   "bay_util_pct": 50.06,
+   "runtime_s": 0.15,
+   "verifier_valid": true
+  },
+  "EDD-GF": {
+   "on_time_all_pct": 20.28,
+   "assigned_pct": 80.62,
+   "attainment_of_ceiling_pct": 47.25,
+   "bay_util_pct": 50.06,
+   "runtime_s": 0.15,
+   "verifier_valid": true
+  },
+  "EDD-PF": {
+   "on_time_all_pct": 40.9,
+   "assigned_pct": 77.74,
+   "attainment_of_ceiling_pct": 95.29,
+   "bay_util_pct": 47.9,
+   "runtime_s": 0.25,
+   "verifier_valid": true
+  },
+  "MCF-PF": {
+   "on_time_all_pct": 40.12,
+   "assigned_pct": 77.32,
+   "attainment_of_ceiling_pct": 93.48,
+   "bay_util_pct": 47.47,
+   "runtime_s": 0.3,
+   "verifier_valid": true
+  }
+ }
+}

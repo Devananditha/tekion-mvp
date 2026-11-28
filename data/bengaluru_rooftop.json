@@ -1,0 +1,1319 @@
+{
+  "dataset_id": "BLR-ROOFTOP-SYNTH-01",
+  "generator_version": "1.0.0",
+  "seed": 20261127,
+  "location": {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "country": "India",
+    "timezone": "Asia/Kolkata",
+    "localities": [
+      "Whitefield",
+      "Electronic City",
+      "Koramangala",
+      "Hebbal",
+      "Yelahanka"
+    ]
+  },
+  "evidence_label": "SYNTHETIC DATA — DEMONSTRATION ONLY",
+  "assumptions": {
+    "working_day_start": "08:00",
+    "working_day_end": "19:00",
+    "working_days_per_week": 6,
+    "bay_count_basis": "scenario assumption, not measured dealership data",
+    "technician_count_basis": "scenario assumption, not measured dealership data",
+    "supplier_eta_basis": "synthetic samples generated from seed",
+    "parts_price_basis": "omitted from customer value claims"
+  },
+  "technicians": [
+    {
+      "id": "BLR-T01",
+      "name": "Technician 01",
+      "skills": [
+        "service",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T02",
+      "name": "Technician 02",
+      "skills": [
+        "brakes",
+        "general"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T03",
+      "name": "Technician 03",
+      "skills": [
+        "tyres",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T04",
+      "name": "Technician 04",
+      "skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "certifications": [
+        "high-voltage-safe"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T05",
+      "name": "Technician 05",
+      "skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T06",
+      "name": "Technician 06",
+      "skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T07",
+      "name": "Technician 07",
+      "skills": [
+        "service",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T08",
+      "name": "Technician 08",
+      "skills": [
+        "brakes",
+        "general"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T09",
+      "name": "Technician 09",
+      "skills": [
+        "tyres",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T10",
+      "name": "Technician 10",
+      "skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "certifications": [
+        "high-voltage-safe"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T11",
+      "name": "Technician 11",
+      "skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T12",
+      "name": "Technician 12",
+      "skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    },
+    {
+      "id": "BLR-T13",
+      "name": "Technician 13",
+      "skills": [
+        "service",
+        "general"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1140,
+      "version": 1
+    }
+  ],
+  "bays": [
+    {
+      "id": "BLR-B01",
+      "name": "Bay 01",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B02",
+      "name": "Bay 02",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "brakes"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic",
+        "brake-bleeder"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B03",
+      "name": "Bay 03",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "tyres"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic",
+        "tyre-machine"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B04",
+      "name": "Bay 04",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "heavy",
+        "electrical"
+      ],
+      "lift_capacity_kg": 5000,
+      "equipment": [
+        "diagnostic",
+        "high-voltage-isolation"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B05",
+      "name": "Bay 05",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B06",
+      "name": "Bay 06",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "brakes"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic",
+        "brake-bleeder"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B07",
+      "name": "Bay 07",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "tyres"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "diagnostic",
+        "tyre-machine"
+      ],
+      "online": true,
+      "version": 1
+    },
+    {
+      "id": "BLR-B08",
+      "name": "Bay 08",
+      "capabilities": [
+        "standard",
+        "service",
+        "diagnostics",
+        "heavy",
+        "electrical"
+      ],
+      "lift_capacity_kg": 5000,
+      "equipment": [
+        "diagnostic",
+        "high-voltage-isolation"
+      ],
+      "online": true,
+      "version": 1
+    }
+  ],
+  "repair_orders": [
+    {
+      "id": "BLR-RO-001",
+      "vehicle_token": "blr-veh-567345",
+      "vehicle_model": "Hyundai i20",
+      "locality": "Electronic City",
+      "concern": "Electrical diagnosis",
+      "priority": "HIGH",
+      "promise_min": 528,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-001",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 498,
+      "start_min": 498,
+      "end_min": 528,
+      "technician_id": "BLR-T01",
+      "bay_id": "BLR-B01",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-002",
+      "vehicle_token": "blr-veh-969371",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Electronic City",
+      "concern": "Tyre replacement",
+      "priority": "NORMAL",
+      "promise_min": 562,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-002",
+      "required_skills": [
+        "brakes",
+        "general"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 75,
+      "earliest_start_min": 487,
+      "start_min": 487,
+      "end_min": 562,
+      "technician_id": "BLR-T02",
+      "bay_id": "BLR-B02",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-003",
+      "vehicle_token": "blr-veh-612695",
+      "vehicle_model": "Toyota Glanza",
+      "locality": "Hebbal",
+      "concern": "Brake inspection",
+      "priority": "NORMAL",
+      "promise_min": 485,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-003",
+      "required_skills": [
+        "tyres",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 485,
+      "start_min": 485,
+      "end_min": 515,
+      "technician_id": "BLR-T03",
+      "bay_id": "BLR-B03",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-004",
+      "vehicle_token": "blr-veh-057263",
+      "vehicle_model": "Honda City",
+      "locality": "Yelahanka",
+      "concern": "Suspension check",
+      "priority": "NORMAL",
+      "promise_min": 592,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-004",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 502,
+      "start_min": 502,
+      "end_min": 622,
+      "technician_id": "BLR-T04",
+      "bay_id": "BLR-B04",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-005",
+      "vehicle_token": "blr-veh-784253",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Hebbal",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 680,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-005",
+      "required_skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 500,
+      "start_min": 500,
+      "end_min": 620,
+      "technician_id": "BLR-T05",
+      "bay_id": "BLR-B05",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-006",
+      "vehicle_token": "blr-veh-824286",
+      "vehicle_model": "Kia Sonet",
+      "locality": "Electronic City",
+      "concern": "Tyre replacement",
+      "priority": "NORMAL",
+      "promise_min": 556,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-006",
+      "required_skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 90,
+      "earliest_start_min": 481,
+      "start_min": 481,
+      "end_min": 571,
+      "technician_id": "BLR-T06",
+      "bay_id": "BLR-B06",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-007",
+      "vehicle_token": "blr-veh-536414",
+      "vehicle_model": "Hyundai i20",
+      "locality": "Hebbal",
+      "concern": "Brake inspection",
+      "priority": "HIGH",
+      "promise_min": 574,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-007",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 484,
+      "start_min": 484,
+      "end_min": 544,
+      "technician_id": "BLR-T07",
+      "bay_id": "BLR-B07",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-008",
+      "vehicle_token": "blr-veh-112080",
+      "vehicle_model": "Toyota Glanza",
+      "locality": "Koramangala",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 624,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-008",
+      "required_skills": [
+        "brakes",
+        "general"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 504,
+      "start_min": 504,
+      "end_min": 564,
+      "technician_id": "BLR-T08",
+      "bay_id": "BLR-B08",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-009",
+      "vehicle_token": "blr-veh-176462",
+      "vehicle_model": "Kia Sonet",
+      "locality": "Whitefield",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 640,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-009",
+      "required_skills": [
+        "tyres",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 45,
+      "earliest_start_min": 565,
+      "start_min": 565,
+      "end_min": 610,
+      "technician_id": "BLR-T09",
+      "bay_id": "BLR-B01",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-010",
+      "vehicle_token": "blr-veh-042687",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Electronic City",
+      "concern": "Electrical diagnosis",
+      "priority": "NORMAL",
+      "promise_min": 696,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-010",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 576,
+      "start_min": 576,
+      "end_min": 606,
+      "technician_id": "BLR-T10",
+      "bay_id": "BLR-B02",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-011",
+      "vehicle_token": "blr-veh-012571",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Yelahanka",
+      "concern": "Electrical diagnosis",
+      "priority": "NORMAL",
+      "promise_min": 614,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-011",
+      "required_skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 569,
+      "start_min": 569,
+      "end_min": 629,
+      "technician_id": "BLR-T11",
+      "bay_id": "BLR-B03",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-012",
+      "vehicle_token": "blr-veh-539612",
+      "vehicle_model": "Honda City",
+      "locality": "Koramangala",
+      "concern": "Brake inspection",
+      "priority": "NORMAL",
+      "promise_min": 669,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-012",
+      "required_skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 579,
+      "start_min": 579,
+      "end_min": 609,
+      "technician_id": "BLR-T12",
+      "bay_id": "BLR-B04",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-013",
+      "vehicle_token": "blr-veh-104654",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Koramangala",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 637,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-013",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 75,
+      "earliest_start_min": 562,
+      "start_min": 562,
+      "end_min": 637,
+      "technician_id": "BLR-T13",
+      "bay_id": "BLR-B05",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-014",
+      "vehicle_token": "blr-veh-618840",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Electronic City",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 667,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-014",
+      "required_skills": [
+        "brakes",
+        "general"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 577,
+      "start_min": 577,
+      "end_min": 697,
+      "technician_id": "BLR-T01",
+      "bay_id": "BLR-B06",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-015",
+      "vehicle_token": "blr-veh-081753",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Hebbal",
+      "concern": "Electrical diagnosis",
+      "priority": "NORMAL",
+      "promise_min": 752,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-015",
+      "required_skills": [
+        "tyres",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 572,
+      "start_min": 572,
+      "end_min": 692,
+      "technician_id": "BLR-T02",
+      "bay_id": "BLR-B07",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-016",
+      "vehicle_token": "blr-veh-845291",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Yelahanka",
+      "concern": "Brake inspection",
+      "priority": "CRITICAL",
+      "promise_min": 690,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-016",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 570,
+      "start_min": 570,
+      "end_min": 600,
+      "technician_id": "BLR-T03",
+      "bay_id": "BLR-B08",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-017",
+      "vehicle_token": "blr-veh-979058",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Hebbal",
+      "concern": "Suspension check",
+      "priority": "HIGH",
+      "promise_min": 777,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-017",
+      "required_skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 75,
+      "earliest_start_min": 642,
+      "start_min": 642,
+      "end_min": 717,
+      "technician_id": "BLR-T04",
+      "bay_id": "BLR-B01",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-018",
+      "vehicle_token": "blr-veh-331479",
+      "vehicle_model": "Hyundai i20",
+      "locality": "Yelahanka",
+      "concern": "Electrical diagnosis",
+      "priority": "NORMAL",
+      "promise_min": 736,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-018",
+      "required_skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 631,
+      "start_min": 631,
+      "end_min": 751,
+      "technician_id": "BLR-T05",
+      "bay_id": "BLR-B02",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-019",
+      "vehicle_token": "blr-veh-468404",
+      "vehicle_model": "Kia Sonet",
+      "locality": "Yelahanka",
+      "concern": "Tyre replacement",
+      "priority": "NORMAL",
+      "promise_min": 729,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-019",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 45,
+      "earliest_start_min": 654,
+      "start_min": 654,
+      "end_min": 699,
+      "technician_id": "BLR-T06",
+      "bay_id": "BLR-B03",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-020",
+      "vehicle_token": "blr-veh-798512",
+      "vehicle_model": "Honda City",
+      "locality": "Electronic City",
+      "concern": "Suspension check",
+      "priority": "NORMAL",
+      "promise_min": 682,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-020",
+      "required_skills": [
+        "brakes",
+        "general"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 652,
+      "start_min": 652,
+      "end_min": 712,
+      "technician_id": "BLR-T07",
+      "bay_id": "BLR-B04",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-021",
+      "vehicle_token": "blr-veh-487090",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Whitefield",
+      "concern": "Brake inspection",
+      "priority": "NORMAL",
+      "promise_min": 757,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-021",
+      "required_skills": [
+        "tyres",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 637,
+      "start_min": 637,
+      "end_min": 697,
+      "technician_id": "BLR-T08",
+      "bay_id": "BLR-B05",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-022",
+      "vehicle_token": "blr-veh-614130",
+      "vehicle_model": "Toyota Glanza",
+      "locality": "Koramangala",
+      "concern": "Electrical diagnosis",
+      "priority": "NORMAL",
+      "promise_min": 707,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-022",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 90,
+      "earliest_start_min": 632,
+      "start_min": 632,
+      "end_min": 722,
+      "technician_id": "BLR-T09",
+      "bay_id": "BLR-B06",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-023",
+      "vehicle_token": "blr-veh-761944",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Hebbal",
+      "concern": "Suspension check",
+      "priority": "NORMAL",
+      "promise_min": 727,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-023",
+      "required_skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 637,
+      "start_min": 637,
+      "end_min": 667,
+      "technician_id": "BLR-T10",
+      "bay_id": "BLR-B07",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-024",
+      "vehicle_token": "blr-veh-541871",
+      "vehicle_model": "Honda City",
+      "locality": "Whitefield",
+      "concern": "Brake inspection",
+      "priority": "NORMAL",
+      "promise_min": 789,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-024",
+      "required_skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 90,
+      "earliest_start_min": 639,
+      "start_min": 639,
+      "end_min": 729,
+      "technician_id": "BLR-T11",
+      "bay_id": "BLR-B08",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-025",
+      "vehicle_token": "blr-veh-598045",
+      "vehicle_model": "Kia Sonet",
+      "locality": "Electronic City",
+      "concern": "Brake inspection",
+      "priority": "CRITICAL",
+      "promise_min": 901,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-025",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 90,
+      "earliest_start_min": 721,
+      "start_min": 721,
+      "end_min": 811,
+      "technician_id": "BLR-T12",
+      "bay_id": "BLR-B01",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-026",
+      "vehicle_token": "blr-veh-575359",
+      "vehicle_model": "Maruti Baleno",
+      "locality": "Hebbal",
+      "concern": "Tyre replacement",
+      "priority": "HIGH",
+      "promise_min": 709,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-026",
+      "required_skills": [
+        "brakes",
+        "general"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 709,
+      "start_min": 709,
+      "end_min": 739,
+      "technician_id": "BLR-T13",
+      "bay_id": "BLR-B02",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-027",
+      "vehicle_token": "blr-veh-698614",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Koramangala",
+      "concern": "Brake inspection",
+      "priority": "HIGH",
+      "promise_min": 848,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-027",
+      "required_skills": [
+        "tyres",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 120,
+      "earliest_start_min": 728,
+      "start_min": 728,
+      "end_min": 848,
+      "technician_id": "BLR-T01",
+      "bay_id": "BLR-B03",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-028",
+      "vehicle_token": "blr-veh-037970",
+      "vehicle_model": "Honda City",
+      "locality": "Whitefield",
+      "concern": "Tyre replacement",
+      "priority": "NORMAL",
+      "promise_min": 727,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-028",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 30,
+      "earliest_start_min": 727,
+      "start_min": 727,
+      "end_min": 757,
+      "technician_id": "BLR-T02",
+      "bay_id": "BLR-B04",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-029",
+      "vehicle_token": "blr-veh-563336",
+      "vehicle_model": "Tata Nexon",
+      "locality": "Whitefield",
+      "concern": "Tyre replacement",
+      "priority": "NORMAL",
+      "promise_min": 763,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-029",
+      "required_skills": [
+        "service",
+        "electrical",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 60,
+      "earliest_start_min": 718,
+      "start_min": 718,
+      "end_min": 778,
+      "technician_id": "BLR-T03",
+      "bay_id": "BLR-B05",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-030",
+      "vehicle_token": "blr-veh-001741",
+      "vehicle_model": "Toyota Glanza",
+      "locality": "Electronic City",
+      "concern": "Brake inspection",
+      "priority": "NORMAL",
+      "promise_min": 871,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-030",
+      "required_skills": [
+        "diagnostics",
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 75,
+      "earliest_start_min": 706,
+      "start_min": 706,
+      "end_min": 781,
+      "technician_id": "BLR-T04",
+      "bay_id": "BLR-B06",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    },
+    {
+      "id": "BLR-RO-031",
+      "vehicle_token": "blr-veh-886604",
+      "vehicle_model": "Kia Sonet",
+      "locality": "Koramangala",
+      "concern": "Periodic service",
+      "priority": "NORMAL",
+      "promise_min": 891,
+      "status": "SCHEDULED",
+      "operation_id": "BLR-OP-031",
+      "required_skills": [
+        "service",
+        "general"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [],
+      "required_lift_capacity_kg": 2000,
+      "required_parts": [],
+      "duration_min": 75,
+      "earliest_start_min": 726,
+      "start_min": 726,
+      "end_min": 801,
+      "technician_id": "BLR-T05",
+      "bay_id": "BLR-B07",
+      "physical_state": "STABLE",
+      "version": 1,
+      "evidence": "SYNTHETIC",
+      "evidence_reason": "Generated from BLR-ROOFTOP-SYNTH-01 seed and config"
+    }
+  ],
+  "dataset_sha256": "02964e974da60901af9dde350196ac27c2f579ec91fcb7cff03fca5d5bda3a70"
+}

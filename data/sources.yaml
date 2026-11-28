@@ -1,0 +1,228 @@
+# PRAVEX Stage 3 (W1) Source Registry
+# Prepared: 2026-11-28 | Branch: stage3-finalist
+# Note: External URLs were NOT fetched or crawled inside the local offline build environment.
+# Accordingly, url_verified is marked false and licence_terms is marked unknown until verified.
+
+version: "1.0.0"
+generated_at: "2026-11-28"
+verification_note: "Offline build environment; public source references anchored from §7.2 of PRAVEX_UNIFIED_STAGE3_BUILD_INSTRUCTIONS.md. Real OEM DMS rate cards, supplier lead-time distributions, and measured Indian dealer stall rates have no public source and remain ASSUMPTION until W9 dealer discovery."
+
+sources:
+  - source_id: fada_pv_cy2025
+    title: "Automobile retail sales up 7.71% at 2,81,61,228 units on 2025 (FADA CY2025 retail release)"
+    publisher: "Deccan Herald citing FADA"
+    url: "https://www.deccanherald.com/business/automobile-retail-sales-up-771-at-28161228-units-on-2025-fada-3853027"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "CY2025 vs CY2024"
+    geography: "India"
+    grain: "Annual passenger vehicle retail units"
+    unit: "vehicles"
+    variables_used:
+      - "PV retail registrations: 4,475,309 (2025) vs 4,079,532 (2024), +9.7%"
+    transformation: "Used purely as macro passenger-vehicle market context; not transformed into rooftop service volume."
+    licence_terms: "unknown"
+    tier: "B"
+    used_in_calibration: false
+    limitations: "Measures new vehicle retail deliveries, not workshop service demand or aftermarket stall rates."
+
+  - source_id: fada_network
+    title: "FADA 7th Conclave coverage (~26,500 dealerships)"
+    publisher: "Autocar Pro"
+    url: "https://www.autocarpro.in"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Unverified edition cited in §7.2"
+    geography: "India"
+    grain: "National multi-category dealership outlets"
+    unit: "dealerships"
+    variables_used:
+      - "Approx 26,500 dealerships across all vehicle categories"
+    transformation: "Market context only; not used as a Tekion install-base estimate or PV rooftop count."
+    licence_terms: "unknown"
+    tier: "B"
+    used_in_calibration: false
+    limitations: "Includes all vehicle categories (2W/3W/CV/PV/tractors), not passenger-vehicle rooftops alone."
+
+  - source_id: bs_fada_workshop_rev
+    title: "FADA to seek OEM meetings on workshop economics"
+    publisher: "Business Standard"
+    url: "https://www.businessstandard.com"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Sept 2026"
+    geography: "India"
+    grain: "Per-vehicle workshop revenue figure"
+    unit: "INR per vehicle"
+    variables_used:
+      - "Workshop revenue ~INR 5,000 per vehicle"
+    transformation: "Used as lower-edge sanity anchor for average RO revenue band (INR 5,000-8,000 blended assumption)."
+    licence_terms: "unknown"
+    tier: "B"
+    used_in_calibration: true
+    limitations: "Quoted in a two-wheeler context; represents a blended per-vehicle average, not an empirical PV RO distribution."
+
+  - source_id: acpro_oem_workshops
+    title: "How India's top 2 OEMs service 2m cars every month"
+    publisher: "Autocar Pro"
+    url: "https://www.autocarpro.in/features/india-oems-service-cars-26600"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Article date unverified"
+    geography: "India"
+    grain: "Facility bays and monthly cars serviced"
+    unit: "bays, cars/month"
+    variables_used:
+      - "Maruti facilities avg 8-10 bays incl. 1-2 express bays (~1,000 cars/month)"
+      - "Hyundai facilities avg ~10 bays incl. 2 quick bays"
+      - "Implied load ~2.5 cars/bay/day"
+    transformation: "Anchored rooftop bay count (10 bays = 7 general + 1 heavy/diag + 1 tyre/align + 1 express) and base throughput (33 RO/day weekday avg, ~1,000/month, 10,000-12,000/year)."
+    licence_terms: "unknown"
+    tier: "B"
+    used_in_calibration: true
+    limitations: "Older trade article summarizing average OEM facilities; specific Bengaluru rooftop bay utilization is assumed."
+
+  - source_id: motorindia_pl
+    title: "Advanced P&L strategies for modern auto dealerships"
+    publisher: "Motor India"
+    url: "https://www.motorindiaonline.in"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Unverified edition cited in §7.2"
+    geography: "India"
+    grain: "Technicians per active service bay benchmark"
+    unit: "ratio (technicians/bay)"
+    variables_used:
+      - "1.5-2.0 technicians per active bay benchmark"
+    transformation: "Anchored 16 technicians for a 10-bay rooftop (1.6x ratio within 12-20 low-high band), flagging Stage 2's 10 technicians as low."
+    licence_terms: "unknown"
+    tier: "C"
+    used_in_calibration: true
+    limitations: "Indicative trade-press ratio, not measured staffing for Whitefield Bengaluru."
+
+  - source_id: jdp_us_csi_2025
+    title: "J.D. Power 2025 U.S. Customer Service Index (CSI) Study"
+    publisher: "J.D. Power"
+    url: "https://www.jdpower.com/business/press-releases/2025-us-customer-service-index-csi-study"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "2025"
+    geography: "United States"
+    grain: "US dealership customer service visits"
+    unit: "share of visits"
+    variables_used:
+      - "12% of repairs not fixed right on the first visit"
+      - "28% of those not-fixed-right cases cite necessary parts not available"
+    transformation: "DERIVED US prior = 12% * 28% = 3.36%, rounded to 3.5% (0.035) base parts-stall assumption (low 2%, high 6%, Stage 2 sensitivity 5%). Explicitly labelled US-derived prior everywhere."
+    licence_terms: "unknown"
+    tier: "A"
+    used_in_calibration: true
+    limitations: "United States data does NOT measure Indian dealership parts-stall rates; real India stall rate awaits W9 dealer interviews."
+
+  - source_id: jdp_india_csi_2023
+    title: "J.D. Power 2023 India Customer Service Index (CSI) Study"
+    publisher: "J.D. Power"
+    url: "https://www.jdpower.com"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "2023"
+    geography: "India"
+    grain: "Customer service handover satisfaction scores"
+    unit: "minutes, CSI index points"
+    variables_used:
+      - "Satisfaction inflection beyond 20-minute vehicle handover"
+      - "-21 points beyond 30-minute handover"
+    transformation: "Used strictly as UX target guidance for delivery/pickup handover windows; not used for shop repair duration."
+    licence_terms: "unknown"
+    tier: "A"
+    used_in_calibration: true
+    limitations: "Covers customer handover perception rather than bay repair cycle time or supplier lead times."
+
+  - source_id: fada_dss_2026
+    title: "FADA Dealer Satisfaction Study 2026 coverage"
+    publisher: "Autocar India citing FADA"
+    url: "https://www.autocarindia.com"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "2026"
+    geography: "India"
+    grain: "Four-wheeler mass-market dealer survey themes"
+    unit: "qualitative ranking"
+    variables_used:
+      - "4W dealers cite parts availability and turnaround times among top operational concerns"
+    transformation: "Qualitative problem validation only; not converted to any numerical stall rate."
+    licence_terms: "unknown"
+    tier: "B"
+    used_in_calibration: false
+    limitations: "Qualitative sentiment only; provides no rate, delay distribution, or bay metric."
+
+  - source_id: spinny_icici_dzire_service
+    title: "Consumer hatchback/sedan periodic service cost blogs"
+    publisher: "Spinny / ICICI Lombard"
+    url: "https://www.spinny.com"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "2025-2026 indicative posts"
+    geography: "India"
+    grain: "Indicative paid-service ticket estimates"
+    unit: "INR per service visit"
+    variables_used:
+      - "Paid-service labour approx INR 2,000-3,000; total approx INR 5,000-6,500"
+    transformation: "Sanity check only for periodic-service RO INR bands; running repairs and heavy AWD remain ASSUMPTION."
+    licence_terms: "unknown"
+    tier: "C"
+    used_in_calibration: true
+    limitations: "Consumer blog estimates rather than an authorised dealer rate card."
+
+  - source_id: ken_multi_brand_ticket
+    title: "India Multi-Brand Car Service Market benchmark"
+    publisher: "Ken Research"
+    url: "https://www.kenresearch.com"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "2025"
+    geography: "India"
+    grain: "Multi-brand average ticket and maintenance dominance"
+    unit: "USD per ticket"
+    variables_used:
+      - "Multi-brand average ticket ~USD 209.8 (2025); periodic maintenance dominates share"
+    transformation: "Upper-edge qualitative sanity check on RO mix and ticket value; zero direct USD-to-INR mix in scenarios."
+    licence_terms: "unknown"
+    tier: "C"
+    used_in_calibration: false
+    limitations: "Covers independent multi-brand service outlets rather than OEM authorised dealerships."
+
+  - source_id: vahan_dashboard
+    title: "Parivahan VAHAN Public Registration Dashboard"
+    publisher: "Ministry of Road Transport and Highways (India)"
+    url: "https://vahan.parivahan.gov.in"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Public portal"
+    geography: "Karnataka / India"
+    grain: "Vehicle registrations by category and fuel type"
+    unit: "registrations"
+    variables_used:
+      - "Optional Karnataka vehicle/EV mix context only"
+    transformation: "Candidate not used for calibration in Gate B W1 generator."
+    licence_terms: "unknown"
+    tier: "A"
+    used_in_calibration: false
+    limitations: "Registration stock cannot establish workshop operational throughput, delays, or flat-rate hours."
+
+  - source_id: monash_car_parts
+    title: "Car Parts intermittent demand dataset (Zenodo 4656022 / Turkmen et al. 2021)"
+    publisher: "PLOS ONE / Zenodo"
+    url: "https://zenodo.org/record/4656022"
+    accessed: "NOT_FETCHED_LOCAL_BUILD (referenced 2026-11-27)"
+    url_verified: false
+    period: "Historical monthly series"
+    geography: "Non-India OEM aftermarket"
+    grain: "Monthly spare-part SKU demand"
+    unit: "units/month"
+    variables_used: []
+    transformation: "Candidate not used for calibration because the raw dataset file was not downloaded or inspected locally."
+    licence_terms: "unknown"
+    tier: "A"
+    used_in_calibration: false
+    limitations: "Does not provide Indian prices, fitment codes, supplier lead times, or Whitefield stall patterns."

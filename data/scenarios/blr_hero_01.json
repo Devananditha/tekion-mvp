@@ -1,0 +1,4533 @@
+{
+  "metadata": {
+    "scenario_id": "BLR-HERO-01",
+    "generator_version": "1.0.0",
+    "seed": 20261125,
+    "config_hash": "98bbbd68d8ebb45262041e72c6f55b335dba1f9a654434bb65c3f67f710ebbc7",
+    "dataset_hash": "67329a1ba1d5e3bc80c7b6b9dd4249c997d8054ed3c357a0e6f8be0a313c69c3",
+    "disruption_family": "PARTS_DELAY",
+    "day_name": "Wednesday",
+    "rooftop_name": "Metro Auto Group \u2014 Rooftop #01, Whitefield, Bengaluru",
+    "tenant_id": "tenant-blr-demo",
+    "rooftop_id": "blr-whitefield-01",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "evidence_label": "SYNTHETIC DATA \u2014 DEMONSTRATION ONLY",
+    "evidence_tags": {
+      "rooftop_bays": "ASSUMPTION",
+      "rooftop_technicians": "ASSUMPTION",
+      "operating_calendar": "ASSUMPTION",
+      "throughput_base": "ASSUMPTION",
+      "parts_stall_prior": "DERIVED",
+      "supply_lanes": "ASSUMPTION",
+      "records": "SYNTHETIC"
+    }
+  },
+  "operating_calendar": {
+    "open_min": 480,
+    "close_min": 1080,
+    "tick_minutes": 5,
+    "working_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "holidays": [
+      {
+        "date": "2026-01-26",
+        "name": "Republic Day (Karnataka workshop holiday)"
+      },
+      {
+        "date": "2026-05-01",
+        "name": "May Day / Karnataka Labour Day"
+      },
+      {
+        "date": "2026-08-15",
+        "name": "Independence Day"
+      },
+      {
+        "date": "2026-10-02",
+        "name": "Gandhi Jayanti"
+      },
+      {
+        "date": "2026-11-01",
+        "name": "Karnataka Rajyotsava"
+      }
+    ],
+    "overtime_approved": false,
+    "overtime_close_min": 1200,
+    "overtime_inr_per_min": 18.0,
+    "currency": "INR",
+    "evidence_tag": "ASSUMPTION",
+    "version": 1
+  },
+  "assumptions": {
+    "parts_stall_prior": 0.035,
+    "parts_stall_prior_evidence_tag": "DERIVED",
+    "parts_stall_prior_note": "US-derived prior (J.D. Power 2025 US 12% x 28% = 3.36%); Stage 2 5% retained as sensitivity case only.",
+    "stage2_stall_sensitivity": 0.05,
+    "ro_per_year_base_band": [
+      10000,
+      12000
+    ],
+    "currency": "INR"
+  },
+  "technicians": [
+    {
+      "id": "T-01",
+      "name": "A. Rao",
+      "skills": [
+        "general",
+        "service",
+        "express"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-02",
+      "name": "R. Nair",
+      "skills": [
+        "general",
+        "service",
+        "express"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-03",
+      "name": "K. Gowda",
+      "skills": [
+        "general",
+        "service",
+        "running"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-04",
+      "name": "S. Iyer",
+      "skills": [
+        "heavy",
+        "electrical",
+        "diagnostics",
+        "awd"
+      ],
+      "certifications": [
+        "high-voltage-safe",
+        "awd-specialist"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-05",
+      "name": "P. Menon",
+      "skills": [
+        "general",
+        "brakes",
+        "suspension"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-06",
+      "name": "V. Kulkarni",
+      "skills": [
+        "general",
+        "brakes",
+        "running"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-07",
+      "name": "M. Hegde",
+      "skills": [
+        "tyres",
+        "alignment",
+        "general"
+      ],
+      "certifications": [
+        "alignment-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-08",
+      "name": "D. Bhat",
+      "skills": [
+        "tyres",
+        "alignment",
+        "service"
+      ],
+      "certifications": [
+        "alignment-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-09",
+      "name": "N. Shetty",
+      "skills": [
+        "general",
+        "service",
+        "running"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-10",
+      "name": "B. Kumar",
+      "skills": [
+        "general",
+        "running",
+        "suspension"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-11",
+      "name": "C. Deshmukh",
+      "skills": [
+        "general",
+        "service",
+        "express"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-12",
+      "name": "M. Shetty",
+      "skills": [
+        "electrical",
+        "diagnostics",
+        "running"
+      ],
+      "certifications": [
+        "high-voltage-safe"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-13",
+      "name": "G. Joshi",
+      "skills": [
+        "general",
+        "service",
+        "running"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-14",
+      "name": "H. Patel",
+      "skills": [
+        "brakes",
+        "suspension",
+        "general"
+      ],
+      "certifications": [
+        "brake-certified"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-15",
+      "name": "L. Subramanian",
+      "skills": [
+        "diagnostics",
+        "electrical",
+        "service"
+      ],
+      "certifications": [
+        "basic",
+        "high-voltage-safe"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "T-16",
+      "name": "T. Murthy",
+      "skills": [
+        "general",
+        "service",
+        "express"
+      ],
+      "certifications": [
+        "basic"
+      ],
+      "available_from": 480,
+      "available_to": 1080,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    }
+  ],
+  "bays": [
+    {
+      "id": "B-01",
+      "name": "General Bay 1",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "brakes"
+      ],
+      "lift_capacity_kg": 3500,
+      "equipment": [
+        "diagnostic",
+        "general-lift"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-02",
+      "name": "General Bay 2",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "brakes"
+      ],
+      "lift_capacity_kg": 3500,
+      "equipment": [
+        "diagnostic",
+        "general-lift",
+        "brake-bleeder"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-03",
+      "name": "General Bay 3",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "suspension"
+      ],
+      "lift_capacity_kg": 3500,
+      "equipment": [
+        "diagnostic",
+        "general-lift",
+        "strut-press"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-04",
+      "name": "General Bay 4",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "brakes",
+        "suspension"
+      ],
+      "lift_capacity_kg": 3800,
+      "equipment": [
+        "diagnostic",
+        "brake-bleeder",
+        "strut-press"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-05",
+      "name": "General Bay 5",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "electrical",
+        "diagnostics"
+      ],
+      "lift_capacity_kg": 3500,
+      "equipment": [
+        "diagnostic",
+        "general-lift"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-06",
+      "name": "General Bay 6",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "brakes"
+      ],
+      "lift_capacity_kg": 3500,
+      "equipment": [
+        "diagnostic",
+        "brake-bleeder"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-07",
+      "name": "General Bay 7",
+      "capabilities": [
+        "standard",
+        "general",
+        "service",
+        "running",
+        "electrical",
+        "diagnostics"
+      ],
+      "lift_capacity_kg": 3800,
+      "equipment": [
+        "diagnostic",
+        "general-lift"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-08",
+      "name": "Heavy & HV Diagnostic Bay",
+      "capabilities": [
+        "standard",
+        "heavy",
+        "electrical",
+        "diagnostics",
+        "awd"
+      ],
+      "lift_capacity_kg": 5000,
+      "equipment": [
+        "diagnostic",
+        "high-voltage-isolation",
+        "awd-lift"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-09",
+      "name": "Alignment & Tyre Bay",
+      "capabilities": [
+        "standard",
+        "tyres",
+        "alignment"
+      ],
+      "lift_capacity_kg": 3000,
+      "equipment": [
+        "tyre-machine",
+        "wheel-aligner"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    },
+    {
+      "id": "B-10",
+      "name": "Express Service Bay",
+      "capabilities": [
+        "standard",
+        "express",
+        "general",
+        "service"
+      ],
+      "lift_capacity_kg": 2600,
+      "equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "online": true,
+      "evidence_tag": "ASSUMPTION",
+      "version": 1
+    }
+  ],
+  "vehicles": [
+    {
+      "vehicle_token": "veh-blr-001",
+      "nameplate": "HatchLite LX",
+      "segment": "hatchback",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2200,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-002",
+      "nameplate": "UrbanCompact VXi",
+      "segment": "compact_sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2400,
+      "service_zone": "Varthur",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-003",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Mahadevapura",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-004",
+      "nameplate": "VoltGlide EV",
+      "segment": "ev_crossover",
+      "powertrain": "EV",
+      "curb_lift_kg": 2900,
+      "service_zone": "Indiranagar",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-005",
+      "nameplate": "TrailBlazer SUV",
+      "segment": "suv",
+      "powertrain": "ICE",
+      "curb_lift_kg": 3200,
+      "service_zone": "Indiranagar",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-006",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Mahadevapura",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-007",
+      "nameplate": "UrbanCompact VXi",
+      "segment": "compact_sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2400,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-008",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Varthur",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-009",
+      "nameplate": "VoltGlide EV",
+      "segment": "ev_crossover",
+      "powertrain": "EV",
+      "curb_lift_kg": 2900,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-010",
+      "nameplate": "TrailBlazer SUV",
+      "segment": "suv",
+      "powertrain": "ICE",
+      "curb_lift_kg": 3200,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-011",
+      "nameplate": "HatchLite LX",
+      "segment": "hatchback",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2200,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-012",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-013",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-014",
+      "nameplate": "CrossTour AWD",
+      "segment": "awd_suv",
+      "powertrain": "HYBRID_AWD",
+      "curb_lift_kg": 4500,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-015",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Varthur",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-016",
+      "nameplate": "HatchLite LX",
+      "segment": "hatchback",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2200,
+      "service_zone": "Brookefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-017",
+      "nameplate": "UrbanCompact VXi",
+      "segment": "compact_sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2400,
+      "service_zone": "Brookefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-018",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-019",
+      "nameplate": "VoltGlide EV",
+      "segment": "ev_crossover",
+      "powertrain": "EV",
+      "curb_lift_kg": 2900,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-020",
+      "nameplate": "TrailBlazer SUV",
+      "segment": "suv",
+      "powertrain": "ICE",
+      "curb_lift_kg": 3200,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-021",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-022",
+      "nameplate": "UrbanCompact VXi",
+      "segment": "compact_sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2400,
+      "service_zone": "Indiranagar",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-023",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Mahadevapura",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-024",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-025",
+      "nameplate": "TrailBlazer SUV",
+      "segment": "suv",
+      "powertrain": "ICE",
+      "curb_lift_kg": 3200,
+      "service_zone": "KR Puram",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-026",
+      "nameplate": "HatchLite LX",
+      "segment": "hatchback",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2200,
+      "service_zone": "Mahadevapura",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-027",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-028",
+      "nameplate": "MetroSedan ZX",
+      "segment": "sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2600,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-029",
+      "nameplate": "VoltGlide EV",
+      "segment": "ev_crossover",
+      "powertrain": "EV",
+      "curb_lift_kg": 2900,
+      "service_zone": "Whitefield",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-030",
+      "nameplate": "UrbanCompact VXi",
+      "segment": "compact_sedan",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2400,
+      "service_zone": "Indiranagar",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "vehicle_token": "veh-blr-031",
+      "nameplate": "HatchLite LX",
+      "segment": "hatchback",
+      "powertrain": "ICE",
+      "curb_lift_kg": 2200,
+      "service_zone": "Marathahalli",
+      "evidence_tag": "SYNTHETIC"
+    }
+  ],
+  "repair_orders": [
+    {
+      "id": "RO-BLR-001",
+      "vehicle_token": "veh-blr-001",
+      "nameplate": "HatchLite LX",
+      "category": "running_repair",
+      "concern": "Engine mount & belt vibration",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-001-2",
+      "operation_ids": [
+        "OP-BLR-001-1",
+        "OP-BLR-001-2",
+        "OP-BLR-001-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 130,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 610,
+      "technician_id": "T-03",
+      "bay_id": "B-02",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 7300.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-002",
+      "vehicle_token": "veh-blr-002",
+      "nameplate": "UrbanCompact VXi",
+      "category": "periodic_service",
+      "concern": "20,000 km periodic maintenance",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-002-2",
+      "operation_ids": [
+        "OP-BLR-002-1",
+        "OP-BLR-002-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 80,
+      "earliest_start_min": 515,
+      "start_min": 515,
+      "end_min": 830,
+      "technician_id": "T-01",
+      "bay_id": "B-07",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5800.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-003",
+      "vehicle_token": "veh-blr-003",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "30,000 km major periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-003-1",
+      "operation_ids": [
+        "OP-BLR-003-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 60,
+      "earliest_start_min": 550,
+      "start_min": 550,
+      "end_min": 610,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5900.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-004",
+      "vehicle_token": "veh-blr-004",
+      "nameplate": "VoltGlide EV",
+      "category": "running_repair",
+      "concern": "Engine mount & belt vibration",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-004-2",
+      "operation_ids": [
+        "OP-BLR-004-1",
+        "OP-BLR-004-2",
+        "OP-BLR-004-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 135,
+      "earliest_start_min": 585,
+      "start_min": 585,
+      "end_min": 720,
+      "technician_id": "T-03",
+      "bay_id": "B-03",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5600.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-005",
+      "vehicle_token": "veh-blr-005",
+      "nameplate": "TrailBlazer SUV",
+      "category": "brake_suspension",
+      "concern": "Strut mount & coilover replacement",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-005-2",
+      "operation_ids": [
+        "OP-BLR-005-1",
+        "OP-BLR-005-2",
+        "OP-BLR-005-3"
+      ],
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "duration_min": 140,
+      "earliest_start_min": 620,
+      "start_min": 620,
+      "end_min": 760,
+      "technician_id": "T-05",
+      "bay_id": "B-02",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 9100.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-006",
+      "vehicle_token": "veh-blr-006",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "20,000 km periodic maintenance",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-006-1",
+      "operation_ids": [
+        "OP-BLR-006-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 70,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 550,
+      "technician_id": "T-02",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6600.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-007",
+      "vehicle_token": "veh-blr-007",
+      "nameplate": "UrbanCompact VXi",
+      "category": "running_repair",
+      "concern": "Engine mount & belt vibration",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-007-2",
+      "operation_ids": [
+        "OP-BLR-007-1",
+        "OP-BLR-007-2",
+        "OP-BLR-007-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 155,
+      "earliest_start_min": 515,
+      "start_min": 515,
+      "end_min": 805,
+      "technician_id": "T-09",
+      "bay_id": "B-03",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6000.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-008",
+      "vehicle_token": "veh-blr-008",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "Express fluid & filter service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-008-2",
+      "operation_ids": [
+        "OP-BLR-008-1",
+        "OP-BLR-008-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 90,
+      "earliest_start_min": 550,
+      "start_min": 550,
+      "end_min": 855,
+      "technician_id": "T-02",
+      "bay_id": "B-05",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5400.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-009",
+      "vehicle_token": "veh-blr-009",
+      "nameplate": "VoltGlide EV",
+      "category": "running_repair",
+      "concern": "Coolant thermostat housing leak",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-009-2",
+      "operation_ids": [
+        "OP-BLR-009-1",
+        "OP-BLR-009-2",
+        "OP-BLR-009-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 150,
+      "earliest_start_min": 585,
+      "start_min": 585,
+      "end_min": 805,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 7300.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-010",
+      "vehicle_token": "veh-blr-010",
+      "nameplate": "TrailBlazer SUV",
+      "category": "electrical_diagnostic",
+      "concern": "HV auxiliary relay & harness fault",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-010-2",
+      "operation_ids": [
+        "OP-BLR-010-1",
+        "OP-BLR-010-2",
+        "OP-BLR-010-3"
+      ],
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "duration_min": 165,
+      "earliest_start_min": 620,
+      "start_min": 620,
+      "end_min": 785,
+      "technician_id": "T-04",
+      "bay_id": "B-05",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 9100.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-011",
+      "vehicle_token": "veh-blr-011",
+      "nameplate": "HatchLite LX",
+      "category": "running_repair",
+      "concern": "Alternator pulley noise repair",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-011-2",
+      "operation_ids": [
+        "OP-BLR-011-1",
+        "OP-BLR-011-2",
+        "OP-BLR-011-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 120,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 860,
+      "technician_id": "T-13",
+      "bay_id": "B-03",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6750.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-012",
+      "vehicle_token": "veh-blr-012",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "Express fluid & filter service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-012-1",
+      "operation_ids": [
+        "OP-BLR-012-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 50,
+      "earliest_start_min": 610,
+      "start_min": 610,
+      "end_min": 660,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5300.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-013",
+      "vehicle_token": "veh-blr-013",
+      "nameplate": "MetroSedan ZX",
+      "category": "brake_suspension",
+      "concern": "Front brake caliper & pad overhaul",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "IN_PROGRESS",
+      "operation_id": "OP-BLR-013-2",
+      "operation_ids": [
+        "OP-BLR-013-1",
+        "OP-BLR-013-2",
+        "OP-BLR-013-3"
+      ],
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "duration_min": 125,
+      "earliest_start_min": 550,
+      "start_min": 550,
+      "end_min": 675,
+      "technician_id": "T-06",
+      "bay_id": "B-02",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 8750.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-014",
+      "vehicle_token": "veh-blr-014",
+      "nameplate": "CrossTour AWD",
+      "category": "heavy_awd",
+      "concern": "Rear differential & HV axle assembly",
+      "priority": "CRITICAL",
+      "scheduled_day": 2,
+      "promise_min": 960,
+      "promise_window_type": "SAME_DAY_1600_CRITICAL",
+      "status": "WAITING_PARTS",
+      "operation_id": "OP-BLR-014-2",
+      "operation_ids": [
+        "OP-BLR-014-1",
+        "OP-BLR-014-2",
+        "OP-BLR-014-3"
+      ],
+      "required_skills": [
+        "heavy",
+        "electrical",
+        "awd"
+      ],
+      "required_certifications": [
+        "high-voltage-safe",
+        "awd-specialist"
+      ],
+      "required_equipment": [
+        "high-voltage-isolation",
+        "awd-lift"
+      ],
+      "required_lift_capacity_kg": 4500,
+      "required_parts": [
+        "PART-BLR-AWD-SOL"
+      ],
+      "duration_min": 150,
+      "earliest_start_min": 600,
+      "start_min": 600,
+      "end_min": 1080,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "bay_occupied_since_min": 600,
+      "physical_state": "IMMOBILISED",
+      "gross_inr": 9600.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-015",
+      "vehicle_token": "veh-blr-015",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "30,000 km major periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "IN_PROGRESS",
+      "operation_id": "OP-BLR-015-1",
+      "operation_ids": [
+        "OP-BLR-015-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 65,
+      "earliest_start_min": 660,
+      "start_min": 660,
+      "end_min": 725,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5550.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-016",
+      "vehicle_token": "veh-blr-016",
+      "nameplate": "HatchLite LX",
+      "category": "brake_suspension",
+      "concern": "Front brake caliper & pad overhaul",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-016-2",
+      "operation_ids": [
+        "OP-BLR-016-1",
+        "OP-BLR-016-2",
+        "OP-BLR-016-3"
+      ],
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "duration_min": 140,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 620,
+      "technician_id": "T-14",
+      "bay_id": "B-04",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 7300.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-017",
+      "vehicle_token": "veh-blr-017",
+      "nameplate": "UrbanCompact VXi",
+      "category": "electrical_diagnostic",
+      "concern": "Body control CAN bus diagnostic",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "IN_PROGRESS",
+      "operation_id": "OP-BLR-017-2",
+      "operation_ids": [
+        "OP-BLR-017-1",
+        "OP-BLR-017-2",
+        "OP-BLR-017-3"
+      ],
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "duration_min": 180,
+      "earliest_start_min": 515,
+      "start_min": 515,
+      "end_min": 695,
+      "technician_id": "T-15",
+      "bay_id": "B-07",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 9100.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-018",
+      "vehicle_token": "veh-blr-018",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "20,000 km periodic maintenance",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-018-1",
+      "operation_ids": [
+        "OP-BLR-018-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 65,
+      "earliest_start_min": 725,
+      "start_min": 725,
+      "end_min": 790,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5950.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-019",
+      "vehicle_token": "veh-blr-019",
+      "nameplate": "VoltGlide EV",
+      "category": "periodic_service",
+      "concern": "30,000 km major periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-019-2",
+      "operation_ids": [
+        "OP-BLR-019-1",
+        "OP-BLR-019-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 105,
+      "earliest_start_min": 625,
+      "start_min": 625,
+      "end_min": 910,
+      "technician_id": "T-01",
+      "bay_id": "B-03",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 4900.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-020",
+      "vehicle_token": "veh-blr-020",
+      "nameplate": "TrailBlazer SUV",
+      "category": "periodic_service",
+      "concern": "Express fluid & filter service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-020-2",
+      "operation_ids": [
+        "OP-BLR-020-1",
+        "OP-BLR-020-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 65,
+      "earliest_start_min": 620,
+      "start_min": 620,
+      "end_min": 770,
+      "technician_id": "T-02",
+      "bay_id": "B-01",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6100.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-021",
+      "vehicle_token": "veh-blr-021",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "10,000 km periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-021-1",
+      "operation_ids": [
+        "OP-BLR-021-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 75,
+      "earliest_start_min": 790,
+      "start_min": 790,
+      "end_min": 865,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5850.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-022",
+      "vehicle_token": "veh-blr-022",
+      "nameplate": "UrbanCompact VXi",
+      "category": "periodic_service",
+      "concern": "20,000 km periodic maintenance",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-022-2",
+      "operation_ids": [
+        "OP-BLR-022-1",
+        "OP-BLR-022-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 90,
+      "earliest_start_min": 515,
+      "start_min": 515,
+      "end_min": 900,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6300.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-023",
+      "vehicle_token": "veh-blr-023",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "30,000 km major periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-023-2",
+      "operation_ids": [
+        "OP-BLR-023-1",
+        "OP-BLR-023-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 110,
+      "earliest_start_min": 650,
+      "start_min": 650,
+      "end_min": 935,
+      "technician_id": "T-02",
+      "bay_id": "B-05",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 6500.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-024",
+      "vehicle_token": "veh-blr-024",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "Express fluid & filter service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-024-1",
+      "operation_ids": [
+        "OP-BLR-024-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 75,
+      "earliest_start_min": 865,
+      "start_min": 865,
+      "end_min": 940,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5100.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-025",
+      "vehicle_token": "veh-blr-025",
+      "nameplate": "TrailBlazer SUV",
+      "category": "periodic_service",
+      "concern": "10,000 km periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-025-2",
+      "operation_ids": [
+        "OP-BLR-025-1",
+        "OP-BLR-025-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 105,
+      "earliest_start_min": 655,
+      "start_min": 655,
+      "end_min": 955,
+      "technician_id": "T-09",
+      "bay_id": "B-02",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5800.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-026",
+      "vehicle_token": "veh-blr-026",
+      "nameplate": "HatchLite LX",
+      "category": "running_repair",
+      "concern": "Alternator pulley noise repair",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-026-2",
+      "operation_ids": [
+        "OP-BLR-026-1",
+        "OP-BLR-026-2",
+        "OP-BLR-026-3"
+      ],
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "duration_min": 145,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 915,
+      "technician_id": "T-09",
+      "bay_id": "B-02",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 7350.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-027",
+      "vehicle_token": "veh-blr-027",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "30,000 km major periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-027-1",
+      "operation_ids": [
+        "OP-BLR-027-1"
+      ],
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 75,
+      "earliest_start_min": 940,
+      "start_min": 940,
+      "end_min": 1015,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5050.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-028",
+      "vehicle_token": "veh-blr-028",
+      "nameplate": "MetroSedan ZX",
+      "category": "periodic_service",
+      "concern": "Express fluid & filter service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-028-2",
+      "operation_ids": [
+        "OP-BLR-028-1",
+        "OP-BLR-028-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 110,
+      "earliest_start_min": 675,
+      "start_min": 675,
+      "end_min": 980,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 7050.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-029",
+      "vehicle_token": "veh-blr-029",
+      "nameplate": "VoltGlide EV",
+      "category": "periodic_service",
+      "concern": "10,000 km periodic service",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "SCHEDULED",
+      "operation_id": "OP-BLR-029-2",
+      "operation_ids": [
+        "OP-BLR-029-1",
+        "OP-BLR-029-2"
+      ],
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "duration_min": 95,
+      "earliest_start_min": 680,
+      "start_min": 680,
+      "end_min": 980,
+      "technician_id": "T-15",
+      "bay_id": "B-03",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 5500.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-030",
+      "vehicle_token": "veh-blr-030",
+      "nameplate": "UrbanCompact VXi",
+      "category": "tyre_alignment",
+      "concern": "Tyre rotation & camber correction",
+      "priority": "NORMAL",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "IN_PROGRESS",
+      "operation_id": "OP-BLR-030-2",
+      "operation_ids": [
+        "OP-BLR-030-1",
+        "OP-BLR-030-2"
+      ],
+      "required_skills": [
+        "alignment"
+      ],
+      "required_certifications": [
+        "alignment-certified"
+      ],
+      "required_equipment": [
+        "wheel-aligner"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-ALIGN-CAM"
+      ],
+      "duration_min": 80,
+      "earliest_start_min": 620,
+      "start_min": 620,
+      "end_min": 700,
+      "technician_id": "T-07",
+      "bay_id": "B-09",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 4900.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    {
+      "id": "RO-BLR-031",
+      "vehicle_token": "veh-blr-031",
+      "nameplate": "HatchLite LX",
+      "category": "electrical_diagnostic",
+      "concern": "HV auxiliary relay & harness fault",
+      "priority": "HIGH",
+      "scheduled_day": 2,
+      "promise_min": 1020,
+      "promise_window_type": "SAME_DAY_1700_UNDER_4H",
+      "status": "COMPLETED",
+      "operation_id": "OP-BLR-031-2",
+      "operation_ids": [
+        "OP-BLR-031-1",
+        "OP-BLR-031-2",
+        "OP-BLR-031-3"
+      ],
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "duration_min": 125,
+      "earliest_start_min": 480,
+      "start_min": 480,
+      "end_min": 605,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "bay_occupied_since_min": null,
+      "physical_state": "STABLE",
+      "gross_inr": 8200.0,
+      "lateness_inr_per_min": 12.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "OP-BLR-001-1",
+      "repair_order_id": "RO-BLR-001",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 480,
+      "end_min": 510,
+      "duration_min": 30,
+      "technician_id": "T-03",
+      "bay_id": "B-02",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-001-2",
+      "repair_order_id": "RO-BLR-001",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 510,
+      "end_min": 575,
+      "duration_min": 65,
+      "technician_id": "T-03",
+      "bay_id": "B-02",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-001-1"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-001-3",
+      "repair_order_id": "RO-BLR-001",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 575,
+      "end_min": 610,
+      "duration_min": 35,
+      "technician_id": "T-03",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-001-2"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-002-1",
+      "repair_order_id": "RO-BLR-002",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 515,
+      "end_min": 535,
+      "duration_min": 20,
+      "technician_id": "T-01",
+      "bay_id": "B-01",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-002-2",
+      "repair_order_id": "RO-BLR-002",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 770,
+      "end_min": 830,
+      "duration_min": 60,
+      "technician_id": "T-01",
+      "bay_id": "B-07",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-002-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-003-1",
+      "repair_order_id": "RO-BLR-003",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 550,
+      "end_min": 610,
+      "duration_min": 60,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-004-1",
+      "repair_order_id": "RO-BLR-004",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 585,
+      "end_min": 620,
+      "duration_min": 35,
+      "technician_id": "T-09",
+      "bay_id": "B-01",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-004-2",
+      "repair_order_id": "RO-BLR-004",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 620,
+      "end_min": 690,
+      "duration_min": 70,
+      "technician_id": "T-03",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-004-1"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-004-3",
+      "repair_order_id": "RO-BLR-004",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 690,
+      "end_min": 720,
+      "duration_min": 30,
+      "technician_id": "T-03",
+      "bay_id": "B-01",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-004-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-005-1",
+      "repair_order_id": "RO-BLR-005",
+      "sequence": 1,
+      "name": "Brake & suspension measurement",
+      "start_min": 620,
+      "end_min": 655,
+      "duration_min": 35,
+      "technician_id": "T-05",
+      "bay_id": "B-01",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-005-2",
+      "repair_order_id": "RO-BLR-005",
+      "sequence": 2,
+      "name": "Caliper / strut assembly service",
+      "start_min": 655,
+      "end_min": 725,
+      "duration_min": 70,
+      "technician_id": "T-05",
+      "bay_id": "B-02",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "dependencies": [
+        "OP-BLR-005-1"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-005-3",
+      "repair_order_id": "RO-BLR-005",
+      "sequence": 3,
+      "name": "Brake pressure bleed & road check",
+      "start_min": 725,
+      "end_min": 760,
+      "duration_min": 35,
+      "technician_id": "T-05",
+      "bay_id": "B-02",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-005-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-006-1",
+      "repair_order_id": "RO-BLR-006",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 480,
+      "end_min": 550,
+      "duration_min": 70,
+      "technician_id": "T-02",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-007-1",
+      "repair_order_id": "RO-BLR-007",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 515,
+      "end_min": 555,
+      "duration_min": 40,
+      "technician_id": "T-06",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-007-2",
+      "repair_order_id": "RO-BLR-007",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 690,
+      "end_min": 770,
+      "duration_min": 80,
+      "technician_id": "T-09",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-007-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-007-3",
+      "repair_order_id": "RO-BLR-007",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 770,
+      "end_min": 805,
+      "duration_min": 35,
+      "technician_id": "T-03",
+      "bay_id": "B-01",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-007-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-008-1",
+      "repair_order_id": "RO-BLR-008",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 550,
+      "end_min": 570,
+      "duration_min": 20,
+      "technician_id": "T-02",
+      "bay_id": "B-06",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-008-2",
+      "repair_order_id": "RO-BLR-008",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 785,
+      "end_min": 855,
+      "duration_min": 70,
+      "technician_id": "T-02",
+      "bay_id": "B-05",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-008-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-009-1",
+      "repair_order_id": "RO-BLR-009",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 585,
+      "end_min": 625,
+      "duration_min": 40,
+      "technician_id": "T-10",
+      "bay_id": "B-06",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-009-2",
+      "repair_order_id": "RO-BLR-009",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 695,
+      "end_min": 770,
+      "duration_min": 75,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-009-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-009-3",
+      "repair_order_id": "RO-BLR-009",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 770,
+      "end_min": 805,
+      "duration_min": 35,
+      "technician_id": "T-09",
+      "bay_id": "B-02",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-009-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-010-1",
+      "repair_order_id": "RO-BLR-010",
+      "sequence": 1,
+      "name": "High-voltage isolation & scan",
+      "start_min": 620,
+      "end_min": 670,
+      "duration_min": 50,
+      "technician_id": "T-12",
+      "bay_id": "B-05",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-010-2",
+      "repair_order_id": "RO-BLR-010",
+      "sequence": 2,
+      "name": "Relay & wiring harness repair",
+      "start_min": 670,
+      "end_min": 745,
+      "duration_min": 75,
+      "technician_id": "T-04",
+      "bay_id": "B-05",
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "dependencies": [
+        "OP-BLR-010-1"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-010-3",
+      "repair_order_id": "RO-BLR-010",
+      "sequence": 3,
+      "name": "Telemetry verification & road test",
+      "start_min": 745,
+      "end_min": 785,
+      "duration_min": 40,
+      "technician_id": "T-04",
+      "bay_id": "B-05",
+      "required_skills": [
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-010-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-011-1",
+      "repair_order_id": "RO-BLR-011",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 480,
+      "end_min": 510,
+      "duration_min": 30,
+      "technician_id": "T-06",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-011-2",
+      "repair_order_id": "RO-BLR-011",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 770,
+      "end_min": 830,
+      "duration_min": 60,
+      "technician_id": "T-13",
+      "bay_id": "B-03",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-011-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-011-3",
+      "repair_order_id": "RO-BLR-011",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 830,
+      "end_min": 860,
+      "duration_min": 30,
+      "technician_id": "T-03",
+      "bay_id": "B-01",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-011-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-012-1",
+      "repair_order_id": "RO-BLR-012",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 610,
+      "end_min": 660,
+      "duration_min": 50,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-013-1",
+      "repair_order_id": "RO-BLR-013",
+      "sequence": 1,
+      "name": "Brake & suspension measurement",
+      "start_min": 550,
+      "end_min": 580,
+      "duration_min": 30,
+      "technician_id": "T-05",
+      "bay_id": "B-01",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-013-2",
+      "repair_order_id": "RO-BLR-013",
+      "sequence": 2,
+      "name": "Caliper / strut assembly service",
+      "start_min": 580,
+      "end_min": 640,
+      "duration_min": 60,
+      "technician_id": "T-06",
+      "bay_id": "B-02",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "dependencies": [
+        "OP-BLR-013-1"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-013-3",
+      "repair_order_id": "RO-BLR-013",
+      "sequence": 3,
+      "name": "Brake pressure bleed & road check",
+      "start_min": 640,
+      "end_min": 675,
+      "duration_min": 35,
+      "technician_id": "T-06",
+      "bay_id": "B-04",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-013-2"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-014-1",
+      "repair_order_id": "RO-BLR-014",
+      "sequence": 1,
+      "name": "Heavy-lift inspection & HV isolation",
+      "start_min": 600,
+      "end_min": 630,
+      "duration_min": 30,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "required_skills": [
+        "heavy",
+        "electrical",
+        "awd"
+      ],
+      "required_certifications": [
+        "high-voltage-safe",
+        "awd-specialist"
+      ],
+      "required_equipment": [
+        "diagnostic",
+        "high-voltage-isolation",
+        "awd-lift"
+      ],
+      "required_lift_capacity_kg": 4500,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-014-2",
+      "repair_order_id": "RO-BLR-014",
+      "sequence": 2,
+      "name": "AWD actuator solenoid replacement",
+      "start_min": 960,
+      "end_min": 1050,
+      "duration_min": 90,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "required_skills": [
+        "heavy",
+        "electrical",
+        "awd"
+      ],
+      "required_certifications": [
+        "high-voltage-safe",
+        "awd-specialist"
+      ],
+      "required_equipment": [
+        "high-voltage-isolation",
+        "awd-lift"
+      ],
+      "required_lift_capacity_kg": 4500,
+      "required_parts": [
+        "PART-BLR-AWD-SOL"
+      ],
+      "dependencies": [
+        "OP-BLR-014-1"
+      ],
+      "status": "WAITING_PARTS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-014-3",
+      "repair_order_id": "RO-BLR-014",
+      "sequence": 3,
+      "name": "AWD torque calibration & road test",
+      "start_min": 1050,
+      "end_min": 1080,
+      "duration_min": 30,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "required_skills": [
+        "heavy",
+        "awd"
+      ],
+      "required_certifications": [
+        "awd-specialist"
+      ],
+      "required_equipment": [
+        "diagnostic",
+        "awd-lift"
+      ],
+      "required_lift_capacity_kg": 4500,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-014-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-015-1",
+      "repair_order_id": "RO-BLR-015",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 660,
+      "end_min": 725,
+      "duration_min": 65,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-016-1",
+      "repair_order_id": "RO-BLR-016",
+      "sequence": 1,
+      "name": "Brake & suspension measurement",
+      "start_min": 480,
+      "end_min": 515,
+      "duration_min": 35,
+      "technician_id": "T-05",
+      "bay_id": "B-01",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-016-2",
+      "repair_order_id": "RO-BLR-016",
+      "sequence": 2,
+      "name": "Caliper / strut assembly service",
+      "start_min": 515,
+      "end_min": 585,
+      "duration_min": 70,
+      "technician_id": "T-14",
+      "bay_id": "B-04",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-BRAKE-CAL"
+      ],
+      "dependencies": [
+        "OP-BLR-016-1"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-016-3",
+      "repair_order_id": "RO-BLR-016",
+      "sequence": 3,
+      "name": "Brake pressure bleed & road check",
+      "start_min": 585,
+      "end_min": 620,
+      "duration_min": 35,
+      "technician_id": "T-05",
+      "bay_id": "B-04",
+      "required_skills": [
+        "brakes"
+      ],
+      "required_certifications": [
+        "brake-certified"
+      ],
+      "required_equipment": [
+        "brake-bleeder"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-016-2"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-017-1",
+      "repair_order_id": "RO-BLR-017",
+      "sequence": 1,
+      "name": "High-voltage isolation & scan",
+      "start_min": 515,
+      "end_min": 570,
+      "duration_min": 55,
+      "technician_id": "T-12",
+      "bay_id": "B-05",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-017-2",
+      "repair_order_id": "RO-BLR-017",
+      "sequence": 2,
+      "name": "Relay & wiring harness repair",
+      "start_min": 570,
+      "end_min": 650,
+      "duration_min": 80,
+      "technician_id": "T-15",
+      "bay_id": "B-07",
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "dependencies": [
+        "OP-BLR-017-1"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-017-3",
+      "repair_order_id": "RO-BLR-017",
+      "sequence": 3,
+      "name": "Telemetry verification & road test",
+      "start_min": 650,
+      "end_min": 695,
+      "duration_min": 45,
+      "technician_id": "T-15",
+      "bay_id": "B-07",
+      "required_skills": [
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-017-2"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-018-1",
+      "repair_order_id": "RO-BLR-018",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 725,
+      "end_min": 790,
+      "duration_min": 65,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-019-1",
+      "repair_order_id": "RO-BLR-019",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 625,
+      "end_min": 650,
+      "duration_min": 25,
+      "technician_id": "T-02",
+      "bay_id": "B-06",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-019-2",
+      "repair_order_id": "RO-BLR-019",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 830,
+      "end_min": 910,
+      "duration_min": 80,
+      "technician_id": "T-01",
+      "bay_id": "B-03",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-019-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-020-1",
+      "repair_order_id": "RO-BLR-020",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 620,
+      "end_min": 635,
+      "duration_min": 15,
+      "technician_id": "T-08",
+      "bay_id": "B-04",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-020-2",
+      "repair_order_id": "RO-BLR-020",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 720,
+      "end_min": 770,
+      "duration_min": 50,
+      "technician_id": "T-02",
+      "bay_id": "B-01",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-020-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-021-1",
+      "repair_order_id": "RO-BLR-021",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 790,
+      "end_min": 865,
+      "duration_min": 75,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-022-1",
+      "repair_order_id": "RO-BLR-022",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 515,
+      "end_min": 535,
+      "duration_min": 20,
+      "technician_id": "T-08",
+      "bay_id": "B-06",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-022-2",
+      "repair_order_id": "RO-BLR-022",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 830,
+      "end_min": 900,
+      "duration_min": 70,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-022-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-023-1",
+      "repair_order_id": "RO-BLR-023",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 650,
+      "end_min": 680,
+      "duration_min": 30,
+      "technician_id": "T-02",
+      "bay_id": "B-06",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-023-2",
+      "repair_order_id": "RO-BLR-023",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 855,
+      "end_min": 935,
+      "duration_min": 80,
+      "technician_id": "T-02",
+      "bay_id": "B-05",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-023-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-024-1",
+      "repair_order_id": "RO-BLR-024",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 865,
+      "end_min": 940,
+      "duration_min": 75,
+      "technician_id": "T-11",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-025-1",
+      "repair_order_id": "RO-BLR-025",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 655,
+      "end_min": 680,
+      "duration_min": 25,
+      "technician_id": "T-08",
+      "bay_id": "B-01",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-025-2",
+      "repair_order_id": "RO-BLR-025",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 875,
+      "end_min": 955,
+      "duration_min": 80,
+      "technician_id": "T-09",
+      "bay_id": "B-02",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 3200,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-025-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-026-1",
+      "repair_order_id": "RO-BLR-026",
+      "sequence": 1,
+      "name": "Running fault teardown & check",
+      "start_min": 480,
+      "end_min": 515,
+      "duration_min": 35,
+      "technician_id": "T-09",
+      "bay_id": "B-05",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-026-2",
+      "repair_order_id": "RO-BLR-026",
+      "sequence": 2,
+      "name": "Mechanical component replacement",
+      "start_min": 805,
+      "end_min": 875,
+      "duration_min": 70,
+      "technician_id": "T-09",
+      "bay_id": "B-02",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-ENG-MOUNT"
+      ],
+      "dependencies": [
+        "OP-BLR-026-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-026-3",
+      "repair_order_id": "RO-BLR-026",
+      "sequence": 3,
+      "name": "Load idle test & final QC",
+      "start_min": 875,
+      "end_min": 915,
+      "duration_min": 40,
+      "technician_id": "T-03",
+      "bay_id": "B-01",
+      "required_skills": [
+        "running"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-026-2"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-027-1",
+      "repair_order_id": "RO-BLR-027",
+      "sequence": 1,
+      "name": "Express fluid & filter service",
+      "start_min": 940,
+      "end_min": 1015,
+      "duration_min": 75,
+      "technician_id": "T-01",
+      "bay_id": "B-10",
+      "required_skills": [
+        "express",
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "express-rack",
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-028-1",
+      "repair_order_id": "RO-BLR-028",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 675,
+      "end_min": 705,
+      "duration_min": 30,
+      "technician_id": "T-11",
+      "bay_id": "B-04",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-028-2",
+      "repair_order_id": "RO-BLR-028",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 900,
+      "end_min": 980,
+      "duration_min": 80,
+      "technician_id": "T-13",
+      "bay_id": "B-07",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2600,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-028-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-029-1",
+      "repair_order_id": "RO-BLR-029",
+      "sequence": 1,
+      "name": "Intake inspection & OBD scan",
+      "start_min": 680,
+      "end_min": 705,
+      "duration_min": 25,
+      "technician_id": "T-02",
+      "bay_id": "B-06",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-029-2",
+      "repair_order_id": "RO-BLR-029",
+      "sequence": 2,
+      "name": "Oil, filter & periodic service",
+      "start_min": 910,
+      "end_min": 980,
+      "duration_min": 70,
+      "technician_id": "T-15",
+      "bay_id": "B-03",
+      "required_skills": [
+        "service"
+      ],
+      "required_certifications": [
+        "basic"
+      ],
+      "required_equipment": [
+        "general-lift"
+      ],
+      "required_lift_capacity_kg": 2900,
+      "required_parts": [
+        "PART-BLR-SERV-KIT"
+      ],
+      "dependencies": [
+        "OP-BLR-029-1"
+      ],
+      "status": "SCHEDULED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-030-1",
+      "repair_order_id": "RO-BLR-030",
+      "sequence": 1,
+      "name": "Tyre tread & runout inspection",
+      "start_min": 620,
+      "end_min": 645,
+      "duration_min": 25,
+      "technician_id": "T-07",
+      "bay_id": "B-09",
+      "required_skills": [
+        "tyres"
+      ],
+      "required_certifications": [
+        "alignment-certified"
+      ],
+      "required_equipment": [
+        "tyre-machine"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-030-2",
+      "repair_order_id": "RO-BLR-030",
+      "sequence": 2,
+      "name": "Laser wheel alignment & balance",
+      "start_min": 645,
+      "end_min": 700,
+      "duration_min": 55,
+      "technician_id": "T-07",
+      "bay_id": "B-09",
+      "required_skills": [
+        "alignment"
+      ],
+      "required_certifications": [
+        "alignment-certified"
+      ],
+      "required_equipment": [
+        "wheel-aligner"
+      ],
+      "required_lift_capacity_kg": 2400,
+      "required_parts": [
+        "PART-BLR-ALIGN-CAM"
+      ],
+      "dependencies": [
+        "OP-BLR-030-1"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-031-1",
+      "repair_order_id": "RO-BLR-031",
+      "sequence": 1,
+      "name": "High-voltage isolation & scan",
+      "start_min": 480,
+      "end_min": 520,
+      "duration_min": 40,
+      "technician_id": "T-04",
+      "bay_id": "B-07",
+      "required_skills": [
+        "electrical",
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-031-2",
+      "repair_order_id": "RO-BLR-031",
+      "sequence": 2,
+      "name": "Relay & wiring harness repair",
+      "start_min": 520,
+      "end_min": 575,
+      "duration_min": 55,
+      "technician_id": "T-04",
+      "bay_id": "B-08",
+      "required_skills": [
+        "electrical"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [
+        "PART-BLR-HV-RELAY"
+      ],
+      "dependencies": [
+        "OP-BLR-031-1"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "operation_id": "OP-BLR-031-3",
+      "repair_order_id": "RO-BLR-031",
+      "sequence": 3,
+      "name": "Telemetry verification & road test",
+      "start_min": 575,
+      "end_min": 605,
+      "duration_min": 30,
+      "technician_id": "T-12",
+      "bay_id": "B-05",
+      "required_skills": [
+        "diagnostics"
+      ],
+      "required_certifications": [
+        "high-voltage-safe"
+      ],
+      "required_equipment": [
+        "diagnostic"
+      ],
+      "required_lift_capacity_kg": 2200,
+      "required_parts": [],
+      "dependencies": [
+        "OP-BLR-031-2"
+      ],
+      "status": "COMPLETED",
+      "evidence_tag": "SYNTHETIC"
+    }
+  ],
+  "parts": {
+    "PART-BLR-SERV-KIT": {
+      "part_id": "PART-BLR-SERV-KIT",
+      "part_name": "Periodic Maintenance Filter & Oil Kit",
+      "fitment_group": "FIT-GRP-SERV-STD",
+      "fitment": "FIT-GRP-SERV-STD",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 48,
+      "min_stock": 12,
+      "stock_version": 1,
+      "ready_at": 480,
+      "status": "IN_STOCK",
+      "unit_cost_inr": 1650.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    "PART-BLR-ENG-MOUNT": {
+      "part_id": "PART-BLR-ENG-MOUNT",
+      "part_name": "Hydraulic Engine Mount & Belt Kit",
+      "fitment_group": "FIT-GRP-ENG-M2",
+      "fitment": "FIT-GRP-ENG-M2",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 14,
+      "min_stock": 5,
+      "stock_version": 1,
+      "ready_at": 480,
+      "status": "IN_STOCK",
+      "unit_cost_inr": 2950.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    "PART-BLR-BRAKE-CAL": {
+      "part_id": "PART-BLR-BRAKE-CAL",
+      "part_name": "Front Ventilated Caliper & Pad Set",
+      "fitment_group": "FIT-GRP-BRK-C4",
+      "fitment": "FIT-GRP-BRK-C4",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 10,
+      "min_stock": 4,
+      "stock_version": 1,
+      "ready_at": 480,
+      "status": "IN_STOCK",
+      "unit_cost_inr": 3400.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    "PART-BLR-HV-RELAY": {
+      "part_id": "PART-BLR-HV-RELAY",
+      "part_name": "HV Auxiliary Isolation Relay Module",
+      "fitment_group": "FIT-GRP-HV-R9",
+      "fitment": "FIT-GRP-HV-R9",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 8,
+      "min_stock": 3,
+      "stock_version": 1,
+      "ready_at": 480,
+      "status": "IN_STOCK",
+      "unit_cost_inr": 4200.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    "PART-BLR-ALIGN-CAM": {
+      "part_id": "PART-BLR-ALIGN-CAM",
+      "part_name": "Camber Eccentric Bolt & Valve Kit",
+      "fitment_group": "FIT-GRP-ALN-V1",
+      "fitment": "FIT-GRP-ALN-V1",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 22,
+      "min_stock": 6,
+      "stock_version": 1,
+      "ready_at": 480,
+      "status": "IN_STOCK",
+      "unit_cost_inr": 950.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    },
+    "PART-BLR-AWD-SOL": {
+      "part_id": "PART-BLR-AWD-SOL",
+      "part_name": "AWD Transfer-Case Actuator Solenoid",
+      "fitment_group": "FIT-GRP-AWD-CT2",
+      "fitment": "FIT-GRP-AWD-CT2",
+      "fitment_verified": true,
+      "quantity": 1,
+      "on_hand": 0,
+      "min_stock": 2,
+      "stock_version": 3,
+      "ready_at": 960,
+      "status": "DELAYED",
+      "unit_cost_inr": 6800.0,
+      "currency": "INR",
+      "telemetry_fresh": true,
+      "evidence_tag": "SYNTHETIC",
+      "version": 1
+    }
+  },
+  "stock": [
+    {
+      "stock_id": "STK-BLR-001",
+      "part_id": "PART-BLR-SERV-KIT",
+      "warehouse_zone": "Z-A1",
+      "on_hand": 48,
+      "min_level": 12,
+      "stock_version": 1,
+      "unit_cost_inr": 1650.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "stock_id": "STK-BLR-002",
+      "part_id": "PART-BLR-ENG-MOUNT",
+      "warehouse_zone": "Z-B2",
+      "on_hand": 14,
+      "min_level": 5,
+      "stock_version": 1,
+      "unit_cost_inr": 2950.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "stock_id": "STK-BLR-003",
+      "part_id": "PART-BLR-BRAKE-CAL",
+      "warehouse_zone": "Z-B3",
+      "on_hand": 10,
+      "min_level": 4,
+      "stock_version": 1,
+      "unit_cost_inr": 3400.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "stock_id": "STK-BLR-004",
+      "part_id": "PART-BLR-HV-RELAY",
+      "warehouse_zone": "Z-C1",
+      "on_hand": 8,
+      "min_level": 3,
+      "stock_version": 1,
+      "unit_cost_inr": 4200.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "stock_id": "STK-BLR-005",
+      "part_id": "PART-BLR-ALIGN-CAM",
+      "warehouse_zone": "Z-A4",
+      "on_hand": 22,
+      "min_level": 6,
+      "stock_version": 1,
+      "unit_cost_inr": 950.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "stock_id": "STK-BLR-006",
+      "part_id": "PART-BLR-AWD-SOL",
+      "warehouse_zone": "Z-H1",
+      "on_hand": 0,
+      "min_level": 2,
+      "stock_version": 3,
+      "unit_cost_inr": 6800.0,
+      "currency": "INR",
+      "evidence_tag": "SYNTHETIC"
+    }
+  ],
+  "supplier_offers": [
+    {
+      "supplier_id": "SUP-BLR-HOTSHOT",
+      "supplier_name": "Whitefield Rush Courier",
+      "lane": "HOTSHOT_COURIER",
+      "part_id": "PART-BLR-AWD-SOL",
+      "fitment": "FIT-GRP-AWD-CT2",
+      "quantity": 2,
+      "stock_status": "IN_STOCK",
+      "stock_version": 4,
+      "lead_time_p10_min": 105,
+      "lead_time_p50_min": 120,
+      "lead_time_p90_min": 150,
+      "eta_samples": [
+        780,
+        785,
+        790,
+        795,
+        795,
+        795,
+        795,
+        800,
+        805,
+        810,
+        795,
+        795,
+        795,
+        810,
+        820,
+        795,
+        795,
+        815,
+        825,
+        795,
+        790,
+        825
+      ],
+      "freight_inr": 1850.0,
+      "currency": "INR",
+      "quote_valid": true,
+      "expires_at": "2026-11-25T13:30:00+05:30",
+      "fresh": true,
+      "staleness_tagged": false,
+      "geographically_feasible": true,
+      "receiving_feasible": true,
+      "rejection_reasons": [],
+      "evidence_tag": "ASSUMPTION",
+      "version": 1,
+      "eta_p10": 790,
+      "eta_p50": 795,
+      "eta_p90": 815,
+      "eta_stats": {
+        "eta_p10": 790,
+        "eta_p50": 795,
+        "eta_p90": 815,
+        "raw_p10": 790.0,
+        "raw_p50": 795.4,
+        "raw_p90": 816.37,
+        "welford_mean": 800.23,
+        "welford_variance": 151.14,
+        "welford_std_dev": 12.29,
+        "sample_count": 22,
+        "estimation_method": "P2_WELFORD_STREAMING",
+        "conservative_fallback_used": false
+      }
+    },
+    {
+      "supplier_id": "SUP-BLR-LOCAL-FITFAIL",
+      "supplier_name": "KR Puram Spares Hub",
+      "lane": "LOCAL_MARKET",
+      "part_id": "PART-BLR-AWD-SOL",
+      "fitment": "FIT-GRP-LEGACY-01",
+      "quantity": 1,
+      "stock_status": "IN_STOCK",
+      "stock_version": 2,
+      "lead_time_p10_min": 150,
+      "lead_time_p50_min": 180,
+      "lead_time_p90_min": 360,
+      "eta_samples": [
+        840,
+        855,
+        855,
+        870,
+        885,
+        915,
+        855,
+        855,
+        975,
+        1035,
+        855,
+        855,
+        1035,
+        855,
+        855,
+        885,
+        915,
+        1005,
+        1035,
+        855
+      ],
+      "freight_inr": 650.0,
+      "currency": "INR",
+      "quote_valid": true,
+      "expires_at": "2026-11-25T15:00:00+05:30",
+      "fresh": true,
+      "staleness_tagged": false,
+      "geographically_feasible": true,
+      "receiving_feasible": true,
+      "rejection_reasons": [
+        "FITMENT_MISMATCH_OR_UNKNOWN"
+      ],
+      "evidence_tag": "ASSUMPTION",
+      "version": 1,
+      "eta_p10": 855,
+      "eta_p50": 870,
+      "eta_p90": 1005,
+      "eta_stats": {
+        "eta_p10": 855,
+        "eta_p50": 870,
+        "eta_p90": 1005,
+        "raw_p10": 855.0,
+        "raw_p50": 868.95,
+        "raw_p90": 1005.05,
+        "welford_mean": 904.5,
+        "welford_variance": 4976.05,
+        "welford_std_dev": 70.54,
+        "sample_count": 20,
+        "estimation_method": "P2_WELFORD_STREAMING",
+        "conservative_fallback_used": false
+      }
+    },
+    {
+      "supplier_id": "SUP-BLR-LOCAL-STALE",
+      "supplier_name": "Outer Ring Auto Trade",
+      "lane": "LOCAL_MARKET",
+      "part_id": "PART-BLR-AWD-SOL",
+      "fitment": "FIT-GRP-AWD-CT2",
+      "quantity": 1,
+      "stock_status": "IN_STOCK",
+      "stock_version": 1,
+      "lead_time_p10_min": 150,
+      "lead_time_p50_min": 180,
+      "lead_time_p90_min": 360,
+      "eta_samples": [
+        825,
+        855,
+        915
+      ],
+      "eta_p10": 825,
+      "eta_p50": 855,
+      "eta_p90": 915,
+      "freight_inr": 920.0,
+      "currency": "INR",
+      "quote_valid": false,
+      "expires_at": "2026-11-25T10:30:00+05:30",
+      "fresh": false,
+      "staleness_tagged": true,
+      "stale_reason": "INTENTIONAL_STALE_QUOTE_EXPIRY_FIXTURE",
+      "geographically_feasible": true,
+      "receiving_feasible": true,
+      "rejection_reasons": [
+        "QUOTE_EXPIRED",
+        "STALE_SUPPLIER_DATA"
+      ],
+      "evidence_tag": "SYNTHETIC",
+      "version": 1,
+      "eta_stats": {
+        "eta_p10": 825,
+        "eta_p50": 855,
+        "eta_p90": 915,
+        "raw_p10": 831.0,
+        "raw_p50": 855.0,
+        "raw_p90": 903.0,
+        "welford_mean": 865.0,
+        "welford_variance": 2100.0,
+        "welford_std_dev": 45.83,
+        "sample_count": 3,
+        "estimation_method": "CONSERVATIVE_PRIOR",
+        "conservative_fallback_used": true
+      }
+    },
+    {
+      "supplier_id": "SUP-BLR-REGIONAL-DEPOT",
+      "supplier_name": "Peenya OEM Regional Depot",
+      "lane": "OEM_REGIONAL_DEPOT",
+      "part_id": "PART-BLR-AWD-SOL",
+      "fitment": "FIT-GRP-AWD-CT2",
+      "quantity": 5,
+      "stock_status": "IN_STOCK",
+      "stock_version": 9,
+      "lead_time_p10_min": 1200,
+      "lead_time_p50_min": 1440,
+      "lead_time_p90_min": 2880,
+      "eta_samples": [
+        2055,
+        2115,
+        2115,
+        2235,
+        2355,
+        2595,
+        2115,
+        2835,
+        3555,
+        2115,
+        2115,
+        3555,
+        2115,
+        2475,
+        3555,
+        2115,
+        2115,
+        2715,
+        3315,
+        2115
+      ],
+      "freight_inr": 450.0,
+      "currency": "INR",
+      "quote_valid": true,
+      "expires_at": "2026-11-26T10:00:00+05:30",
+      "fresh": true,
+      "staleness_tagged": false,
+      "geographically_feasible": true,
+      "receiving_feasible": false,
+      "rejection_reasons": [
+        "RECEIVING_WINDOW_INFEASIBLE",
+        "EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS"
+      ],
+      "evidence_tag": "ASSUMPTION",
+      "version": 1,
+      "eta_p10": 2115,
+      "eta_p50": 2265,
+      "eta_p90": 3350,
+      "eta_stats": {
+        "eta_p10": 2115,
+        "eta_p50": 2265,
+        "eta_p90": 3350,
+        "raw_p10": 2115.0,
+        "raw_p50": 2263.48,
+        "raw_p90": 3348.17,
+        "welford_mean": 2514.0,
+        "welford_variance": 304777.89,
+        "welford_std_dev": 552.07,
+        "sample_count": 20,
+        "estimation_method": "P2_WELFORD_STREAMING",
+        "conservative_fallback_used": false
+      }
+    },
+    {
+      "supplier_id": "SUP-BLR-CENTRAL-DEPOT",
+      "supplier_name": "Hosur Central Warehouse",
+      "lane": "CENTRAL_DEPOT",
+      "part_id": "PART-BLR-AWD-SOL",
+      "fitment": "FIT-GRP-AWD-CT2",
+      "quantity": 12,
+      "stock_status": "IN_STOCK",
+      "stock_version": 14,
+      "lead_time_p10_min": 3600,
+      "lead_time_p50_min": 4320,
+      "lead_time_p90_min": 8640,
+      "eta_samples": [
+        4995,
+        4995,
+        5355,
+        5715,
+        6435,
+        7875,
+        4995,
+        9315,
+        4995,
+        4995,
+        9315,
+        4995,
+        6435,
+        7875,
+        4995,
+        4995,
+        9315,
+        4995,
+        5715,
+        4995
+      ],
+      "freight_inr": 250.0,
+      "currency": "INR",
+      "quote_valid": true,
+      "expires_at": "2026-11-27T18:00:00+05:30",
+      "fresh": true,
+      "staleness_tagged": false,
+      "geographically_feasible": false,
+      "receiving_feasible": false,
+      "rejection_reasons": [
+        "GEOGRAPHICALLY_INFEASIBLE",
+        "RECEIVING_WINDOW_INFEASIBLE"
+      ],
+      "evidence_tag": "ASSUMPTION",
+      "version": 1,
+      "eta_p10": 4995,
+      "eta_p50": 5355,
+      "eta_p90": 8550,
+      "eta_stats": {
+        "eta_p10": 4995,
+        "eta_p50": 5355,
+        "eta_p90": 8550,
+        "raw_p10": 4995.8,
+        "raw_p50": 5355.0,
+        "raw_p90": 8551.54,
+        "welford_mean": 6165.0,
+        "welford_variance": 2658505.26,
+        "welford_std_dev": 1630.49,
+        "sample_count": 20,
+        "estimation_method": "P2_WELFORD_STREAMING",
+        "conservative_fallback_used": false
+      }
+    }
+  ],
+  "disruptions": [
+    {
+      "event_id": "EVT-BLR-PART-SLIP",
+      "type": "PARTS_DELAY",
+      "target": "RO-BLR-014",
+      "part_id": "PART-BLR-AWD-SOL",
+      "original_eta_min": 780,
+      "revised_eta_min": 960,
+      "delay_min": 180,
+      "observed_at_min": 675,
+      "observed_at": "2026-11-25T11:15:00+05:30",
+      "evidence_tag": "SYNTHETIC"
+    },
+    {
+      "event_id": "EVT-BLR-TECH-ABSENT",
+      "type": "TECH_ABSENCE",
+      "target": "T-12",
+      "absent_from_min": 675,
+      "absent_to_min": 1080,
+      "observed_at_min": 675,
+      "observed_at": "2026-11-25T11:15:00+05:30",
+      "evidence_tag": "SYNTHETIC"
+    }
+  ]
+}
