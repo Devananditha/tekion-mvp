@@ -87,7 +87,7 @@ export default function ClaimBoundaryModal({
           </div>
         </div>
 
-        <div className="modal-actions">
+        <div className="modal-actions claim-footer">
           <span className="claim-note">
             <AlertTriangle size={14} /> Synthetic demonstration environment · Host DMS remains authoritative
           </span>

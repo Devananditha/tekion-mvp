@@ -3,6 +3,21 @@ import SectionTitle from '../components/SectionTitle';
 import { ChainVerification, CurrencyCode, Metrics } from '../types';
 import { formatMoney, formatSignedMoney, formatTime } from '../lib/format';
 
+function formatAuditTime(iso?: string | null, isInr = true): string {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return String(iso);
+  return `${dt.toLocaleString('en-IN', {
+    timeZone: isInr ? 'Asia/Kolkata' : undefined,
+    day: '2-digit',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  })}${isInr ? ' IST' : ''}`;
+}
+
 export default function HistoryAuditPage({
   replay,
   metrics,
@@ -173,13 +188,18 @@ export default function HistoryAuditPage({
                 ...(replay.events || []).map((x: any) => ({
                   label: 'EVENT INGESTED',
                   detail: `${x.event_type} · ${x.target}`,
-                  time: x.observed_at,
+                  time: x.observed_at || x.created_at,
                 })),
-                ...(replay.proposals || []).map((x: any) => ({
-                  label: `PROPOSAL ${x.status}`,
-                  detail: `${x.proposer_id} · ${x.proposal_id.slice(0, 8)}`,
-                  time: x.expires_at,
-                })),
+                ...(replay.proposals || []).map((x: any) => {
+                  const ts = x.created_at || x.verification?.checked_at || x.expires_at;
+                  const prefix = !x.created_at && !x.verification?.checked_at && x.expires_at ? 'Expires ' : '';
+                  return {
+                    label: `PROPOSAL ${x.status}`,
+                    detail: `${x.proposer_id} · ${x.proposal_id.slice(0, 8)}`,
+                    time: ts,
+                    prefix,
+                  };
+                }),
                 ...(replay.audit || []).map((x: any) => ({
                   label: `${x.seq ? `#${x.seq} · ` : ''}${x.event_type}`,
                   detail: `${x.payload?.reason || x.payload?.message || x.actor?.actor_id || ''}${
@@ -199,7 +219,7 @@ export default function HistoryAuditPage({
                     <b>{x.label}</b>
                     <small>{String(x.detail || '')}</small>
                   </div>
-                  <time>{x.time ? new Date(x.time).toLocaleString() : ''}</time>
+                  <time>{x.time ? `${x.prefix || ''}${formatAuditTime(x.time, isInr)}` : ''}</time>
                 </div>
               ))}
             </div>

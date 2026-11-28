@@ -28,12 +28,31 @@ function fmtMetricTriple(stat?: { mean: number | null; median: number | null; p9
   return `${stat.mean} / ${stat.median} / ${stat.p90}`;
 }
 
+function formatLaneName(lane: string): string {
+  const map: Record<string, string> = {
+    OEM_REGIONAL_DEPOT: 'OEM Regional Depot',
+    CENTRAL_DEPOT: 'Central Depot',
+    LOCAL_MARKET: 'Local Market',
+    HOTSHOT_COURIER: 'Hotshot Courier',
+  };
+  return map[lane] || lane.replace(/_/g, ' ');
+}
+
+function formatLeadDuration(minutes: number): string {
+  if (minutes >= 240 && minutes % 60 === 0) {
+    return `${minutes / 60}h (${minutes.toLocaleString('en-IN')} min)`;
+  }
+  return `${minutes.toLocaleString('en-IN')} min`;
+}
+
 export default function AnalyticsPage({
   metrics,
   currency,
   analyticsMode,
   onChangeMode,
   benchmarkReport,
+  benchmarkError,
+  onRetryBenchmark,
   distributions,
   impactData,
   impactReference,
@@ -44,6 +63,8 @@ export default function AnalyticsPage({
   analyticsMode: CurrencyCode;
   onChangeMode: (mode: CurrencyCode) => void;
   benchmarkReport: BenchmarkReport | null;
+  benchmarkError?: string;
+  onRetryBenchmark?: () => void;
   distributions: DatagenDistributions | null;
   impactData: ImpactCalculation | null;
   impactReference: ImpactCalculation | null;
@@ -387,6 +408,15 @@ export default function AnalyticsPage({
                 {activeFamilyData?.seeds[activeFamilyData.seeds.length - 1]}. {benchmarkReport.statistical_disclaimer}
               </p>
             </>
+          ) : benchmarkError ? (
+            <div className="empty-state">
+              <p>{benchmarkError}</p>
+              {onRetryBenchmark && (
+                <button type="button" className="btn btn-quiet" onClick={onRetryBenchmark}>
+                  Retry benchmark load
+                </button>
+              )}
+            </div>
           ) : (
             <p className="fine-print">Loading persisted 90-seed benchmark report…</p>
           )}
@@ -615,10 +645,12 @@ export default function AnalyticsPage({
                 {distributions.ro_mix.map((row) => (
                   <div className="w7-bar-row" key={row.category}>
                     <div className="w7-bar-labels">
-                      <span>{row.category.replace(/_/g, ' ')}</span>
-                      <b>
-                        {row.observed_share_pct}% (target {row.target_share_pct}%) · <small>{row.evidence_tag}</small>
-                      </b>
+                      <span className="w7-bar-title">{row.category.replace(/_/g, ' ')}</span>
+                      <b>{row.observed_share_pct}%</b>
+                    </div>
+                    <div className="w7-bar-meta">
+                      <small>Target {row.target_share_pct}%</small>
+                      <span className="status-pill neutral">{row.evidence_tag}</span>
                     </div>
                     <div className="w7-bar-track">
                       <div className="w7-bar-fill" style={{ width: `${Math.min(100, row.observed_share_pct)}%` }} />
@@ -632,7 +664,7 @@ export default function AnalyticsPage({
                 {distributions.duration_buckets.map((b) => (
                   <div className="w7-bar-row" key={b.bucket}>
                     <div className="w7-bar-labels">
-                      <span>{b.bucket}</span>
+                      <span className="w7-bar-title">{b.bucket}</span>
                       <b>
                         {b.count} ROs ({b.share_pct}%)
                       </b>
@@ -658,10 +690,11 @@ export default function AnalyticsPage({
                       {distributions.supply_lanes.map((lane) => (
                         <tr key={lane.lane}>
                           <td>
-                            <b>{lane.lane}</b>
+                            <b>{formatLaneName(lane.lane)}</b>
+                            <small className="table-sub">{lane.lane}</small>
                           </td>
-                          <td>{lane.p50_lead_min} min</td>
-                          <td>{lane.p90_lead_min} min</td>
+                          <td>{formatLeadDuration(lane.p50_lead_min)}</td>
+                          <td>{formatLeadDuration(lane.p90_lead_min)}</td>
                           <td>₹{lane.freight_inr.toLocaleString('en-IN')}</td>
                         </tr>
                       ))}

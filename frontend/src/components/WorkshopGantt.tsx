@@ -185,6 +185,14 @@ export default function WorkshopGantt({
       </div>
 
       <div className="gantt-grid">
+        <div className="gantt-now-track">
+          <div className="gantt-bay-col-head" />
+          <div className="gantt-now-lane">
+            <div className="gantt-now-badge" style={{ left: `${nowPct}%` }}>
+              Now · {formatTime(nowMin)}
+            </div>
+          </div>
+        </div>
         <div className="gantt-axis-row">
           <div className="gantt-bay-col-head">BAY / LIFT</div>
           <div className="gantt-timeline-head">
@@ -193,9 +201,6 @@ export default function WorkshopGantt({
                 {formatTime(t)}
               </span>
             ))}
-            <div className="gantt-now-badge" style={{ left: `${nowPct}%` }}>
-              Now
-            </div>
           </div>
         </div>
 
@@ -249,9 +254,12 @@ export default function WorkshopGantt({
                           className={`gantt-bar ${tone}`}
                           style={{ left: `${left}%`, width: `${width}%` }}
                           onClick={() => onSelectOrder(item.order)}
-                          title={`${item.label} (${formatTime(s)} – ${formatTime(e)})`}
+                          title={`${item.shortLabel} · ${item.label} (${formatTime(s)} – ${formatTime(e)}) · Bay ${bay.id}`}
                         >
-                          <span>{item.shortLabel}</span>
+                          <span className="sr-only">{item.shortLabel}</span>
+                          <span className="gantt-bar-text" aria-hidden="true">
+                            {item.shortLabel.replace(/^OP-BLR-0*/, 'RO-')}
+                          </span>
                         </button>
                       </div>
                     );

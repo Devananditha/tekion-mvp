@@ -23,15 +23,36 @@ const COLUMN_TITLES: Record<string, string> = {
 
 export default function BlastRadiusGraphView({ graph }: { graph: BlastRadiusGraph }) {
   const [selectedId, setSelectedId] = useState<string | null>(graph.nodes[0]?.id ?? null);
+  const [showAllNodes, setShowAllNodes] = useState(false);
+
+  const criticalNodeIds = useMemo(() => {
+    const seeds = new Set<string>();
+    const warnStatuses = new Set(['ACTIVE', 'BLOCKED', 'AT_RISK', 'DELAYED', 'WAITING_PARTS', 'ABSENT', 'OUTAGE']);
+    for (const n of graph.nodes) {
+      if (n.kind === 'disruption' || warnStatuses.has(n.status)) {
+        seeds.add(n.id);
+      }
+    }
+    // Expand 2 hops along cascade edges so critical RO -> ops -> parts/bay/tech -> promise stay visible.
+    const expanded = new Set(seeds);
+    for (let hop = 0; hop < 2; hop += 1) {
+      for (const e of graph.edges) {
+        if (expanded.has(e.source)) expanded.add(e.target);
+        if (expanded.has(e.target) && e.relation === 'IMPACTS_RO') expanded.add(e.source);
+      }
+    }
+    return expanded.size > 0 ? expanded : new Set(graph.nodes.map((n) => n.id));
+  }, [graph.nodes, graph.edges]);
 
   const nodesByKind = useMemo(() => {
     const grouped: Record<string, BlastRadiusGraph['nodes']> = {};
     for (const k of COLUMN_ORDER) grouped[k] = [];
     for (const n of graph.nodes) {
+      if (!showAllNodes && !criticalNodeIds.has(n.id)) continue;
       if (grouped[n.kind]) grouped[n.kind].push(n);
     }
     return grouped;
-  }, [graph.nodes]);
+  }, [graph.nodes, showAllNodes, criticalNodeIds]);
 
   const connectedEdges = useMemo(() => {
     if (!selectedId) return new Set<string>();
@@ -47,6 +68,25 @@ export default function BlastRadiusGraphView({ graph }: { graph: BlastRadiusGrap
 
   return (
     <div className="blast-wrap" data-testid="blast-radius-graph">
+      <div className="blast-toolbar">
+        <div className="w7-family-pills" role="group" aria-label="Blast radius filter">
+          <button
+            type="button"
+            className={`btn btn-compact ${!showAllNodes ? 'btn-primary' : 'btn-quiet'}`}
+            onClick={() => setShowAllNodes(false)}
+          >
+            Critical path / Impacted only ({criticalNodeIds.size})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-compact ${showAllNodes ? 'btn-primary' : 'btn-quiet'}`}
+            onClick={() => setShowAllNodes(true)}
+          >
+            Show all nodes ({graph.nodes.length})
+          </button>
+        </div>
+      </div>
+
       <div className="impact-strip blast-summary">
         <div>
           <small>IMPACTED / CONTENDING ROs</small>
@@ -77,7 +117,7 @@ export default function BlastRadiusGraphView({ graph }: { graph: BlastRadiusGrap
                 {COLUMN_TITLES[kind]} ({items.length})
               </span>
               <div className="blast-node-list">
-                {items.slice(0, 8).map((n) => {
+                {items.map((n) => {
                   const isActive = n.id === selectedId;
                   const isConnected = connectedEdges.has(n.id);
                   const isWarn = ['ACTIVE', 'BLOCKED', 'AT_RISK', 'DELAYED', 'WAITING_PARTS', 'ABSENT', 'OUTAGE'].includes(
@@ -97,7 +137,6 @@ export default function BlastRadiusGraphView({ graph }: { graph: BlastRadiusGrap
                     </button>
                   );
                 })}
-                {items.length > 8 && <small className="blast-more">+{items.length - 8} more in scope</small>}
               </div>
             </div>
           );

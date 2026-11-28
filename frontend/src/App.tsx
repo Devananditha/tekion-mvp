@@ -72,6 +72,8 @@ export default function App() {
     intakeConfirmResult,
     explanation,
     benchmarkReport,
+    benchmarkError,
+    refreshBenchmarkReport,
     distributions,
     impactData,
     impactReference,
@@ -273,6 +275,8 @@ export default function App() {
               analyticsMode={analyticsMode}
               onChangeMode={setAnalyticsMode}
               benchmarkReport={benchmarkReport}
+              benchmarkError={benchmarkError}
+              onRetryBenchmark={() => void refreshBenchmarkReport()}
               distributions={distributions}
               impactData={impactData}
               impactReference={impactReference}

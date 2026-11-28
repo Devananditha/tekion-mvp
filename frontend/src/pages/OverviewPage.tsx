@@ -57,6 +57,12 @@ export default function OverviewPage({
   const deltaAmount = isInr ? metrics?.objective_delta_inr ?? 0 : metrics?.objective_delta_usd ?? 0;
   const freightAmount = isInr ? metrics?.hotshot_freight_inr ?? 0 : metrics?.hotshot_freight_usd ?? 0;
   const previewOrders = (state?.repair_orders || []).slice(0, 6);
+  const readinessRows = state?.readiness || [];
+  const preBlockedCount = readinessRows.filter(
+    (r) => r.readiness === 'BLOCKED' || r.readiness === 'UNKNOWN'
+  ).length;
+  const preAtRiskCount = readinessRows.filter((r) => r.readiness === 'AT_RISK').length;
+  const preReadyCount = Math.max(0, readinessRows.length - preBlockedCount - preAtRiskCount);
 
   return (
     <>
@@ -320,6 +326,9 @@ export default function OverviewPage({
       <div className="bottom-grid-3">
         <section className="panel">
           <SectionTitle eyebrow="PROMISE PERFORMANCE" title="Promise protection" />
+          <p className="donut-context-sub">
+            Pre-recovery readiness: {preReadyCount} ready · {preAtRiskCount} at-risk · {preBlockedCount} blocked
+          </p>
           <PromiseDonut readiness={state?.readiness || []} />
         </section>
 

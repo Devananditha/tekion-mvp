@@ -42,9 +42,35 @@ export default function DisruptionsPage({
 }) {
   const disruptions = state?.disruptions || [];
   const primary = disruptions[0];
-  const isInr = (state?.currency || state?.scenario_id || '').includes('BLR');
-  const affectedTarget = isInr ? 'RO-BLR-014 · Heavy Bay B-08' : 'RO-104 · Heavy Bay B-04';
-  const downstreamContention = isInr ? 'T-12 absence (11:15+) · Tech T-04' : 'RO-106 · Tech T-04';
+  const isInr = state?.currency === 'INR' || (state?.scenario_id || '').includes('BLR');
+  const orders = state?.repair_orders || [];
+  const affectedRo =
+    orders.find((o) => o.id === primary?.target) ||
+    orders.find((o) => o.priority === 'CRITICAL') ||
+    orders[0];
+  const affectedTarget = affectedRo
+    ? `${affectedRo.id} · Heavy Bay ${affectedRo.bay_id}`
+    : isInr
+      ? 'RO-BLR-014 · Heavy Bay B-08'
+      : 'RO-104 · Heavy Bay B-04';
+  const secondaryTechAbsence = disruptions.find((d: any) => d.type === 'TECH_ABSENCE');
+  const contendingRo = orders.find(
+    (o) =>
+      o.id !== affectedRo?.id &&
+      (o.technician_id === affectedRo?.technician_id || o.bay_id === affectedRo?.bay_id)
+  );
+  const downstreamContention = secondaryTechAbsence
+    ? `${secondaryTechAbsence.target} absence (${formatTime(secondaryTechAbsence.absent_from_min || 675)}+) · Tech ${affectedRo?.technician_id || 'T-04'}`
+    : contendingRo
+      ? `${contendingRo.id} · Tech ${contendingRo.technician_id}`
+      : isInr
+        ? 'T-12 absence (11:15 AM+) · Tech T-04'
+        : 'RO-106 · Tech T-04';
+  const threatenedPromise = affectedRo
+    ? formatTime(affectedRo.promise_min)
+    : metrics
+      ? formatTime(metrics.original_promise_min)
+      : '4:00 PM';
 
   return (
     <>
@@ -94,7 +120,7 @@ export default function DisruptionsPage({
         <div className="impact-strip">
           <div>
             <small>DIRECTLY AFFECTED</small>
-            <b>{primary?.target ? affectedTarget : 'RO-104 · Heavy Bay B-04'}</b>
+            <b>{affectedTarget}</b>
           </div>
           <div>
             <small>DOWNSTREAM CONTENTION</small>
@@ -102,11 +128,15 @@ export default function DisruptionsPage({
           </div>
           <div>
             <small>THREATENED PROMISE</small>
-            <b>{metrics ? formatTime(metrics.original_promise_min) : '4:00 PM'}</b>
+            <b>{threatenedPromise}</b>
           </div>
           <div>
             <small>BLAST RADIUS</small>
-            <b>Shop-wide re-plan</b>
+            <b>
+              {blastRadius
+                ? `${blastRadius.summary.disrupted_ro_count} ROs · ${blastRadius.summary.affected_bay_count} bays`
+                : 'Shop-wide re-plan'}
+            </b>
           </div>
         </div>
       </section>

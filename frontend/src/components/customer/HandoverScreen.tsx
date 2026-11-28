@@ -9,6 +9,10 @@ export default function HandoverScreen({
 }) {
   const { handover } = tracker;
   const target = handover.handover_target;
+  const classificationText =
+    target.classification === 'design_target_not_measured_result'
+      ? 'Design target (not a measured dealer result)'
+      : target.classification.replace(/_/g, ' ');
 
   return (
     <section className="cust-card" aria-label="Handover">
@@ -55,8 +59,8 @@ export default function HandoverScreen({
         <span className="cust-citation-tag">Design Target · Not a Measured Dealer Result</span>
         <strong>{target.source_title}</strong>
         <p>{target.csi_inflection_note}.</p>
-        <small className="mono">
-          Source ID: {target.source_id} · Classification: {target.classification}
+        <small>
+          Source: <code>{target.source_id}</code> · Classification: {classificationText}
         </small>
       </div>
     </section>

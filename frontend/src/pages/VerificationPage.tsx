@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CheckCircle2, LockKeyhole, Play, ShieldCheck, XCircle } from 'lucide-react';
 import SectionTitle from '../components/SectionTitle';
 import { CurrencyCode, Proposal, State } from '../types';
@@ -30,8 +31,11 @@ export default function VerificationPage({
     { constraint_id: 'C7', name: 'Bay exclusivity and physical state' },
   ];
 
-  // Build entity read-set comparison rows (proposal read_set vs live state versions).
-  const readSetRows: { group: string; id: string; readVer: number; currentVer: number | string }[] = [];
+  const [showAllReadSet, setShowAllReadSet] = useState(false);
+
+  // Build entity read-set comparison rows (proposal read_set vs live state versions), prioritizing changed & hero entities.
+  const heroIds = new Set(['RO-BLR-014', 'RO-104', 'B-08', 'B-04', 'T-04', 'T-12', 'PART-BLR-AWD-SOL', 'PART-SOLENOID']);
+  const readSetRows: { group: string; id: string; readVer: number; currentVer: number | string; changed: boolean; isHero: boolean }[] = [];
   if (proposal?.read_set && state) {
     const groups: [string, Record<string, number>][] = [
       ['technicians', Object.fromEntries((state.technicians || []).map((x: any) => [x.id, x.version ?? 1]))],
@@ -47,16 +51,25 @@ export default function VerificationPage({
     ];
     for (const [group, curMap] of groups) {
       const pMap = proposal.read_set[group] || {};
-      for (const [id, readVer] of Object.entries(pMap).slice(0, 6)) {
+      for (const [id, readVer] of Object.entries(pMap)) {
+        const curV = curMap[id] ?? '—';
         readSetRows.push({
           group,
           id,
           readVer: Number(readVer),
-          currentVer: curMap[id] ?? '—',
+          currentVer: curV,
+          changed: Number(readVer) !== Number(curV),
+          isHero: heroIds.has(id),
         });
       }
     }
+    readSetRows.sort((a, b) => {
+      if (a.changed !== b.changed) return a.changed ? -1 : 1;
+      if (a.isHero !== b.isHero) return a.isHero ? -1 : 1;
+      return `${a.group}:${a.id}`.localeCompare(`${b.group}:${b.id}`);
+    });
   }
+  const visibleReadSetRows = showAllReadSet ? readSetRows : readSetRows.slice(0, 6);
 
   const sup = proposal?.recovery?.selected_supplier;
   const spend = currency === 'INR' ? Number(sup?.freight_inr ?? sup?.freight ?? 0) : Number(sup?.freight ?? 0);
@@ -129,53 +142,82 @@ export default function VerificationPage({
         <section className="panel">
           <SectionTitle eyebrow="ENTITY-LEVEL OCC READ-SET" title="Version read vs. version now" />
           {proposal ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Entity Group</th>
-                    <th>Entity ID</th>
-                    <th>Read Version</th>
-                    <th>Current Version</th>
-                    <th>Match</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <b>rooftop_state</b>
-                    </td>
-                    <td>{state?.scenario_id}</td>
-                    <td>v{proposal.read_set?.state_version}</td>
-                    <td>v{state?.state_version}</td>
-                    <td>
-                      <span
-                        className={`status-pill ${
-                          proposal.read_set?.state_version === state?.state_version ? 'success' : 'danger'
-                        }`}
-                      >
-                        {proposal.read_set?.state_version === state?.state_version ? 'CURRENT' : 'STALE'}
-                      </span>
-                    </td>
-                  </tr>
-                  {readSetRows.map((r) => (
-                    <tr key={`${r.group}-${r.id}`}>
-                      <td>{r.group}</td>
+            <>
+              <div className="table-wrap table-wrap-bounded">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Entity Group</th>
+                      <th>Entity ID</th>
+                      <th>Read Version</th>
+                      <th>Current Version</th>
+                      <th>Match</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className={proposal.read_set?.state_version !== state?.state_version ? 'readset-changed-row' : ''}>
                       <td>
-                        <b>{r.id}</b>
+                        <b>rooftop_state</b>
                       </td>
-                      <td>v{r.readVer}</td>
-                      <td>v{r.currentVer}</td>
+                      <td>{state?.scenario_id}</td>
+                      <td>v{proposal.read_set?.state_version}</td>
                       <td>
-                        <span className={`status-pill ${r.readVer === r.currentVer ? 'success' : 'danger'}`}>
-                          {r.readVer === r.currentVer ? 'MATCH' : 'MISMATCH'}
+                        v{state?.state_version}
+                        {proposal.read_set?.state_version !== state?.state_version && (
+                          <span className="version-delta-pill">
+                            v{proposal.read_set?.state_version} → v{state?.state_version}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={`status-pill ${
+                            proposal.read_set?.state_version === state?.state_version ? 'success' : 'warning'
+                          }`}
+                        >
+                          {proposal.read_set?.state_version === state?.state_version ? 'CURRENT' : 'UPDATED'}
                         </span>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    {visibleReadSetRows.map((r) => (
+                      <tr key={`${r.group}-${r.id}`} className={r.changed ? 'readset-changed-row' : ''}>
+                        <td>{r.group}</td>
+                        <td>
+                          <b>{r.id}</b>
+                        </td>
+                        <td>v{r.readVer}</td>
+                        <td>
+                          v{r.currentVer}
+                          {r.changed && (
+                            <span className="version-delta-pill">
+                              v{r.readVer} → v{r.currentVer}
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`status-pill ${!r.changed ? 'success' : 'warning'}`}>
+                            {!r.changed ? 'MATCH' : 'UPDATED'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {readSetRows.length > 6 && (
+                <div className="readset-toggle-row">
+                  <button
+                    type="button"
+                    className="btn btn-quiet btn-compact"
+                    onClick={() => setShowAllReadSet((v) => !v)}
+                  >
+                    {showAllReadSet
+                      ? 'Collapse unchanged entities'
+                      : `Show all ${readSetRows.length} read-set entities`}
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <p className="fine-print">Generate a recovery proposal to inspect its versioned entity read-set.</p>
           )}

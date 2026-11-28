@@ -96,6 +96,7 @@ def test_customer_promise_transitions_and_original_promise_immutability(client):
     assert t2["promise_card"]["original_promise_min"] == 960
     assert t2["promise_card"]["current_forecast_min"] == 915
     assert t2["promise_card"]["revised_promise_status"] == "APPROVED_SIMULATED"
+    assert t2["handover"]["readiness_summary"] == "ON SCHEDULE (EXPEDITED)"
     assert t2["promise_card"]["simulated_only"] is True
     assert "no live" in t2["promise_card"]["status_label"].lower() or "simulated" in t2["promise_card"]["status_label"].lower()
 

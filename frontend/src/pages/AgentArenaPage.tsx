@@ -4,6 +4,25 @@ import SectionTitle from '../components/SectionTitle';
 import { State } from '../types';
 import { formatTime } from '../lib/format';
 
+const STEP_TITLES: Record<string, string> = {
+  CONCURRENT_READ: 'Concurrent Read',
+  BARRIER_CONTENTION: 'Barrier Contention',
+  FIRST_COMMIT_WINS: 'First Commit Wins',
+  WINNER_COMMITTED: 'Winner Committed',
+  STALE_ABORT_ZERO_SIDE_EFFECTS: 'Stale Abort (Zero Side Effects)',
+  STALE_LOSER_REJECTED: 'Stale Abort (Zero Side Effects)',
+  FRESH_REPLAN_PROPOSED: 'Fresh Re-Plan Proposed',
+};
+
+function formatStepPhase(phase: string): string {
+  if (STEP_TITLES[phase]) return STEP_TITLES[phase];
+  return phase
+    .toLowerCase()
+    .split('_')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+}
+
 export default function AgentArenaPage({
   state,
   arena,
@@ -52,7 +71,7 @@ export default function AgentArenaPage({
                   onClick={() => setActiveStep(st.step)}
                 >
                   <span>Step {st.step}</span>
-                  <b>{st.phase.replace(/_/g, ' ')}</b>
+                  <b>{formatStepPhase(st.phase)}</b>
                 </button>
               ))}
             </div>
@@ -63,7 +82,7 @@ export default function AgentArenaPage({
                   <ShieldCheck size={18} />
                   <div>
                     <b>
-                      Step {st.step} · {st.phase}
+                      Step {st.step} · {formatStepPhase(st.phase)}
                     </b>
                     <p>{st.summary}</p>
                   </div>

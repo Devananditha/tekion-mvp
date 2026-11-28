@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -78,6 +79,30 @@ export default function RecoveryPage({
   const deltaObj = isInr
     ? ledger?.delta?.net_objective_delta_inr ?? 0
     : proposal?.recovery?.objective?.delta_usd ?? 0;
+
+  const [showAllOps, setShowAllOps] = useState(false);
+
+  const changedOps = useMemo(() => {
+    if (!proposal?.actions?.length) return [];
+    const baseOpsMap = new Map((state?.operations || []).map((op: any) => [op.operation_id, op]));
+    const baseRoMap = new Map((state?.repair_orders || []).map((ro: any) => [ro.id, ro]));
+    const changed = proposal.actions.filter((a: any) => {
+      const origOp: any = baseOpsMap.get(a.operation_id) || baseRoMap.get(a.repair_order_id);
+      const origRo: any = baseRoMap.get(a.repair_order_id);
+      if (!origOp) return true;
+      return (
+        Number(a.start_min) !== Number(origOp.start_min) ||
+        Number(a.end_min) !== Number(origOp.end_min) ||
+        a.bay_id !== origOp.bay_id ||
+        a.technician_id !== origOp.technician_id ||
+        origOp.status === 'WAITING_PARTS' ||
+        origRo?.priority === 'CRITICAL'
+      );
+    });
+    return changed.length > 0 ? changed : proposal.actions;
+  }, [proposal, state]);
+
+  const displayedOps = showAllOps ? proposal?.actions || [] : changedOps;
 
   return (
     <>
@@ -162,6 +187,39 @@ export default function RecoveryPage({
                 <em>{formatTime(critCompletion).slice(-2)}</em>
               </strong>
               <span>Original promise · {formatTime(promiseMin)}</span>
+            </div>
+          </div>
+
+          <div className="proposal-actions proposal-actions-top">
+            <div>
+              <b>Proposal {proposal.proposal_id.slice(0, 8)}</b>
+              <small>
+                Read-set v{proposal.read_set.state_version} · {engine} · {solverStatus}
+                {fallbackReason && ` (${fallbackReason})`} · Status {proposal.status}
+              </small>
+            </div>
+            <div>
+              <button
+                className="btn btn-quiet"
+                onClick={onReject}
+                disabled={!!busy || proposal.status === 'COMMITTED' || proposal.status === 'REJECTED'}
+              >
+                Reject
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={onOpenApprove}
+                disabled={
+                  !!busy ||
+                  proposal.status === 'COMMITTED' ||
+                  proposal.status === 'REJECTED' ||
+                  proposal.status === 'STALE' ||
+                  proposal.verification?.verdict !== 'PASS'
+                }
+              >
+                <LockKeyhole size={15} />{' '}
+                {proposal.status === 'COMMITTED' ? 'Committed' : 'Approve & commit'}
+              </button>
             </div>
           </div>
 
@@ -377,9 +435,26 @@ export default function RecoveryPage({
           <section className="panel plan-panel">
             <SectionTitle
               eyebrow="REPLANNED WORKSHOP"
-              title={`Proposed schedule (${proposal.actions.length} operations)`}
-            />
-            <div className="table-wrap">
+              title={`Proposed schedule (${displayedOps.length} of ${proposal.actions.length} operations)`}
+            >
+              <div className="w7-family-pills">
+                <button
+                  type="button"
+                  className={`btn btn-compact ${!showAllOps ? 'btn-primary' : 'btn-quiet'}`}
+                  onClick={() => setShowAllOps(false)}
+                >
+                  Changed / Disrupted Ops ({changedOps.length})
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-compact ${showAllOps ? 'btn-primary' : 'btn-quiet'}`}
+                  onClick={() => setShowAllOps(true)}
+                >
+                  All Scheduled Ops ({proposal.actions.length})
+                </button>
+              </div>
+            </SectionTitle>
+            <div className="table-wrap table-wrap-bounded">
               <table>
                 <thead>
                   <tr>
@@ -392,7 +467,7 @@ export default function RecoveryPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {proposal.actions.map((a: any) => (
+                  {displayedOps.map((a: any) => (
                     <tr key={a.operation_id}>
                       <td>
                         <b>{a.repair_order_id}</b>
@@ -408,39 +483,6 @@ export default function RecoveryPage({
               </table>
             </div>
           </section>
-
-          <div className="proposal-actions">
-            <div>
-              <b>Proposal {proposal.proposal_id.slice(0, 8)}</b>
-              <small>
-                Read-set v{proposal.read_set.state_version} · {engine} · {solverStatus}
-                {fallbackReason && ` (${fallbackReason})`} · Status {proposal.status}
-              </small>
-            </div>
-            <div>
-              <button
-                className="btn btn-quiet"
-                onClick={onReject}
-                disabled={!!busy || proposal.status === 'COMMITTED' || proposal.status === 'REJECTED'}
-              >
-                Reject
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={onOpenApprove}
-                disabled={
-                  !!busy ||
-                  proposal.status === 'COMMITTED' ||
-                  proposal.status === 'REJECTED' ||
-                  proposal.status === 'STALE' ||
-                  proposal.verification?.verdict !== 'PASS'
-                }
-              >
-                <LockKeyhole size={15} />{' '}
-                {proposal.status === 'COMMITTED' ? 'Committed' : 'Approve & commit'}
-              </button>
-            </div>
-          </div>
         </>
       ) : (
         <div className="empty-state">

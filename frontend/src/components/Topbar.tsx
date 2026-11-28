@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronDown, FileWarning, RefreshCw, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
+import { CalendarClock, FileWarning, RefreshCw, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
 import { CurrencyCode, Tab } from '../types';
 
 export default function Topbar({
@@ -29,18 +29,20 @@ export default function Topbar({
   onOpenBoundary?: () => void;
 }) {
   const simClock =
-    scenarioId === 'BLR-HERO-01' ? 'Wed, Nov 25, 2026 · 11:15 AM IST' : 'Wed, Nov 18, 2026 · 1:15 PM';
+    scenarioId === 'BLR-HERO-01' ? 'Nov 25 · 11:15 IST' : 'Nov 18 · 1:15 PM';
   const rooftopTitle =
-    scenarioId === 'BLR-HERO-01' ? 'Metro Auto #01 · Whitefield' : 'Operations';
+    scenarioId === 'BLR-HERO-01' ? 'Whitefield #01' : 'Operations';
 
   return (
     <header className="topbar">
-      <div className="breadcrumb">
-        {rooftopTitle} <span>/</span> <b>{tab}</b>
+      <div className="breadcrumb" title={`${rooftopTitle} / ${tab}`}>
+        <span>{rooftopTitle}</span>
+        <span className="breadcrumb-sep">/</span>
+        <b>{tab}</b>
       </div>
       <div className="top-actions">
         <span className="sim-clock" title="Synthetic simulation clock">
-          <CalendarClock size={13} />
+          <CalendarClock size={12} />
           {simClock}
         </span>
         <span className="sim-active-chip">
@@ -57,7 +59,7 @@ export default function Topbar({
             title="Toggle optional W6 AI Intake Assistant ON/OFF"
             onClick={onToggleAiIntake}
           >
-            <Sparkles size={13} />
+            <Sparkles size={12} />
             AI Intake: {aiIntakeEnabled ? 'ON' : 'OFF'}
           </button>
         )}
@@ -68,7 +70,7 @@ export default function Topbar({
             title="Inspect prototype claim boundary, data provenance, and non-goals"
             onClick={onOpenBoundary}
           >
-            <FileWarning size={13} />
+            <FileWarning size={12} />
             Boundary
           </button>
         )}
@@ -79,7 +81,7 @@ export default function Topbar({
             title="Open thin read-only mobile Customer Promise Tracker"
             onClick={() => onSwitchPersona(persona === 'manager' ? 'customer' : 'manager')}
           >
-            <Smartphone size={13} />
+            <Smartphone size={12} />
             Customer View
           </button>
         )}
@@ -89,19 +91,18 @@ export default function Topbar({
           onClick={onReset}
           disabled={!!busy}
         >
-          <RotateCcw size={13} />
+          <RotateCcw size={12} />
           {busy === 'reset' ? 'Resetting…' : 'Reset demo'}
         </button>
         <button className="icon-button" aria-label="Refresh data" title="Refresh data" onClick={onRefresh}>
-          <RefreshCw size={16} />
+          <RefreshCw size={15} />
         </button>
-        <div className="user-chip">
+        <div className="user-chip" title={`Service Manager · Demo rooftop · v${stateVersion ?? '—'}`}>
           <div className="avatar">SM</div>
           <div>
             <b>Service Manager</b>
             <small>Demo rooftop · v{stateVersion ?? '—'}</small>
           </div>
-          <ChevronDown size={14} />
         </div>
       </div>
     </header>

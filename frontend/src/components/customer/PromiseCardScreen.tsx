@@ -18,14 +18,19 @@ export default function PromiseCardScreen({
         ? 'warn'
         : 'risk';
 
+  const sourceSubtitle =
+    ew.source === 'P2_WELFORD_STREAMING'
+      ? 'Streaming confidence bounds · synthetic'
+      : 'Schedule projection · synthetic';
+
   return (
     <section className="cust-card" aria-label="Promise card">
-      <div className="cust-card-head">
+      <div className="cust-card-head cust-card-head-stack">
         <div>
           <span className="cust-kicker">Screen 2 of 3 · Immutable Baseline vs Forecast</span>
           <h2>Promise card</h2>
         </div>
-        <span className={`cust-pill cust-pill-${statusTone}`} data-testid="customer-promise-status">
+        <span className={`cust-pill cust-pill-full cust-pill-${statusTone}`} data-testid="customer-promise-status">
           {statusTone === 'ok' ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
           {pc.status_label}
         </span>
@@ -54,7 +59,7 @@ export default function PromiseCardScreen({
           <span>
             <Clock size={14} /> Delivery confidence window (P10 / P50 / P90)
           </span>
-          <small className="mono">{ew.source}</small>
+          <small className="cust-eta-subtitle">{sourceSubtitle}</small>
         </div>
         <div className="cust-eta-values">
           <div>

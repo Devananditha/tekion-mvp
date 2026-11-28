@@ -49,10 +49,25 @@ export function usePravexConsole() {
   const [intakeConfirmResult, setIntakeConfirmResult] = useState<any>(null);
   const [explanation, setExplanation] = useState<DecisionExplanation | null>(null);
   const [benchmarkReport, setBenchmarkReport] = useState<BenchmarkReport | null>(null);
+  const [benchmarkError, setBenchmarkError] = useState('');
   const [distributions, setDistributions] = useState<DatagenDistributions | null>(null);
   const [impactData, setImpactData] = useState<ImpactCalculation | null>(null);
   const [impactReference, setImpactReference] = useState<ImpactCalculation | null>(null);
   const inFlightRef = useRef<Set<string>>(new Set());
+
+  const refreshBenchmarkReport = useCallback(async () => {
+    if (inFlightRef.current.has('benchmark')) return;
+    inFlightRef.current.add('benchmark');
+    setBenchmarkError('');
+    try {
+      const bench = await api<BenchmarkReport>('/api/v1/benchmark/report');
+      setBenchmarkReport(bench);
+    } catch (e) {
+      setBenchmarkError((e as Error).message || 'Failed to load persisted 90-seed benchmark report.');
+    } finally {
+      inFlightRef.current.delete('benchmark');
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setError('');
@@ -138,9 +153,13 @@ export function usePravexConsole() {
   const loadAnalyticsBundle = useCallback(async () => {
     if (inFlightRef.current.has('analytics')) return;
     inFlightRef.current.add('analytics');
+    setBenchmarkError('');
     try {
       const [bench, dist, w1Base, stage2Ref] = await Promise.all([
-        api<BenchmarkReport>('/api/v1/benchmark/report').catch(() => null),
+        api<BenchmarkReport>('/api/v1/benchmark/report').catch((e) => {
+          setBenchmarkError((e as Error).message || 'Failed to load persisted benchmark report.');
+          return null;
+        }),
         api<DatagenDistributions>('/api/v1/datagen/distributions'),
         api<ImpactCalculation>('/api/v1/impact/calculate', {
           method: 'POST',
@@ -194,10 +213,13 @@ export function usePravexConsole() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void refreshBenchmarkReport();
+  }, [load, refreshBenchmarkReport]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setNotice('');
+    setError('');
   }, [tab]);
 
   useEffect(() => {
@@ -214,7 +236,7 @@ export function usePravexConsole() {
     if (tab === 'Recovery' && proposal && !explanation) {
       void refreshExplanation();
     }
-    if (tab === 'Analytics' && (!distributions || !impactData)) {
+    if (tab === 'Analytics' && (!benchmarkReport || !distributions || !impactData)) {
       void loadAnalyticsBundle();
     }
     if ((tab === 'History & audit' || tab === 'Recovery' || tab === 'Agent Arena') && !replay) {
@@ -229,6 +251,9 @@ export function usePravexConsole() {
     baselineCompare,
     proposal,
     explanation,
+    benchmarkReport,
+    benchmarkError,
+    refreshBenchmarkReport,
     distributions,
     impactData,
     replay,
@@ -496,6 +521,8 @@ export function usePravexConsole() {
     intakeConfirmResult,
     explanation,
     benchmarkReport,
+    benchmarkError,
+    refreshBenchmarkReport,
     distributions,
     impactData,
     impactReference,

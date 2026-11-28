@@ -78,12 +78,12 @@ export default function CustomerTrackerApp({
             aria-label="Back to Manager Console"
             onClick={onBackToManager}
           >
-            <ArrowLeft size={14} />
-            Manager Console
+            <ArrowLeft size={13} />
+            Manager
           </button>
           <div className="cust-badges">
             <span className="cust-readonly-badge">
-              <Lock size={11} /> READ-ONLY LEDGER PROJECTION
+              <Lock size={10} /> READ-ONLY LEDGER PROJECTION
             </span>
             <span className={`currency-chip ${currency.toLowerCase()}`}>
               {currency === 'INR' ? 'INR ₹' : 'USD $'}

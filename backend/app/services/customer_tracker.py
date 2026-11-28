@@ -244,6 +244,16 @@ def build_customer_tracker(projection_inputs: dict, vehicle_token: str) -> dict:
 
     timeline = _build_stage_timeline(order, ro_ops, committed_for_ro)
     eta_window = _compute_eta_window(current_forecast_min, supplier, readiness["readiness"])
+    if committed_for_ro:
+        handover_readiness = (
+            "ON SCHEDULE (EXPEDITED)"
+            if current_forecast_min <= original_promise_min
+            else "REVISED SCHEDULE COMMITTED"
+        )
+    elif revised_promise_status == "PENDING_ADVISOR_APPROVAL":
+        handover_readiness = "PENDING ADVISOR APPROVAL"
+    else:
+        handover_readiness = readiness["readiness"]
 
     return {
         "scenario_id": scenario_id,
@@ -272,7 +282,7 @@ def build_customer_tracker(projection_inputs: dict, vehicle_token: str) -> dict:
             "pickup_window_start_min": current_forecast_min,
             "pickup_window_end_min": current_forecast_min + 20,
             "bay_id": order.get("bay_id"),
-            "readiness_summary": readiness["readiness"],
+            "readiness_summary": handover_readiness,
             "handover_target": {
                 "target_handover_min": 20,
                 "csi_inflection_note": "20-minute handover satisfaction inflection; -21 CSI points beyond 30 minutes",
