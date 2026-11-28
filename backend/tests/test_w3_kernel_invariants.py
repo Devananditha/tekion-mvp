@@ -382,3 +382,10 @@ def test_identity_honesty_and_blast_radius_graph_api(client):
         assert {"disruption", "repair_order", "operation", "part", "bay", "technician", "promise"}.issubset(node_kinds)
         assert len(graph["edges"]) > 0
         assert graph["summary"]["disrupted_ro_count"] >= 1
+        if scen == "BLR-HERO-01":
+            by_id = {n["id"]: n for n in graph["nodes"]}
+            assert by_id["tech:T-12"]["status"] == "ABSENT"
+            assert by_id["tech:T-04"]["status"] == "CONTENDED"
+            assert by_id["bay:B-08"]["status"] == "BLOCKED"
+            if "bay:B-02" in by_id:
+                assert by_id["bay:B-02"]["status"] == "CONTENDED"

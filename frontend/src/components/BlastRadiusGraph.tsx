@@ -123,12 +123,13 @@ export default function BlastRadiusGraphView({ graph }: { graph: BlastRadiusGrap
                   const isWarn = ['ACTIVE', 'BLOCKED', 'AT_RISK', 'DELAYED', 'WAITING_PARTS', 'ABSENT', 'OUTAGE'].includes(
                     n.status
                   );
+                  const isContended = !isWarn && n.status === 'CONTENDED';
                   return (
                     <button
                       type="button"
                       key={n.id}
                       className={`blast-node ${isActive ? 'selected' : ''} ${isConnected ? 'connected' : ''} ${
-                        isWarn ? 'warn' : ''
+                        isWarn ? 'warn' : isContended ? 'contended' : ''
                       }`}
                       onClick={() => setSelectedId(n.id)}
                     >

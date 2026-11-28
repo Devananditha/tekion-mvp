@@ -224,8 +224,11 @@ def build_blast_radius_graph(state: dict) -> dict:
 
     disrupted_targets: set[str] = set()
     disrupted_parts: set[str] = set()
-    disrupted_bays: set[str] = set()
-    disrupted_techs: set[str] = set()
+    outage_bays: set[str] = set()
+    blocked_bays: set[str] = set()
+    absent_techs: set[str] = set()
+    contended_bays: set[str] = set()
+    contended_techs: set[str] = set()
     for d in disruptions:
         dtype = d.get("type")
         if d.get("target"):
@@ -233,9 +236,9 @@ def build_blast_radius_graph(state: dict) -> dict:
         if d.get("part_id"):
             disrupted_parts.add(str(d["part_id"]))
         if dtype == "BAY_OUTAGE" and d.get("target"):
-            disrupted_bays.add(str(d["target"]))
+            outage_bays.add(str(d["target"]))
         if dtype == "TECH_ABSENCE" and d.get("target"):
-            disrupted_techs.add(str(d["target"]))
+            absent_techs.add(str(d["target"]))
 
     ops_by_ro: dict[str, list[dict]] = {}
     for op in ops:
@@ -252,23 +255,30 @@ def build_blast_radius_graph(state: dict) -> dict:
         }
         ro_bays = {o.get("bay_id")} | {op.get("bay_id") for op in ro_ops if op.get("bay_id")}
         ro_techs = {o.get("technician_id")} | {op.get("technician_id") for op in ro_ops if op.get("technician_id")}
+        directly_blocked = (
+            oid in disrupted_targets
+            or o.get("status") == "WAITING_PARTS"
+            or o.get("physical_state") == "IMMOBILISED"
+        )
+        if directly_blocked:
+            blocked_bays.update(str(b) for b in ro_bays if b and str(b) not in outage_bays)
         if (
             oid in disrupted_targets
             or r_status in {"BLOCKED", "AT_RISK", "UNKNOWN"}
             or (ro_parts & disrupted_parts)
-            or (ro_bays & disrupted_bays)
-            or (ro_techs & disrupted_techs)
+            or (ro_bays & (outage_bays | blocked_bays))
+            or (ro_techs & absent_techs)
         ):
             impacted_ro_ids.add(oid)
-            disrupted_bays.update(b for b in ro_bays if b)
-            disrupted_techs.update(t for t in ro_techs if t)
+            contended_bays.update(str(b) for b in ro_bays if b)
+            contended_techs.update(str(t) for t in ro_techs if t)
             disrupted_parts.update(ro_parts)
 
     # Fallback if everything is READY: include the highest priority ROs for topology visibility.
     if not impacted_ro_ids and orders:
         impacted_ro_ids = {o["id"] for o in orders[:3]}
 
-    # Also include downstream ROs sharing the directly impacted bays or technicians.
+    # Also include downstream ROs sharing directly impacted bays or technicians.
     for o in orders:
         oid = o["id"]
         if oid in impacted_ro_ids:
@@ -276,8 +286,10 @@ def build_blast_radius_graph(state: dict) -> dict:
         ro_ops = ops_by_ro.get(oid, [o])
         ro_bays = {o.get("bay_id")} | {op.get("bay_id") for op in ro_ops if op.get("bay_id")}
         ro_techs = {o.get("technician_id")} | {op.get("technician_id") for op in ro_ops if op.get("technician_id")}
-        if (ro_bays & disrupted_bays) or (ro_techs & disrupted_techs):
+        if (ro_bays & (outage_bays | blocked_bays | contended_bays)) or (ro_techs & (absent_techs | contended_techs)):
             impacted_ro_ids.add(oid)
+            contended_bays.update(str(b) for b in ro_bays if b)
+            contended_techs.update(str(t) for t in ro_techs if t)
 
     nodes: dict[str, dict] = {}
     edges: dict[str, dict] = {}
@@ -361,7 +373,7 @@ def build_blast_radius_graph(state: dict) -> dict:
             opid = op["operation_id"]
             op_node_id = f"op:{opid}"
             op_status = op.get("status", "SCHEDULED")
-            if op_status in {"WAITING_PARTS", "BLOCKED"} or op.get("technician_id") in disrupted_techs:
+            if op_status in {"WAITING_PARTS", "BLOCKED"} or op.get("technician_id") in absent_techs:
                 blocked_op_count += 1
             _add_node(
                 op_node_id,
@@ -388,27 +400,41 @@ def build_blast_radius_graph(state: dict) -> dict:
             if bid:
                 bay = bays.get(bid, {"id": bid})
                 b_node_id = f"bay:{bid}"
+                if bid in outage_bays or not bay.get("online", True):
+                    bay_status = "OUTAGE"
+                elif bid in blocked_bays:
+                    bay_status = "BLOCKED"
+                elif bid in contended_bays:
+                    bay_status = "CONTENDED"
+                else:
+                    bay_status = "ONLINE"
                 _add_node(
                     b_node_id,
                     "bay",
                     f"{bid} · {bay.get('bay_type', 'bay')}",
-                    "OUTAGE" if bid in disrupted_bays else ("ONLINE" if bay.get("online", True) else "OFFLINE"),
+                    bay_status,
                     {"capabilities": bay.get("capabilities", [])},
                 )
-                _add_edge(op_node_id, b_node_id, "USES_BAY", "CONTENDED")
+                _add_edge(op_node_id, b_node_id, "USES_BAY", "DIRECT" if bay_status in {"OUTAGE", "BLOCKED"} else "CONTENDED")
 
             tid = op.get("technician_id")
             if tid:
                 tech = techs.get(tid, {"id": tid})
                 t_node_id = f"tech:{tid}"
+                if tid in absent_techs:
+                    tech_status = "ABSENT"
+                elif tid in contended_techs:
+                    tech_status = "CONTENDED"
+                else:
+                    tech_status = "AVAILABLE"
                 _add_node(
                     t_node_id,
                     "technician",
                     f"{tid} · {tech.get('name', tid)}",
-                    "ABSENT" if tid in disrupted_techs else "AVAILABLE",
+                    tech_status,
                     {"skills": tech.get("skills", [])},
                 )
-                _add_edge(op_node_id, t_node_id, "ASSIGNED_TECH", "CONTENDED")
+                _add_edge(op_node_id, t_node_id, "ASSIGNED_TECH", "DIRECT" if tech_status == "ABSENT" else "CONTENDED")
 
     node_list = list(nodes.values())
     return {

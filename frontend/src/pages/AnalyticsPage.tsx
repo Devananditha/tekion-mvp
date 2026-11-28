@@ -39,10 +39,11 @@ function formatLaneName(lane: string): string {
 }
 
 function formatLeadDuration(minutes: number): string {
-  if (minutes >= 240 && minutes % 60 === 0) {
-    return `${minutes / 60}h (${minutes.toLocaleString('en-IN')} min)`;
+  if (minutes >= 120) {
+    const hours = minutes / 60;
+    return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
   }
-  return `${minutes.toLocaleString('en-IN')} min`;
+  return `${minutes.toLocaleString('en-IN')}m`;
 }
 
 export default function AnalyticsPage({
@@ -404,6 +405,12 @@ export default function AnalyticsPage({
               )}
 
               <p className="fine-print">
+                <strong>Denominator note:</strong> Weighted Late Min and On-Time % statistics are computed over each
+                planner&apos;s feasible denominator. On <code>PARTS_DELAY</code>, <code>PRAVEX_INTEGRATED</code> rescues
+                11 additional tight-ETA days (<code>25/30</code>) where baselines fail as infeasible (
+                <code>14/30</code>).
+              </p>
+              <p className="fine-print">
                 <b>Seeds ({selectedFamily}):</b> {activeFamilyData?.seeds[0]}..
                 {activeFamilyData?.seeds[activeFamilyData.seeds.length - 1]}. {benchmarkReport.statistical_disclaimer}
               </p>
@@ -676,7 +683,7 @@ export default function AnalyticsPage({
                 ))}
 
                 <h4 className="w7-lane-heading">Supply Lane Lead Times &amp; Freight (ASSUMPTION)</h4>
-                <div className="table-wrap">
+                <div className="table-wrap table-compact">
                   <table>
                     <thead>
                       <tr>
@@ -693,8 +700,12 @@ export default function AnalyticsPage({
                             <b>{formatLaneName(lane.lane)}</b>
                             <small className="table-sub">{lane.lane}</small>
                           </td>
-                          <td>{formatLeadDuration(lane.p50_lead_min)}</td>
-                          <td>{formatLeadDuration(lane.p90_lead_min)}</td>
+                          <td title={`${lane.p50_lead_min.toLocaleString('en-IN')} min`}>
+                            {formatLeadDuration(lane.p50_lead_min)}
+                          </td>
+                          <td title={`${lane.p90_lead_min.toLocaleString('en-IN')} min`}>
+                            {formatLeadDuration(lane.p90_lead_min)}
+                          </td>
                           <td>₹{lane.freight_inr.toLocaleString('en-IN')}</td>
                         </tr>
                       ))}

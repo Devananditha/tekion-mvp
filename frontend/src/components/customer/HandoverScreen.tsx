@@ -33,10 +33,20 @@ export default function HandoverScreen({
           <strong data-testid="customer-pickup-window">
             {formatTime(handover.pickup_window_start_min)} – {formatTime(handover.pickup_window_end_min)}
           </strong>
-          <span>
-            Assigned bay: <b>{handover.bay_id || 'Pending assignment'}</b> · Readiness:{' '}
-            <b>{handover.readiness_summary}</b>
-          </span>
+          <div className="cust-handover-meta">
+            <span>
+              Assigned bay: <b>{handover.bay_id || 'Pending assignment'}</b>
+            </span>
+            <span
+              className={`cust-pill ${
+                handover.readiness_summary === 'ON SCHEDULE (EXPEDITED)' || handover.readiness_summary === 'READY'
+                  ? 'cust-pill-ok'
+                  : 'cust-pill-neutral'
+              } cust-readiness-nowrap`}
+            >
+              {handover.readiness_summary}
+            </span>
+          </div>
         </div>
       </div>
 
