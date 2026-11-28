@@ -377,3 +377,145 @@ export type DecisionExplanation = {
   summary: string;
   sentences: DecisionExplanationSentence[];
 };
+
+export type BenchmarkStatSummary = {
+  mean: number | null;
+  median: number | null;
+  p90: number | null;
+  min: number | null;
+  max: number | null;
+  n: number;
+};
+
+export type BenchmarkPlannerStats = {
+  denominator_scenarios: number;
+  feasible_count: number;
+  infeasible_count: number;
+  fallback_count: number;
+  error_count: number;
+  feasibility_rate_pct: number;
+  infeasible_seeds: number[];
+  weighted_lateness_min: BenchmarkStatSummary;
+  on_time_promise_pct: BenchmarkStatSummary;
+  heavy_bay_blocked_min: BenchmarkStatSummary;
+  overtime_cost: BenchmarkStatSummary;
+  freight_cost: BenchmarkStatSummary;
+  churn_min: BenchmarkStatSummary;
+  solve_time_ms: BenchmarkStatSummary;
+};
+
+export type BenchmarkReport = {
+  benchmark_id: string;
+  synthetic: boolean;
+  currency: 'INR';
+  evidence_label: string;
+  generated_at: string;
+  runtime_sec: number;
+  seeds_per_family: number;
+  total_scenarios: number;
+  config_hash: string;
+  generator_version: string;
+  python_version: string;
+  platform: string;
+  ortools_version: string;
+  solver_time_limit_sec: number;
+  rerun_command: string;
+  statistical_disclaimer: string;
+  families: Record<
+    string,
+    {
+      disruption_family: string;
+      denominator_scenarios: number;
+      seeds: number[];
+      planners: Record<string, BenchmarkPlannerStats>;
+    }
+  >;
+};
+
+export type DatagenDistributions = {
+  synthetic: boolean;
+  currency: 'INR';
+  evidence_label: string;
+  config_hash: string;
+  sample_days: number;
+  total_sample_ros: number;
+  ro_mix: {
+    category: string;
+    target_share_pct: number;
+    observed_count: number;
+    observed_share_pct: number;
+    evidence_tag: string;
+  }[];
+  duration_buckets: { bucket: string; count: number; share_pct: number }[];
+  supply_lanes: {
+    lane: string;
+    p50_lead_min: number;
+    p90_lead_min: number;
+    freight_inr: number;
+    evidence_tag: string;
+  }[];
+  disruption_priors: {
+    parts_stall_prior_pct: number;
+    parts_stall_source: string;
+    parts_stall_evidence_tag: string;
+    tech_absence_interval_days: number;
+    bay_outage_interval_days: number;
+  };
+};
+
+export type ImpactCalculation = {
+  preset_id: string;
+  preset_label: string;
+  currency: 'INR';
+  label: string;
+  synthetic: boolean;
+  assumptions: {
+    ro_per_year: number;
+    stall_rate: number;
+    stall_events_per_year: number;
+    working_days_per_year: number;
+    bay_hour_contribution_inr: number;
+    handling_cost_per_stall_inr: number;
+    recovered_hours_per_stall: number;
+    paid_work_backfill_pct: number;
+    enable_secondary_levers: boolean;
+    bays: number;
+    technicians: number;
+    stall_prior_basis: string;
+    evidence_tag: string;
+  };
+  operational_outcomes: {
+    broken_promises_prevented_per_day: number;
+    broken_promises_prevented_per_year: number;
+    blocked_bay_hours_avoided_per_year: number;
+    blocked_bay_min_avoided_per_day: number;
+    weighted_late_minutes_avoided_per_year: number;
+    weighted_late_minutes_avoided_per_day: number;
+  };
+  financial_model: {
+    capacity_opportunity_value_inr: number;
+    recovery_only_net_inr: number;
+    tech_absence_capacity_value_inr: number;
+    plus_tech_absence_net_inr: number;
+    other_levers_capacity_value_inr: number;
+    all_levers_gross_inr: number;
+    recurring_software_cost_inr: number;
+    net_modelled_opportunity_value_inr: number;
+    one_time_setup_cost_inr: number;
+    double_counting_check: string;
+    backfill_rule: string;
+  };
+  reconciliation: {
+    stage2_reference_summary: {
+      ro_per_year: number;
+      stall_rate: number;
+      stall_events: number;
+      recovery_only_inr: number;
+      plus_tech_absence_inr: number;
+      all_levers_inr: number;
+      per_stall_recovery_inr: number;
+    };
+    what_changed_since_stage2: string;
+  };
+  reusable_guard_upside: string;
+};

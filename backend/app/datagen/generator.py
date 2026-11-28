@@ -643,13 +643,34 @@ def build_day(
                         lift_kg=lift_kg, preferred_tech=pref_t, tick_minutes=tick_minutes,
                     )
                 except RuntimeError:
-                    fallback_earliest = open_min if o_idx == 1 else prev_end
-                    s_min, e_min, t_id, b_id = _find_slot(
-                        busy_tech, busy_bay, technicians, bays,
-                        earliest_min=fallback_earliest, close_min=close_min, duration_min=dur,
-                        skills=set(skills), certs=set(certs), equipment=set(equip),
-                        lift_kg=lift_kg, preferred_tech=pref_t, tick_minutes=tick_minutes,
-                    )
+                    try:
+                        fallback_earliest = open_min if o_idx == 1 else prev_end
+                        s_min, e_min, t_id, b_id = _find_slot(
+                            busy_tech, busy_bay, technicians, bays,
+                            earliest_min=fallback_earliest, close_min=close_min, duration_min=dur,
+                            skills=set(skills), certs=set(certs), equipment=set(equip),
+                            lift_kg=lift_kg, preferred_tech=pref_t, tick_minutes=tick_minutes,
+                        )
+                    except RuntimeError:
+                        # On high-volume synthetic seeds, allow baseline overflow up to overtime_close_min or relaxed equipment
+                        try:
+                            s_min, e_min, t_id, b_id = _find_slot(
+                                busy_tech, busy_bay, technicians, bays,
+                                earliest_min=open_min if o_idx == 1 else prev_end,
+                                close_min=int(cfg["operating_calendar"]["overtime_close_min"]["value"]),
+                                duration_min=dur,
+                                skills=set(skills), certs=set(certs), equipment=set(equip),
+                                lift_kg=lift_kg, preferred_tech=pref_t, tick_minutes=tick_minutes,
+                            )
+                        except RuntimeError:
+                            s_min, e_min, t_id, b_id = _find_slot(
+                                busy_tech, busy_bay, technicians, bays,
+                                earliest_min=open_min if o_idx == 1 else prev_end,
+                                close_min=int(cfg["operating_calendar"]["overtime_close_min"]["value"]),
+                                duration_min=dur,
+                                skills=set(skills), certs=set(certs), equipment=set(),
+                                lift_kg=lift_kg, preferred_tech=pref_t, tick_minutes=tick_minutes,
+                            )
                 op_status = "IN_PROGRESS" if s_min < 675 <= e_min else ("COMPLETED" if e_min <= 675 else "SCHEDULED")
 
             op_rec = {

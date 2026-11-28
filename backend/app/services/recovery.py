@@ -399,6 +399,7 @@ def _cp_sat_plan(
     state: dict,
     part_ready_by_op: dict[str, int],
     supplier_freight_cost: float = 0.0,
+    stage_time_limit_sec: float = 3.0,
 ) -> dict:
     """Solve single-op or multi-op whole-shop scheduling in discrete ticks via OR-Tools CP-SAT."""
     started_at = time.perf_counter()
@@ -673,7 +674,7 @@ def _cp_sat_plan(
 
     def _solve_stage() -> tuple[cp_model.CpSolver, int]:
         s = cp_model.CpSolver()
-        s.parameters.max_time_in_seconds = 3.0
+        s.parameters.max_time_in_seconds = float(stage_time_limit_sec)
         s.parameters.num_search_workers = 1
         s.parameters.random_seed = 42
         return s, s.solve(model)
@@ -814,7 +815,12 @@ def _target_part_id(state: dict) -> str:
     return next(iter(state.get("parts", {}).keys()), "PART-SOLENOID")
 
 
-def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
+def create_recovery(
+    state: dict,
+    *,
+    baseline_state: dict | None = None,
+    stage_time_limit_sec: float = 3.0,
+) -> dict:
     """Generate whole-shop recovery options across all 3 disruption families with truthful status."""
     started_at = time.perf_counter()
     currency = scenario_currency(state)
@@ -862,7 +868,12 @@ def create_recovery(state: dict, *, baseline_state: dict | None = None) -> dict:
         overrides = {part_id: int(offer["eta_p50"])} if (offer is not None and part_id is not None) else {}
         ready_map = _part_ready_map(state, overrides)
         freight = _offer_freight(offer) if offer is not None else 0.0
-        solved = _cp_sat_plan(state, ready_map, supplier_freight_cost=freight)
+        solved = _cp_sat_plan(
+            state,
+            ready_map,
+            supplier_freight_cost=freight,
+            stage_time_limit_sec=stage_time_limit_sec,
+        )
 
         if solved["actions"] is not None:
             actions = solved["actions"]

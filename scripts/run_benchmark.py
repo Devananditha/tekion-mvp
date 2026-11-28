@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKEND_DIR = ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app.services.benchmark import PLANNER_NAMES, run_paired_benchmark  # noqa: E402
+
+
+def _fmt_stat(block: dict | None, metric: str) -> str:
+    if not block:
+        return "—"
+    m = block.get(metric) or {}
+    if not m.get("n"):
+        return "— (n=0)"
+    return f"{m['mean']} / {m['median']} / {m['p90']} (n={m['n']})"
+
+
+def render_markdown_report(report: dict) -> str:
+    lines = [
+        "# PRAVEX W7 — 90-Seed Paired Synthetic Benchmark Report",
+        "",
+        f"> **{report['evidence_label']}** — {report['statistical_disclaimer']}",
+        "",
+        "## Provenance & Reproducibility",
+        "",
+        f"- **Benchmark ID:** `{report['benchmark_id']}`",
+        f"- **Currency:** `{report['currency']}`",
+        f"- **Total Paired Scenarios:** `{report['total_scenarios']}` (`{report['seeds_per_family']}` seeds x `3` disruption families)",
+        f"- **Generator Version:** `{report['generator_version']}`",
+        f"- **Config SHA-256 (`backend/app/datagen/config.yaml`):** `{report['config_hash']}`",
+        f"- **Python / Platform:** `{report['python_version']}` on `{report['platform']}`",
+        f"- **OR-Tools Version:** `{report['ortools_version']}`",
+        f"- **CP-SAT Solver Time Limit:** `{report['solver_time_limit_sec']} s`",
+        f"- **Measured Total Wall Runtime:** `{report['runtime_sec']} s`",
+        f"- **Exact Rerun Command:** `{report['rerun_command']}`",
+        "",
+        "## Per-Family Results (Mean / Median / P90 across Feasible Denominators; Infeasible & Fallback Counts Included)",
+        "",
+    ]
+
+    for fam, fam_data in report["families"].items():
+        lines.extend(
+            [
+                f"### Disruption Family: `{fam}` (`n={fam_data['denominator_scenarios']}` seeds: `{fam_data['seeds'][0]}..{fam_data['seeds'][-1]}`)",
+                "",
+                "| Planner | Feasible / Denom | Infeasible | Fallback | Errors | Weighted Late Min (Mean / Med / P90) | On-Time % (Mean / Med / P90) | Blocked Bay Min (Mean / Med / P90) | Freight INR (Mean / Med / P90) |",
+                "|---|---:|---:|---:|---:|---|---|---|---|",
+            ]
+        )
+        for pname in PLANNER_NAMES:
+            st = fam_data["planners"][pname]
+            lines.append(
+                f"| `{pname}` | `{st['feasible_count']}/{st['denominator_scenarios']}` ({st['feasibility_rate_pct']}%) "
+                f"| {st['infeasible_count']} | {st['fallback_count']} | {st['error_count']} "
+                f"| {_fmt_stat(st, 'weighted_lateness_min')} "
+                f"| {_fmt_stat(st, 'on_time_promise_pct')} "
+                f"| {_fmt_stat(st, 'heavy_bay_blocked_min')} "
+                f"| {_fmt_stat(st, 'freight_cost')} |"
+            )
+        lines.append("")
+
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    report = run_paired_benchmark(seeds_per_family=30, base_seed=20261201, time_limit_sec=5.0)
+    out_json = ROOT / "data" / "benchmark_results.json"
+    out_md = ROOT / "docs" / "BENCHMARK_REPORT.md"
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_md.write_text(render_markdown_report(report), encoding="utf-8")
+    print(f"Benchmark complete: {report['total_scenarios']} paired scenarios in {report['runtime_sec']}s -> {out_json}")
+
+
+if __name__ == "__main__":
+    main()

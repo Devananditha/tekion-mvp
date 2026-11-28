@@ -69,11 +69,16 @@ export default function App() {
     setIntakeExtraction,
     intakeConfirmResult,
     explanation,
+    benchmarkReport,
+    distributions,
+    impactData,
+    impactReference,
     load,
     refreshReplay,
     refreshBlastRadius,
     runIntakeExtract,
     confirmIntakeEvent,
+    recalculateImpact,
     verifyHashChain,
     switchScenario,
     resetDemo,
@@ -263,6 +268,11 @@ export default function App() {
               currency={currency}
               analyticsMode={analyticsMode}
               onChangeMode={setAnalyticsMode}
+              benchmarkReport={benchmarkReport}
+              distributions={distributions}
+              impactData={impactData}
+              impactReference={impactReference}
+              onRecalculateImpact={(payload) => void recalculateImpact(payload)}
             />
           )}
 

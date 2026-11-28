@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import {
   BaselineComparison,
+  BenchmarkReport,
   BlastRadiusGraph,
   ChainVerification,
   CommitResult,
   CurrencyCode,
+  DatagenDistributions,
   DecisionExplanation,
   DisruptionTrend,
+  ImpactCalculation,
   IntakeExtractionResult,
   IntakeSamplesResponse,
   Metrics,
@@ -45,6 +48,10 @@ export function usePravexConsole() {
   const [intakeExtraction, setIntakeExtraction] = useState<IntakeExtractionResult | null>(null);
   const [intakeConfirmResult, setIntakeConfirmResult] = useState<any>(null);
   const [explanation, setExplanation] = useState<DecisionExplanation | null>(null);
+  const [benchmarkReport, setBenchmarkReport] = useState<BenchmarkReport | null>(null);
+  const [distributions, setDistributions] = useState<DatagenDistributions | null>(null);
+  const [impactData, setImpactData] = useState<ImpactCalculation | null>(null);
+  const [impactReference, setImpactReference] = useState<ImpactCalculation | null>(null);
 
   const load = useCallback(async () => {
     setError('');
@@ -111,6 +118,41 @@ export function usePravexConsole() {
     }
   }, []);
 
+  const loadAnalyticsBundle = useCallback(async () => {
+    try {
+      const [bench, dist, w1Base, stage2Ref] = await Promise.all([
+        api<BenchmarkReport>('/api/v1/benchmark/report').catch(() => null),
+        api<DatagenDistributions>('/api/v1/datagen/distributions'),
+        api<ImpactCalculation>('/api/v1/impact/calculate', {
+          method: 'POST',
+          body: JSON.stringify({ preset: 'w1_base' }),
+        }),
+        api<ImpactCalculation>('/api/v1/impact/calculate', {
+          method: 'POST',
+          body: JSON.stringify({ preset: 'stage2_reference' }),
+        }),
+      ]);
+      if (bench) setBenchmarkReport(bench);
+      setDistributions(dist);
+      setImpactData(w1Base);
+      setImpactReference(stage2Ref);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  const recalculateImpact = useCallback(async (payload: Record<string, unknown>) => {
+    try {
+      const res = await api<ImpactCalculation>('/api/v1/impact/calculate', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setImpactData(res);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
   const verifyHashChain = useCallback(async () => {
     setBusy('chain');
     setError('');
@@ -151,6 +193,9 @@ export function usePravexConsole() {
     if (tab === 'Recovery' && proposal && !explanation) {
       void refreshExplanation();
     }
+    if (tab === 'Analytics' && (!distributions || !impactData)) {
+      void loadAnalyticsBundle();
+    }
     if ((tab === 'History & audit' || tab === 'Recovery' || tab === 'Agent Arena') && !replay) {
       void refreshReplay(state.scenario_id);
     }
@@ -163,11 +208,14 @@ export function usePravexConsole() {
     baselineCompare,
     proposal,
     explanation,
+    distributions,
+    impactData,
     replay,
     refreshBlastRadius,
     refreshIntakeSamples,
     refreshBaselines,
     refreshExplanation,
+    loadAnalyticsBundle,
     refreshReplay,
   ]);
 
@@ -426,12 +474,18 @@ export function usePravexConsole() {
     setIntakeExtraction,
     intakeConfirmResult,
     explanation,
+    benchmarkReport,
+    distributions,
+    impactData,
+    impactReference,
     load,
     refreshReplay,
     refreshBlastRadius,
     refreshBaselines,
     refreshIntakeSamples,
     refreshExplanation,
+    loadAnalyticsBundle,
+    recalculateImpact,
     runIntakeExtract,
     confirmIntakeEvent,
     verifyHashChain,

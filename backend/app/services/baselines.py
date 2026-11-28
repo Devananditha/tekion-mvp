@@ -101,7 +101,12 @@ def _evaluate_planner_result(
     }
 
 
-def run_baseline_comparison(state: dict, *, baseline_state: dict | None = None) -> dict:
+def run_baseline_comparison(
+    state: dict,
+    *,
+    baseline_state: dict | None = None,
+    stage_time_limit_sec: float = 3.0,
+) -> dict:
     """Compare FIFO, EDD, CP_SAT_NO_SOURCING, and PRAVEX_INTEGRATED on the identical snapshot."""
     comparator_baseline = baseline_state or state
     baseline_actions = orders_to_baseline_actions(comparator_baseline)
@@ -157,7 +162,12 @@ def run_baseline_comparison(state: dict, *, baseline_state: dict | None = None) 
         termination_reason="HEURISTIC_EDD",
     )
 
-    no_src_solved = _cp_sat_plan(state, ready_no_sourcing, supplier_freight_cost=0.0)
+    no_src_solved = _cp_sat_plan(
+        state,
+        ready_no_sourcing,
+        supplier_freight_cost=0.0,
+        stage_time_limit_sec=stage_time_limit_sec,
+    )
     cp_no_src = _evaluate_planner_result(
         "CP_SAT_NO_SOURCING",
         state,
@@ -171,7 +181,11 @@ def run_baseline_comparison(state: dict, *, baseline_state: dict | None = None) 
         solve_time_ms=no_src_solved["solve_time_ms"],
     )
 
-    rec = create_recovery(state, baseline_state=comparator_baseline)
+    rec = create_recovery(
+        state,
+        baseline_state=comparator_baseline,
+        stage_time_limit_sec=stage_time_limit_sec,
+    )
     pravex = _evaluate_planner_result(
         "PRAVEX_INTEGRATED",
         state,

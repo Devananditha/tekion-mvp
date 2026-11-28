@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -20,8 +21,10 @@ from app.domain.models import (
 from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
 from app.services.baselines import run_baseline_comparison
+from app.services.benchmark import build_datagen_distributions
 from app.services.customer_tracker import build_customer_tracker, list_customer_vehicles
 from app.services.explainer import explain_proposal
+from app.services.impact import calculate_impact
 from app.services.intake import evaluate_intake_dataset, extract_supplier_event, load_intake_dataset
 from app.services.ledger import (
     compute_india_rooftop_model,
@@ -56,6 +59,19 @@ class IntakeConfirmRequest(BaseModel):
     idempotency_key: str = Field(min_length=8, max_length=128)
     candidate_event: dict
     human_edits: dict = Field(default_factory=dict)
+
+
+class ImpactCalculateRequest(BaseModel):
+    preset: str = "w1_base"
+    ro_per_year: int | None = Field(default=None, ge=100, le=100000)
+    stall_rate: float | None = Field(default=None, ge=0.0, le=0.5)
+    working_days_per_year: int | None = Field(default=None, ge=1, le=365)
+    bay_hour_contribution_inr: float | None = Field(default=None, ge=0.0)
+    handling_cost_per_stall_inr: float | None = Field(default=None, ge=0.0)
+    paid_work_backfill_pct: float | None = Field(default=None, ge=0.0, le=100.0)
+    enable_secondary_levers: bool | None = None
+    recurring_software_cost_inr: float | None = Field(default=None, ge=0.0)
+    one_time_setup_cost_inr: float | None = Field(default=None, ge=0.0)
 
 
 def actor_context(
@@ -872,6 +888,40 @@ def create_app(store: Store | None = None) -> FastAPI:
         state = store.get_state(actor.tenant_id)
         proposal = store.get_latest_proposal(actor.tenant_id)
         return explain_proposal(proposal, state)
+
+    @app.get("/api/v1/benchmark/report")
+    def benchmark_report():
+        report_path = Path(__file__).resolve().parents[2] / "data" / "benchmark_results.json"
+        if not report_path.exists():
+            raise HTTPException(
+                404,
+                detail={
+                    "code": "BENCHMARK_REPORT_NOT_FOUND",
+                    "message": "Run python scripts/run_benchmark.py to generate persisted 90-seed results.",
+                },
+            )
+        import json
+
+        return json.loads(report_path.read_text(encoding="utf-8"))
+
+    @app.get("/api/v1/datagen/distributions")
+    def datagen_distributions():
+        return build_datagen_distributions()
+
+    @app.post("/api/v1/impact/calculate")
+    def impact_calculate(body: ImpactCalculateRequest):
+        return calculate_impact(
+            preset=body.preset,
+            ro_per_year=body.ro_per_year,
+            stall_rate=body.stall_rate,
+            working_days_per_year=body.working_days_per_year,
+            bay_hour_contribution_inr=body.bay_hour_contribution_inr,
+            handling_cost_per_stall_inr=body.handling_cost_per_stall_inr,
+            paid_work_backfill_pct=body.paid_work_backfill_pct,
+            enable_secondary_levers=body.enable_secondary_levers,
+            recurring_software_cost_inr=body.recurring_software_cost_inr,
+            one_time_setup_cost_inr=body.one_time_setup_cost_inr,
+        )
 
     @app.post("/api/v1/demo/reset")
     def reset_demo(scenario_id: str = SCENARIO_ID, actor: Actor = Depends(actor_context)):
