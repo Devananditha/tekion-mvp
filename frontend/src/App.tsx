@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import ApprovalModal from './components/ApprovalModal';
+import ClaimBoundaryModal from './components/ClaimBoundaryModal';
 import OrderDrawer from './components/OrderDrawer';
 import Sidebar from './components/Sidebar';
 import SyntheticBanner from './components/SyntheticBanner';
@@ -28,6 +29,7 @@ function readInitialPersona(): 'manager' | 'customer' {
 export default function App() {
   const consoleState = usePravexConsole();
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [showBoundary, setShowBoundary] = useState(false);
   const [persona, setPersona] = useState<'manager' | 'customer'>(readInitialPersona);
 
   useEffect(() => {
@@ -128,6 +130,7 @@ export default function App() {
         scenarios={scenarios}
         activeScenarioId={activeScenarioId}
         onSwitchScenario={(sid) => void switchScenario(sid)}
+        onOpenBoundary={() => setShowBoundary(true)}
         busy={busy}
       />
 
@@ -144,6 +147,7 @@ export default function App() {
           onSwitchPersona={switchPersona}
           aiIntakeEnabled={aiIntakeEnabled}
           onToggleAiIntake={() => setAiIntakeEnabled((prev) => !prev)}
+          onOpenBoundary={() => setShowBoundary(true)}
         />
 
         <div className="content-wrap">
@@ -304,6 +308,8 @@ export default function App() {
         onConfirm={() => void approve()}
         busy={busy}
       />
+
+      <ClaimBoundaryModal open={showBoundary} onClose={() => setShowBoundary(false)} />
     </div>
   );
 }

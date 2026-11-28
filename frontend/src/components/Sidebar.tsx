@@ -3,6 +3,7 @@ import {
   BarChart3,
   Clock3,
   Factory,
+  FileWarning,
   History,
   LayoutDashboard,
   ShieldCheck,
@@ -32,6 +33,7 @@ export default function Sidebar({
   scenarios,
   activeScenarioId,
   onSwitchScenario,
+  onOpenBoundary,
   busy,
 }: {
   tab: Tab;
@@ -40,6 +42,7 @@ export default function Sidebar({
   scenarios: ScenariosPayload | null;
   activeScenarioId: string;
   onSwitchScenario: (scenarioId: string) => void;
+  onOpenBoundary?: () => void;
   busy: string;
 }) {
   return (

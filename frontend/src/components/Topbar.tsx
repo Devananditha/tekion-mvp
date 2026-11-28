@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronDown, RefreshCw, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
+import { CalendarClock, ChevronDown, FileWarning, RefreshCw, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
 import { CurrencyCode, Tab } from '../types';
 
 export default function Topbar({
@@ -13,6 +13,7 @@ export default function Topbar({
   onSwitchPersona,
   aiIntakeEnabled = true,
   onToggleAiIntake,
+  onOpenBoundary,
 }: {
   tab: Tab;
   scenarioId: string;
@@ -25,6 +26,7 @@ export default function Topbar({
   onSwitchPersona?: (persona: 'manager' | 'customer') => void;
   aiIntakeEnabled?: boolean;
   onToggleAiIntake?: () => void;
+  onOpenBoundary?: () => void;
 }) {
   const simClock =
     scenarioId === 'BLR-HERO-01' ? 'Wed, Nov 25, 2026 · 11:15 AM IST' : 'Wed, Nov 18, 2026 · 1:15 PM';
@@ -57,6 +59,17 @@ export default function Topbar({
           >
             <Sparkles size={13} />
             AI Intake: {aiIntakeEnabled ? 'ON' : 'OFF'}
+          </button>
+        )}
+        {onOpenBoundary && (
+          <button
+            className="btn btn-quiet btn-compact"
+            aria-label="Open Claim Boundary and Provenance"
+            title="Inspect prototype claim boundary, data provenance, and non-goals"
+            onClick={onOpenBoundary}
+          >
+            <FileWarning size={13} />
+            Boundary
           </button>
         )}
         {onSwitchPersona && (

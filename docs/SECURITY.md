@@ -1,35 +1,28 @@
-# Security and Privacy Notes
+# Security, Privacy, and Integrity Notes
 
-## Implemented local-demo controls
+## Implemented Local-Demo Controls
 
-- Pydantic validation for API request bodies.
-- Explicit tenant and rooftop scope guard; only `tenant-demo` / `roof-demo` is exposed.
-- Role allow-list on schedule approval.
-- Proposal expiry validation.
-- Action type is fixed to the allow-listed `REASSIGN_SCHEDULE` demo action.
-- Supplier and resource data is treated as untrusted input and rechecked.
-- Independent C1–C7 verifier.
-- Fresh-state entity/version checks before commit.
-- SQLite transaction groups state, audit and simulated outbox intent.
-- Idempotency key uniqueness for event intake and outbox commit intent.
-- No customer name, phone, address, VIN or real vehicle identifier is seeded.
-- CORS origins are configurable and limited to local Vite defaults.
+- Strict Pydantic v2 validation across all API inputs (`models.py`, `main.py`).
+- Explicit tenant & rooftop scoping via `actor_context` (`tenant-demo` / `roof-demo`).
+- Server-enforced approval policy (`ROLE_FREIGHT_LIMITS` USD + `ROLE_FREIGHT_LIMITS_INR` INR) — denies unauthorised roles (`403 AUTHORITY_DENIED`) and spend-cap overruns (`403 SPENDING_LIMIT_EXCEEDED`).
+- Proposal expiry check (`409 PROPOSAL_EXPIRED`), forged-state integrity digest verification (`422 SNAPSHOT_HASH_MISMATCH`), and allow-listed action types (`REASSIGN_SCHEDULE`, `HOLD_PART`, `RESCHEDULE_OPERATION`, `UPDATE_PROMISE_DRAFT`).
+- Independent `C1–C7` sweep-line verifier before commit.
+- Entity-level optimistic concurrency control (`OCC_VERSION_MISMATCH` / `409 STALE_READ_SET`) with single `BEGIN IMMEDIATE` SQLite transactions grouping state, audit, idempotency, and outbox intents.
+- SHA-256 hash-chained `audit` ledger (`seq`, `prev_hash`, `record_hash`) verifiable end-to-end via `GET /api/v1/audit/verify-chain`.
+- Read-only Customer Promise Tracker (`GET` only; `405` on mutating HTTP methods) exposing tokenised vehicle IDs (`veh-*`) only.
+- AI Intake abstention gate blocking prompt injections (`PROMPT_INJECTION_DETECTED`) and requiring explicit human confirmation via `/api/v1/events` (`commit_authority: false`).
+- Zero customer names, phone numbers, emails, addresses, VINs, or licence plates in any fixture, script, or API response.
 
-## Explicit limitations
+## Explicit Limitations
 
-The local demo identity adapter trusts caller-supplied role headers. The optional shared bearer token is one shared secret and is not a replacement for OIDC/JWT, role claims, tenant membership or per-user identity. Do not expose this configuration to the public internet or use it with real dealer/customer data.
+- **Demo Identity Adapter:** Caller-supplied headers (`X-Tenant-ID`, `X-Rooftop-ID`, `X-Actor-ID`, `X-Role`) and optional single shared `PRAVEX_API_TOKEN` are for local demo demonstration only — **not production OIDC/JWT or server-verified RBAC**.
+- **Local Single-Node SQLite Store:** No managed encryption-at-rest, automated backup/restore drills, row-level security, or horizontal concurrency beyond SQLite WAL mode.
+- **Simulated Outbox (`SIMULATED_PENDING`):** No external supplier PO dispatch, WhatsApp/SMS delivery, payment integration, or host DMS write-back exists.
 
-The SQLite database is a local single-node demo store. Backups, restore drills, key rotation, managed secrets, database encryption, row-level security, per-tenant database policy, audit tamper-evidence, retention and disaster recovery are not production-hardened here.
+## Production Release Blockers
 
-The outbox is a local simulated intent with `SIMULATED_PENDING`; there is no external dispatch worker. No supplier purchase order, customer notification, DMS write-back or external state mutation occurs.
-
-## Production release blockers
-
-1. OIDC identity provider and signed, server-validated claims.
-2. Tenant membership and rooftop-level authorisation enforced server-side.
-3. PostgreSQL schema, migrations, least-privilege roles and tenant isolation.
-4. Durable ACID outbox worker, idempotent delivery and UNCERTAIN reconciliation.
-5. Threat model, dependency scanning, rate limiting, secrets manager and security review.
-6. Audit integrity, retention, backup and restore validation.
-7. Partner-approved read-only integration scopes and privacy review.
-8. Data residency and Indian regulatory review before selecting hosting region.
+1. OIDC/JWT identity provider with cryptographically verified claims and server-side tenant membership.
+2. PostgreSQL schema migrations, least-privilege roles, row-level security, and PITR backup/restore drills.
+3. Durable external ACID outbox workers, retry/dead-letter queues, and real partner reconciliation callbacks.
+4. Partner-approved read/write OAuth scopes with Tekion ARC/APC/DMS and formal security/privacy review.
+5. Rate limiting, secrets management, dependency vulnerability scanning, and Indian data-residency compliance review.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import {
   BaselineComparison,
@@ -52,6 +52,7 @@ export function usePravexConsole() {
   const [distributions, setDistributions] = useState<DatagenDistributions | null>(null);
   const [impactData, setImpactData] = useState<ImpactCalculation | null>(null);
   const [impactReference, setImpactReference] = useState<ImpactCalculation | null>(null);
+  const inFlightRef = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     setError('');
@@ -87,38 +88,56 @@ export function usePravexConsole() {
   );
 
   const refreshBlastRadius = useCallback(async () => {
+    if (inFlightRef.current.has('blast')) return;
+    inFlightRef.current.add('blast');
     try {
       setBlastRadius(await api<BlastRadiusGraph>('/api/v1/blast-radius'));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlightRef.current.delete('blast');
     }
   }, []);
 
   const refreshBaselines = useCallback(async () => {
+    if (inFlightRef.current.has('baselines')) return;
+    inFlightRef.current.add('baselines');
     try {
       setBaselineCompare(await api<BaselineComparison>('/api/v1/baselines/compare'));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlightRef.current.delete('baselines');
     }
   }, []);
 
   const refreshIntakeSamples = useCallback(async () => {
+    if (inFlightRef.current.has('samples')) return;
+    inFlightRef.current.add('samples');
     try {
       setIntakeSamples(await api<IntakeSamplesResponse>('/api/v1/intake/samples'));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlightRef.current.delete('samples');
     }
   }, []);
 
   const refreshExplanation = useCallback(async () => {
+    if (inFlightRef.current.has('explain')) return;
+    inFlightRef.current.add('explain');
     try {
       setExplanation(await api<DecisionExplanation>('/api/v1/explain/latest'));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlightRef.current.delete('explain');
     }
   }, []);
 
   const loadAnalyticsBundle = useCallback(async () => {
+    if (inFlightRef.current.has('analytics')) return;
+    inFlightRef.current.add('analytics');
     try {
       const [bench, dist, w1Base, stage2Ref] = await Promise.all([
         api<BenchmarkReport>('/api/v1/benchmark/report').catch(() => null),
@@ -138,6 +157,8 @@ export function usePravexConsole() {
       setImpactReference(stage2Ref);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlightRef.current.delete('analytics');
     }
   }, []);
 

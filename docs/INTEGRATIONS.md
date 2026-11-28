@@ -1,24 +1,31 @@
-# Integration Execution Register
+# Integration Architecture & Read-Only Overlay Contract
 
-This register records actual integration checks performed while building the ZIP. A connector name in the original orchestration brief is not evidence that it was invoked.
+> **Core Invariant:** The host DMS (e.g., Tekion DMS / ARC / APC in a partner pilot) remains the **single system of record**. PRAVEX does not claim live Tekion connectivity, credentials, or production write-back in this prototype.
 
-| Integration | Result | How used / why not used |
+---
+
+## 1. Documented Overlay Adapter Contract (`backend/app/adapters/readonly_overlay.py`)
+
+Any host DMS adapter integrates strictly through the read-only + staged-intent boundary defined by `HostDmsOverlayAdapter`:
+
+| Method / Property | Contract | Current Prototype Implementation (`SyntheticDmsOverlayAdapter`) |
 |---|---|---|
-| Context7 | Consulted | Retrieved current FastAPI testing/lifespan guidance and OR-Tools CP-SAT optional-interval/NoOverlap guidance, including solver-status semantics for OPTIMAL vs FEASIBLE and time limits. |
-| MagicPath | Workspace lookup only | Found a personal workspace project named “My First Project”. It was not assumed to be PRAVEX, so no unrelated project was modified. Canvas shape creation attempts failed validation; no design artifact is claimed. |
-| GitHub | Checked | Authenticated repository listing returned no accessible repositories. Source was built locally; no remote repo, branch, commit or PR was created. |
-| Atlassian / Jira | Checked | Accessible Jira/Confluence site identified; JQL search for PRAVEX returned no existing issues. No project key was established, so no tickets were created. |
-| Figma | Not invoked | No existing PRAVEX Figma file was supplied or identified. The supplied PPTX was used as the visual reference. |
-| Render | Blocked pending workspace selection | Connector requires the user to select a workspace; no deployment was attempted. |
-| Vercel | Restricted | Project listing returned a 403 for the current team scope; no project or deployment was changed. |
-| PostHog | Not invoked | Product analytics connector is not needed for the local synthetic golden path; no analytics destination configured. |
-| Flowlines | Not invoked | No agent-activity telemetry source exists for this local build. |
-| Data Analytics | Not invoked as connector | KPI values were kept tied to the supplied synthetic scenario and labeled; no external dealer dataset exists. |
-| TinyFish / Similarweb | Not invoked | External market or partner research is outside the local implementation and would not establish partner approval. |
-| HubSpot | Not invoked | CRM relationship management is optional and not part of the recovery engine. |
-| Stripe | Intentionally omitted | No billing requirement; Indian merchant eligibility was not established. |
-| Datadog | Intentionally omitted | No need for paid monitoring in the local demo; OpenTelemetry/observability remain a future gated task. |
+| `adapter_id: str` | Stable identifier stamped onto ingested state snapshots & audit records | `"synthetic-readonly-overlay/1.0"` |
+| `write_back_enabled: bool` | Explicit write guard (`False` in read-only overlay stage P3) | `False` |
+| `fetch_rooftop_snapshot(tenant_id, rooftop_id, scenario_id) -> dict` | Fetches versioned repair orders, operations, bays, technicians, parts, and supplier quotes using tokenised vehicle IDs (`zero real PII`) | Reads reproducible synthetic `BLR-HERO-01` (`INR`) or `S-MATH-01` (`USD`) snapshots (`verified` via `tests/test_w8_adapter_contract.py`) |
+| `stage_simulated_intents(tenant_id, intents) -> dict` | Stages verified intents locally (`HOLD_PART`, `RESCHEDULE_OPERATION`, `UPDATE_PROMISE_DRAFT`) after Promise Kernel commit | Returns `{"dispatch_mode": "SIMULATED_PENDING_LOCAL_ONLY", "external_write_executed": False}` |
 
-## Local engineering roles
+Future production progression:
+- **P3 (Partner-Approved Read-Only Shadow Pilot):** Swap `SyntheticDmsOverlayAdapter` for read-only ARC/DMS webhook/API feeds; all outputs stay advisory.
+- **P4 (Controlled Write-Back):** Enable partner-authorised outbox workers per allow-listed action type with durable idempotency and reconciliation callbacks.
 
-Architecture, backend, recovery, Promise Kernel, verifier, frontend and quality roles were implemented within the local source tree. The test-driven-development skill was applied to the backend safety logic; the initial test run exposed a missing diagnostics bay capability, which was fixed and re-tested. No autonomous external coding agent was represented as having authored or reviewed source code.
+---
+
+## 2. External Tooling & Connector Register
+
+| Tool / Service | Status in Repository | Details |
+|---|---|---|
+| **OR-Tools CP-SAT (`9.15.6755`)** | **Active local solver** | Used inside `backend/app/services/recovery.py` and `baselines.py`. |
+| **Tekion ARC / APC / DMS** | **NOT INTEGRATED** | No live credentials or network calls; synthetic adapters & simulated outbox only. |
+| **External LLM / Messaging / Payments** | **OFF / NOT INTEGRATED** | AI Intake Mode 1 runs purely with deterministic regex/rules (`PRAVEX_INTAKE_LLM_ENABLED=0` default). Zero WhatsApp/SMS/Stripe dispatch. |
+| **PostgreSQL / Telemetry SaaS** | **NOT INTEGRATED** | Local SQLite WAL DB (`data/pravex.db`) used for prototype demonstration. |

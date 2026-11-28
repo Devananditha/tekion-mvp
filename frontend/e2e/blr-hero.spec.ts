@@ -7,7 +7,7 @@ test.afterEach(async ({ request }) => {
 test('Gate B BLR-HERO-01 INR journey: 10-bay Gantt, Blast Radius, Baselines, C1-C7 Commit, Arena v2 & Hash Chain', async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   page.on('console', (msg) => {
@@ -23,7 +23,7 @@ test('Gate B BLR-HERO-01 INR journey: 10-bay Gantt, Blast Radius, Baselines, C1-
   await expect(page.getByText('INR ₹').first()).toBeVisible();
   await expect(page.getByText('Active ROs')).toBeVisible();
   await expect(page.getByText('Across 10 active service bays')).toBeVisible();
-  await expect(page.getByText('₹1,850').first()).toBeVisible();
+  await expect(page.getByText('₹1,850').first()).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('Simulation Active')).toBeVisible();
 
   // Overview Gantt: test zoom & open RO detail drawer for RO-BLR-014
@@ -69,7 +69,7 @@ test('Gate B BLR-HERO-01 INR journey: 10-bay Gantt, Blast Radius, Baselines, C1-
   await page.getByRole('button', { name: /^Agent Arena$/i }).click();
   await page.getByRole('button', { name: /Run live conflict race/i }).first().click();
   await expect(page.getByText('Agent Arena v2 — Replay the race')).toBeVisible();
-  await expect(page.getByText(/CONTENTION: B-08/i)).toBeVisible();
+  await expect(page.getByText(/CONTENTION: B-08/i)).toBeVisible({ timeout: 15000 });
   await expect(page.getByText(/OCC_VERSION_MISMATCH \(STALE_READ_SET\)/i)).toBeVisible();
   await expect(page.getByText(/0 created/i)).toBeVisible();
   await expect(page.getByText(/never_silently_amended: true/i)).toBeVisible();

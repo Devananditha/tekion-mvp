@@ -57,6 +57,12 @@ test('W7 Analytics: 90-seed benchmark, zero-backfill INR 0 impact rule, distribu
   await expect(distView).toContainText('HOTSHOT_COURIER');
   await expect(distView).toContainText('3.5% US Stall Prior');
 
+  // 4. W8 Claim Boundary & Provenance modal opens cleanly from Sidebar footer
+  await page.getByLabel('Open Claim Boundary and Provenance').click();
+  await expect(page.getByRole('dialog', { name: 'Claim Boundary and Provenance' })).toBeVisible();
+  await expect(page.getByText('Not Integrated (Blockers)')).toBeVisible();
+  await page.getByLabel('Close claim boundary modal').click();
+
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
