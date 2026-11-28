@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from copy import deepcopy
+import itertools
 import time
 
 from app.domain.models import FallbackReason, SolverEngine, SolverStatus, TerminationReason
@@ -159,6 +160,8 @@ def _determine_tick_unit(state: dict, part_ready_by_op: dict[str, int]) -> int:
     if configured <= 1:
         return 1
     values: list[int] = [int(calendar["open_min"]), int(calendar["close_min"])]
+    if state.get("now_min") is not None:
+        values.append(int(state["now_min"]))
     if calendar.get("overtime_close_min") is not None:
         values.append(int(calendar["overtime_close_min"]))
     for tech in state.get("technicians", []):
@@ -330,11 +333,20 @@ def greedy_schedule(
             min_start = int(chosen_unit["start_min"])
             max_start = min_start
         else:
+            explicit_now = state.get("now_min")
+            causal_now = (
+                int(explicit_now)
+                if explicit_now is not None
+                and chosen_unit.get("status") not in {"COMPLETED", "IN_PROGRESS"}
+                and (int(chosen_unit["start_min"]) >= int(explicit_now) or chosen_unit.get("status") == "WAITING_PARTS")
+                else 0
+            )
             min_start = max(
                 open_min,
                 int(chosen_unit["earliest_start_min"]),
                 int(part_ready_by_op.get(op_id, 0)),
                 dep_end,
+                causal_now,
             )
             max_start = horizon - duration
 
@@ -523,10 +535,19 @@ def _cp_sat_plan(
             earliest_tick = to_ticks(unit["start_min"])
             latest_start_tick = earliest_tick
         else:
+            explicit_now = state.get("now_min")
+            causal_now = (
+                int(explicit_now)
+                if explicit_now is not None
+                and unit.get("status") not in {"COMPLETED", "IN_PROGRESS"}
+                and (int(unit["start_min"]) >= int(explicit_now) or unit.get("status") == "WAITING_PARTS")
+                else 0
+            )
             earliest_min = max(
                 int(calendar["open_min"]),
                 int(unit["earliest_start_min"]),
                 int(part_ready_by_op.get(op_id, 0)),
+                causal_now,
             )
             earliest_tick = to_ticks(earliest_min)
             latest_start_tick = horizon_tick - duration_tick
@@ -844,27 +865,37 @@ def _cp_sat_plan(
     }
 
 
-def _find_disrupted_part_id(state: dict) -> str | None:
-    """Return active disrupted/delayed required part ID, or None if all active required parts are ready."""
+def _find_disrupted_part_ids(state: dict) -> list[str]:
+    """Return ordered unique active disrupted/delayed required part IDs observed by now_min."""
     parts = state.get("parts", {})
     future_overrides = future_parts_delay_overrides(state)
+    seen: list[str] = []
+
+    def _push(pid: str) -> None:
+        if pid and pid not in future_overrides and pid not in seen:
+            seen.append(pid)
+
     for order in state.get("repair_orders", []):
-        if order.get("status") == "WAITING_PARTS" and order.get("required_parts"):
-            pid = str(order["required_parts"][0])
-            if pid not in future_overrides:
-                return pid
+        if order.get("status") == "WAITING_PARTS":
+            for pid in order.get("required_parts", []):
+                _push(str(pid))
     for unit in iter_schedulable_units(state):
-        if unit.get("status") == "WAITING_PARTS" and unit.get("required_parts"):
-            pid = str(unit["required_parts"][0])
-            if pid not in future_overrides:
-                return pid
+        if unit.get("status") == "WAITING_PARTS":
+            for pid in unit.get("required_parts", []):
+                _push(str(pid))
         for pid in unit.get("required_parts", []):
             if str(pid) not in future_overrides and parts.get(pid, {}).get("status") not in {"READY", "IN_STOCK"}:
-                return str(pid)
+                _push(str(pid))
     for disruption in active_disruptions(state):
         if disruption.get("type") == "PARTS_DELAY" and disruption.get("part_id"):
-            return str(disruption["part_id"])
-    return None
+            _push(str(disruption["part_id"]))
+    return seen
+
+
+def _find_disrupted_part_id(state: dict) -> str | None:
+    """Return first active disrupted/delayed required part ID, or None if all active required parts are ready."""
+    ids = _find_disrupted_part_ids(state)
+    return ids[0] if ids else None
 
 
 def _target_part_id(state: dict) -> str:
@@ -891,9 +922,10 @@ def create_recovery(
     currency = scenario_currency(state)
     comparator_baseline = baseline_state or state
     baseline_actions = orders_to_baseline_actions(comparator_baseline)
-    part_id = _find_disrupted_part_id(state)
+    disrupted_part_ids = _find_disrupted_part_ids(state)
 
-    if part_id is not None:
+    if len(disrupted_part_ids) == 1:
+        part_id = disrupted_part_ids[0]
         accepted, rejected = eligible_supplier_offers(state, part_id)
         if not accepted:
             return {
@@ -914,12 +946,55 @@ def create_recovery(
             }
         frontier, dominated = pareto_frontier(accepted)
         rejected.extend(dominated)
-        candidate_offers: list[dict | None] = list(frontier)
+        candidate_combos: list[dict[str, dict]] = [{part_id: off} for off in frontier]
+    elif len(disrupted_part_ids) >= 2:
+        accepted = []
+        frontier = []
+        rejected = []
+        seen_acc: set[str] = set()
+        seen_front: set[str] = set()
+        per_part_front: dict[str, list[dict]] = {}
+        target_pids = disrupted_part_ids[:3]
+        for pid in target_pids:
+            acc_p, rej_p = eligible_supplier_offers(state, pid)
+            rejected.extend(rej_p)
+            if not acc_p:
+                return {
+                    "status": "INFEASIBLE",
+                    "outcome": "NO_RECOVERY",
+                    "no_recovery_reason": "NO_ELIGIBLE_SUPPLIER",
+                    "currency": currency,
+                    "engine": SolverEngine.CP_SAT.value,
+                    "solver_status": SolverStatus.NOT_RUN.value,
+                    "termination_reason": TerminationReason.NO_SOLUTION.value,
+                    "fallback_reason": None,
+                    "solver_runtime_ms": round((time.perf_counter() - started_at) * 1000.0, 2),
+                    "reason": f"No supplier offer for {pid} passes fitment, quantity, stock, quote, freshness, receiving, and geography gates.",
+                    "accepted_offers": accepted,
+                    "pareto_frontier": frontier,
+                    "rejected_offers": rejected,
+                    "actions": [],
+                }
+            for o in acc_p:
+                if o["supplier_id"] not in seen_acc:
+                    seen_acc.add(o["supplier_id"])
+                    accepted.append(o)
+            front_p, dom_p = pareto_frontier(acc_p)
+            rejected.extend(dom_p)
+            per_part_front[pid] = front_p[:3]
+            for o in per_part_front[pid]:
+                if o["supplier_id"] not in seen_front:
+                    seen_front.add(o["supplier_id"])
+                    frontier.append(o)
+        candidate_combos = [
+            {pid: off for pid, off in zip(target_pids, combo)}
+            for combo in itertools.product(*(per_part_front[pid] for pid in target_pids))
+        ]
     else:
         accepted, frontier, rejected = [], [], []
-        candidate_offers = [None]
+        candidate_combos = [{}]
 
-    feasible_candidates: list[tuple[tuple[int, int, int, int, str], dict | None, list[dict], dict, dict]] = []
+    feasible_candidates: list[tuple[tuple[int, int, int, int, str], dict[str, dict], list[dict], dict, dict]] = []
     infeasible_offers: list[dict] = []
     last_failure: dict = {
         "engine": SolverEngine.CP_SAT.value,
@@ -930,7 +1005,7 @@ def create_recovery(
     }
 
     pareto_truncated = False
-    for idx, offer in enumerate(candidate_offers):
+    for idx, offer_map in enumerate(candidate_combos):
         remaining_sec = deadline - time.perf_counter()
         if remaining_sec <= 0.005:
             pareto_truncated = True
@@ -944,9 +1019,11 @@ def create_recovery(
                 }
             break
 
-        overrides = {part_id: int(offer["eta_p50"])} if (offer is not None and part_id is not None) else {}
+        overrides = {pid: int(off["eta_p50"]) for pid, off in offer_map.items()}
         ready_map = _part_ready_map(state, overrides)
-        freight = _offer_freight(offer) if offer is not None else 0.0
+        freight = sum(_offer_freight(off) for off in offer_map.values())
+        primary_offer = next(iter(offer_map.values()), None)
+        supplier_ids_map = {pid: off["supplier_id"] for pid, off in offer_map.items()}
         solved = _cp_sat_plan(
             state,
             ready_map,
@@ -967,8 +1044,8 @@ def create_recovery(
         else:
             fallback = _fallback_plan(state, ready_map)
             if fallback is None:
-                if offer is not None:
-                    infeasible_item = deepcopy(offer)
+                if primary_offer is not None:
+                    infeasible_item = deepcopy(primary_offer)
                     infeasible_item["rejection_reasons"] = ["EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS"]
                     infeasible_offers.append(infeasible_item)
                 if last_failure.get("no_recovery_reason") != "FALLBACK_VERIFICATION_FAILED":
@@ -980,11 +1057,13 @@ def create_recovery(
                         "no_recovery_reason": "EXCEEDS_OPERATING_HOURS_OR_HARD_CONSTRAINTS",
                     }
                 continue
-            sup_id = offer["supplier_id"] if offer is not None else None
-            fallback_check = verify_actions("fallback-gate", fallback, state, sup_id)
+            sup_id = primary_offer["supplier_id"] if primary_offer is not None else None
+            fallback_check = verify_actions(
+                "fallback-gate", fallback, state, sup_id, supplier_ids=supplier_ids_map or None
+            )
             if fallback_check.verdict != "PASS":
-                if offer is not None:
-                    infeasible_item = deepcopy(offer)
+                if primary_offer is not None:
+                    infeasible_item = deepcopy(primary_offer)
                     infeasible_item["rejection_reasons"] = ["FALLBACK_VERIFICATION_FAILED"]
                     infeasible_item["verification_violations"] = fallback_check.violations
                     infeasible_offers.append(infeasible_item)
@@ -1006,24 +1085,32 @@ def create_recovery(
                 "solve_time_ms": solved["solve_time_ms"],
             }
 
+        ledger_supplier = primary_offer
+        if len(offer_map) > 1 and primary_offer is not None:
+            ledger_supplier = {
+                **primary_offer,
+                "freight": round(sum(float(o.get("freight", 0.0)) for o in offer_map.values()), 2),
+                "freight_inr": round(sum(float(o.get("freight_inr", o.get("freight", 0.0))) for o in offer_map.values()), 2),
+            }
         ledger = reconcile_decision_ledger(
             state,
             baseline_actions,
             actions,
-            selected_supplier=offer,
+            selected_supplier=ledger_supplier,
             baseline_state=comparator_baseline,
         )
         rec = ledger["recovered"]
         sourcing_and_overtime_cents = int(round((rec["freight_cost"] + rec["overtime_cost"]) * 100))
+        combo_key = ",".join(f"{pid}:{supplier_ids_map[pid]}" for pid in sorted(supplier_ids_map))
         rank_key = (
             int(rec["weighted_lateness_min"]),
             int(rec["heavy_bay_blocked_min"]),
             sourcing_and_overtime_cents,
             int(ledger["churn"]["churn_min"]),
-            offer["supplier_id"] if offer is not None else "",
+            combo_key,
         )
-        feasible_candidates.append((rank_key, offer, actions, solver_meta, ledger))
-        if time.perf_counter() >= deadline and idx < len(candidate_offers) - 1:
+        feasible_candidates.append((rank_key, offer_map, actions, solver_meta, ledger))
+        if time.perf_counter() >= deadline and idx < len(candidate_combos) - 1:
             pareto_truncated = True
             break
 
@@ -1049,26 +1136,33 @@ def create_recovery(
         }
 
     feasible_candidates.sort(key=lambda item: item[0])
-    best_rank, selected, actions, solver_meta, ledger = feasible_candidates[0]
+    best_rank, selected_map, actions, solver_meta, ledger = feasible_candidates[0]
+    selected = next(iter(selected_map.values()), None)
+    selected_supplier_ids = {pid: off["supplier_id"] for pid, off in selected_map.items()}
     if pareto_truncated:
         solver_meta = dict(solver_meta)
         if solver_meta.get("solver_status") == SolverStatus.OPTIMAL.value:
             solver_meta["solver_status"] = SolverStatus.FEASIBLE.value
         solver_meta["termination_reason"] = TerminationReason.TIME_LIMIT.value
 
-    for rank_key, loser_offer, _, _, _ in feasible_candidates[1:]:
-        if loser_offer is None:
-            continue
-        loser = deepcopy(loser_offer)
-        if rank_key[0] > best_rank[0]:
-            loser["rejection_reasons"] = ["SCHEDULE_LATENESS_DOMINATED"]
-        elif rank_key[1] > best_rank[1]:
-            loser["rejection_reasons"] = ["BAY_BLOCKED_TIME_DOMINATED"]
-        elif rank_key[2] > best_rank[2]:
-            loser["rejection_reasons"] = ["FREIGHT_OR_OVERTIME_COST_DOMINATED"]
-        else:
-            loser["rejection_reasons"] = ["SCHEDULE_CHURN_DOMINATED"]
-        rejected.append(loser)
+    winning_ids = set(selected_supplier_ids.values())
+    seen_loser_ids: set[str] = set()
+    for rank_key, loser_map, _, _, _ in feasible_candidates[1:]:
+        for loser_offer in loser_map.values():
+            sid = loser_offer["supplier_id"]
+            if sid in winning_ids or sid in seen_loser_ids:
+                continue
+            seen_loser_ids.add(sid)
+            loser = deepcopy(loser_offer)
+            if rank_key[0] > best_rank[0]:
+                loser["rejection_reasons"] = ["SCHEDULE_LATENESS_DOMINATED"]
+            elif rank_key[1] > best_rank[1]:
+                loser["rejection_reasons"] = ["BAY_BLOCKED_TIME_DOMINATED"]
+            elif rank_key[2] > best_rank[2]:
+                loser["rejection_reasons"] = ["FREIGHT_OR_OVERTIME_COST_DOMINATED"]
+            else:
+                loser["rejection_reasons"] = ["SCHEDULE_CHURN_DOMINATED"]
+            rejected.append(loser)
 
     base = ledger["baseline"]
     rec = ledger["recovered"]
@@ -1158,6 +1252,8 @@ def create_recovery(
         "fallback_reason": solver_meta["fallback_reason"],
         "solver_runtime_ms": round((time.perf_counter() - started_at) * 1000.0, 2),
         "selected_supplier": selected,
+        "selected_supplier_ids": selected_supplier_ids,
+        "selected_suppliers": list(selected_map.values()),
         "accepted_offers": accepted,
         "pareto_frontier": frontier,
         "rejected_offers": rejected,

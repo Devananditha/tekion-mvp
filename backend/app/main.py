@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -14,9 +19,23 @@ from app.domain.models import (
     ALLOWED_ACTION_TYPES,
     ROLE_FREIGHT_LIMITS,
     Actor,
+    AgentArenaResponse,
+    ApiError,
     ApprovalRequest,
+    ApproveResponse,
+    AuditVerifyChainResponse,
+    BenchmarkReportResponse,
+    BlastRadiusResponse,
+    CustomerTrackerResponse,
     EventCreate,
+    HealthResponse,
+    IntakeConfirmResponse,
+    IntakeExtractResponse,
+    MetricsResponse,
     ProposalCreate,
+    ProposalResponse,
+    RooftopStateResponse,
+    VerifyProposalResponse,
 )
 from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
@@ -74,6 +93,53 @@ class ImpactCalculateRequest(BaseModel):
     one_time_setup_cost_inr: float | None = Field(default=None, ge=0.0)
 
 
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(encoded: str) -> bytes:
+    padding = "=" * (-len(encoded) % 4)
+    return base64.urlsafe_b64decode(encoded + padding)
+
+
+def issue_signed_actor_token(payload: dict, secret: str, *, ttl_seconds: int = 3600) -> str:
+    claims = dict(payload)
+    if "exp" not in claims:
+        claims["exp"] = int(time.time()) + int(ttl_seconds)
+    body_b64 = _b64url_encode(
+        json.dumps(claims, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    )
+    sig = hmac.new(secret.encode("utf-8"), body_b64.encode("ascii"), hashlib.sha256).digest()
+    return f"{body_b64}.{_b64url_encode(sig)}"
+
+
+def verify_signed_actor_token(token: str, secret: str) -> dict:
+    parts = token.split(".")
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        raise ValueError("MALFORMED_TOKEN")
+    body_b64, sig_b64 = parts
+    expected_sig = hmac.new(secret.encode("utf-8"), body_b64.encode("ascii"), hashlib.sha256).digest()
+    provided_sig = _b64url_decode(sig_b64)
+    if not hmac.compare_digest(expected_sig, provided_sig):
+        raise ValueError("INVALID_SIGNATURE")
+    claims = json.loads(_b64url_decode(body_b64).decode("utf-8"))
+    if not isinstance(claims, dict):
+        raise ValueError("INVALID_CLAIMS")
+    exp = claims.get("exp")
+    if not isinstance(exp, (int, float)) or float(exp) < time.time():
+        raise ValueError("TOKEN_EXPIRED")
+    for required in ("tenant_id", "rooftop_id", "actor_id", "role"):
+        if not claims.get(required):
+            raise ValueError(f"MISSING_CLAIM:{required}")
+    return claims
+
+
+def active_identity_adapter_label() -> str:
+    if os.getenv("PRAVEX_AUTH_SECRET"):
+        return "hmac_signed_bearer_token"
+    return IDENTITY_ADAPTER_LABEL
+
+
 def actor_context(
     x_tenant_id: str = Header(default="tenant-demo"),
     x_rooftop_id: str = Header(default="roof-demo"),
@@ -81,6 +147,38 @@ def actor_context(
     x_role: str = Header(default="service_manager"),
     authorization: str | None = Header(default=None),
 ) -> Actor:
+    auth_secret = os.getenv("PRAVEX_AUTH_SECRET")
+    if auth_secret:
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(
+                401,
+                detail={"code": "UNAUTHENTICATED", "message": "Signed bearer token required"},
+            )
+        token = authorization[len("Bearer ") :].strip()
+        try:
+            claims = verify_signed_actor_token(token, auth_secret)
+        except Exception as exc:
+            raise HTTPException(
+                401,
+                detail={"code": "INVALID_OR_EXPIRED_TOKEN", "message": f"Invalid signed actor token: {exc}"},
+            ) from exc
+        tenant_id = str(claims["tenant_id"])
+        rooftop_id = str(claims["rooftop_id"])
+        if tenant_id != "tenant-demo" or rooftop_id != "roof-demo":
+            raise HTTPException(
+                403,
+                detail={
+                    "code": "TENANT_SCOPE_DENIED",
+                    "message": "This synthetic build exposes only tenant-demo / roof-demo",
+                },
+            )
+        return Actor(
+            tenant_id=tenant_id,
+            rooftop_id=rooftop_id,
+            actor_id=str(claims["actor_id"]),
+            role=str(claims["role"]),
+        )
+
     expected = os.getenv("PRAVEX_API_TOKEN")
     if expected and authorization != f"Bearer {expected}":
         raise HTTPException(401, detail={"code": "UNAUTHENTICATED", "message": "Valid bearer token required"})
@@ -252,17 +350,21 @@ def create_app(store: Store | None = None) -> FastAPI:
         ],
     )
 
-    @app.get("/health")
+    @app.get("/health", response_model=HealthResponse)
     def health():
         return {"status": "ok", "service": "pravex-api", "mode": "synthetic-demo"}
 
-    @app.get("/api/v1/state")
+    @app.get(
+        "/api/v1/state",
+        response_model=RooftopStateResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}},
+    )
     def get_state(actor: Actor = Depends(actor_context)):
         state = store.get_state(actor.tenant_id)
         return {
             **state,
             "readiness": evaluate_all(state),
-            "identity_adapter": IDENTITY_ADAPTER_LABEL,
+            "identity_adapter": active_identity_adapter_label(),
         }
 
     @app.post("/api/v1/readiness/evaluate")
@@ -286,7 +388,11 @@ def create_app(store: Store | None = None) -> FastAPI:
                 ) from exc
             raise
 
-    @app.post("/api/v1/recovery/proposals")
+    @app.post(
+        "/api/v1/recovery/proposals",
+        response_model=ProposalResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}, 422: {"model": ApiError}},
+    )
     def recovery_proposal(actor: Actor = Depends(actor_context)):
         _require_privileged_role(actor)
         state = store.get_state(actor.tenant_id)
@@ -323,6 +429,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "rooftop_id": actor.rooftop_id,
             "action_type": body.action_type,
             "supplier_id": body.supplier_id,
+            "supplier_ids": result.get("selected_supplier_ids"),
             "source_event_ids": body.source_event_ids,
             "actions": [x.model_dump() for x in body.actions],
             "baseline_snapshot": state,
@@ -354,7 +461,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         )
         return payload
 
-    @app.post("/api/v1/proposals/{proposal_id}/verify")
+    @app.post(
+        "/api/v1/proposals/{proposal_id}/verify",
+        response_model=VerifyProposalResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}, 404: {"model": ApiError}, 409: {"model": ApiError}},
+    )
     def verify_proposal(proposal_id: str, actor: Actor = Depends(actor_context)):
         _require_privileged_role(actor)
         proposal = store.get_proposal(proposal_id)
@@ -372,7 +483,13 @@ def create_app(store: Store | None = None) -> FastAPI:
                     "entity_mismatches": mismatches,
                 },
             )
-        result = verify_actions(proposal_id, proposal["actions"], state, proposal.get("supplier_id"))
+        result = verify_actions(
+            proposal_id,
+            proposal["actions"],
+            state,
+            proposal.get("supplier_id"),
+            supplier_ids=proposal.get("supplier_ids"),
+        )
         proposal["verification"] = result.model_dump(mode="json")
         proposal["status"] = "VERIFIED" if result.verdict == "PASS" else "REJECTED"
         store.update_proposal(proposal)
@@ -383,9 +500,19 @@ def create_app(store: Store | None = None) -> FastAPI:
             actor.model_dump(),
             result.model_dump(mode="json"),
         )
-        return {**result.model_dump(mode="json"), "identity_adapter": IDENTITY_ADAPTER_LABEL}
+        return {**result.model_dump(mode="json"), "identity_adapter": active_identity_adapter_label()}
 
-    @app.post("/api/v1/proposals/{proposal_id}/approve")
+    @app.post(
+        "/api/v1/proposals/{proposal_id}/approve",
+        response_model=ApproveResponse,
+        responses={
+            401: {"model": ApiError},
+            403: {"model": ApiError},
+            404: {"model": ApiError},
+            409: {"model": ApiError},
+            422: {"model": ApiError},
+        },
+    )
     def approve_proposal(
         proposal_id: str,
         body: ApprovalRequest,
@@ -511,6 +638,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 proposal["actions"],
                 verification_snapshot,
                 proposal.get("supplier_id"),
+                supplier_ids=proposal.get("supplier_ids"),
             )
             proposal["verification"] = verification.model_dump(mode="json")
             if verification.verdict != "PASS":
@@ -545,14 +673,20 @@ def create_app(store: Store | None = None) -> FastAPI:
                 403,
                 detail={"code": "AUTHORITY_DENIED", "message": "Role cannot approve schedule changes"},
             )
-        selected_sup = (proposal.get("recovery") or {}).get("selected_supplier") or {}
+        rec_obj = proposal.get("recovery") or {}
+        selected_sup = rec_obj.get("selected_supplier") or {}
+        selected_sups = rec_obj.get("selected_suppliers") or ([selected_sup] if selected_sup else [])
         snap_currency = (
             (proposal.get("baseline_snapshot") or {}).get("currency")
-            or (proposal.get("recovery") or {}).get("currency")
+            or rec_obj.get("currency")
             or ("INR" if "freight_inr" in selected_sup else "USD")
         )
+        identity_adapter = active_identity_adapter_label()
         if snap_currency == "INR":
-            freight_amount = float(selected_sup.get("freight_inr", selected_sup.get("freight", 0.0)))
+            if len(selected_sups) > 1:
+                freight_amount = sum(float(s.get("freight_inr", s.get("freight", 0.0))) for s in selected_sups)
+            else:
+                freight_amount = float(selected_sup.get("freight_inr", selected_sup.get("freight", 0.0)))
             authority_limit = ROLE_FREIGHT_LIMITS_INR[actor.role]
             if body.decision == "APPROVE" and freight_amount > authority_limit:
                 store.add_audit(
@@ -570,7 +704,10 @@ def create_app(store: Store | None = None) -> FastAPI:
                     },
                 )
         else:
-            freight_amount = float(selected_sup.get("freight", 0.0))
+            if len(selected_sups) > 1:
+                freight_amount = sum(float(s.get("freight", 0.0)) for s in selected_sups)
+            else:
+                freight_amount = float(selected_sup.get("freight", 0.0))
             authority_limit = ROLE_FREIGHT_LIMITS[actor.role]
             if body.decision == "APPROVE" and freight_amount > authority_limit:
                 store.add_audit(
@@ -593,7 +730,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             proposal["status"] = "REJECTED"
             proposal["approval"] = {
                 "actor": actor.model_dump(),
-                "identity_adapter": IDENTITY_ADAPTER_LABEL,
+                "identity_adapter": identity_adapter,
                 "decision": "REJECT",
                 "reason": body.reason,
                 "timestamp": approval_ts,
@@ -605,7 +742,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 "status": "REJECTED",
                 "proposal_id": proposal_id,
                 "duplicate": False,
-                "identity_adapter": IDENTITY_ADAPTER_LABEL,
+                "identity_adapter": identity_adapter,
             }
             rej_res = store.reject_proposal(
                 proposal, actor.model_dump(), reject_resp, idempotency_key=idem_key
@@ -634,12 +771,12 @@ def create_app(store: Store | None = None) -> FastAPI:
                     },
                 )
             if rej_res.get("duplicate"):
-                return {**rej_res, "identity_adapter": IDENTITY_ADAPTER_LABEL}
+                return {**rej_res, "identity_adapter": identity_adapter}
             return reject_resp
 
         proposal["approval"] = {
             "actor": actor.model_dump(),
-            "identity_adapter": IDENTITY_ADAPTER_LABEL,
+            "identity_adapter": identity_adapter,
             "decision": "APPROVE",
             "reason": body.reason,
             "timestamp": approval_ts,
@@ -679,7 +816,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 },
             )
         if result.get("duplicate"):
-            return {**result, "identity_adapter": IDENTITY_ADAPTER_LABEL}
+            return {**result, "identity_adapter": identity_adapter}
         if not result["committed"]:
             raise HTTPException(
                 409,
@@ -699,7 +836,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "status": "COMMITTED",
             "proposal_id": proposal_id,
             "duplicate": False,
-            "identity_adapter": IDENTITY_ADAPTER_LABEL,
+            "identity_adapter": identity_adapter,
             **result,
             "verification": verification.model_dump(mode="json") if verification else None,
         }
@@ -714,7 +851,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         eval_snapshot = (committed.get("baseline_snapshot") or baseline_state) if committed else state
         return run_baseline_comparison(eval_snapshot, baseline_state=baseline_state)
 
-    @app.get("/api/v1/audit/verify-chain")
+    @app.get(
+        "/api/v1/audit/verify-chain",
+        response_model=AuditVerifyChainResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}},
+    )
     def verify_audit_chain(actor: Actor = Depends(actor_context)):
         return store.verify_audit_chain(actor.tenant_id)
 
@@ -723,7 +864,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         _require_privileged_role(actor)
         return store.reconcile_uncertain_outbox(actor.tenant_id, actor.model_dump())
 
-    @app.get("/api/v1/blast-radius")
+    @app.get(
+        "/api/v1/blast-radius",
+        response_model=BlastRadiusResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}},
+    )
     def blast_radius(actor: Actor = Depends(actor_context)):
         state = store.get_state(actor.tenant_id)
         return build_blast_radius_graph(state)
@@ -770,7 +915,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         }
         return {"scenario_id": scen_id, "days": [*prior_days, today]}
 
-    @app.get("/api/v1/metrics")
+    @app.get(
+        "/api/v1/metrics",
+        response_model=MetricsResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}},
+    )
     def metrics(actor: Actor = Depends(actor_context)):
         snapshot_bundle = store.get_consistent_snapshots(actor.tenant_id)
         state = snapshot_bundle[0]
@@ -814,6 +963,7 @@ def create_app(store: Store | None = None) -> FastAPI:
                 "scenario_id": state.get("scenario_id", "BLR-HERO-01"),
                 "evidence": state.get("evidence_label", "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE"),
                 "currency": "INR",
+                "currency_code": "INR",
                 "original_promise_min": rec["critical_promise_min"],
                 "original_promise_tick": rec["critical_promise_tick"],
                 "baseline_completion_min": base["critical_completion_min"],
@@ -851,6 +1001,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             "scenario_id": state.get("scenario_id", SCENARIO_ID),
             "evidence": "SYNTHETIC — NOT OBSERVED DEALER PERFORMANCE",
             "currency": "USD objective only",
+            "currency_code": "USD",
             "original_promise_min": rec["critical_promise_min"],
             "original_promise_tick": rec["critical_promise_tick"],
             "baseline_completion_min": base["critical_completion_min"],
@@ -887,7 +1038,11 @@ def create_app(store: Store | None = None) -> FastAPI:
             "recommended_plan": recommended_plan,
         }
 
-    @app.post("/api/v1/agent-arena/run")
+    @app.post(
+        "/api/v1/agent-arena/run",
+        response_model=AgentArenaResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}, 422: {"model": ApiError}},
+    )
     def agent_arena(actor: Actor = Depends(actor_context)):
         _require_privileged_role(actor)
         try:
@@ -900,7 +1055,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         state = store.get_state(actor.tenant_id)
         return list_customer_vehicles(state)
 
-    @app.get("/api/v1/customer/tracker/{vehicle_token}")
+    @app.get(
+        "/api/v1/customer/tracker/{vehicle_token}",
+        response_model=CustomerTrackerResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}, 404: {"model": ApiError}},
+    )
     def customer_tracker(vehicle_token: str, actor: Actor = Depends(actor_context)):
         inputs = store.get_customer_projection_inputs(actor.tenant_id)
         try:
@@ -923,12 +1082,20 @@ def create_app(store: Store | None = None) -> FastAPI:
             "held_out_evaluation": held_out,
         }
 
-    @app.post("/api/v1/intake/extract")
+    @app.post(
+        "/api/v1/intake/extract",
+        response_model=IntakeExtractResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}},
+    )
     def intake_extract(body: IntakeExtractRequest, actor: Actor = Depends(actor_context)):
         state = store.get_state(actor.tenant_id)
         return extract_supplier_event(body.raw_text, state)
 
-    @app.post("/api/v1/intake/confirm")
+    @app.post(
+        "/api/v1/intake/confirm",
+        response_model=IntakeConfirmResponse,
+        responses={401: {"model": ApiError}, 403: {"model": ApiError}, 409: {"model": ApiError}, 422: {"model": ApiError}},
+    )
     def intake_confirm(body: IntakeConfirmRequest, actor: Actor = Depends(actor_context)):
         _require_privileged_role(actor)
         state = store.get_state(actor.tenant_id)
@@ -1036,7 +1203,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         proposal = store.get_latest_proposal(actor.tenant_id)
         return explain_proposal(proposal, state)
 
-    @app.get("/api/v1/benchmark/report")
+    @app.get(
+        "/api/v1/benchmark/report",
+        response_model=BenchmarkReportResponse,
+        responses={404: {"model": ApiError}},
+    )
     def benchmark_report():
         report_path = Path(__file__).resolve().parents[2] / "data" / "benchmark_results.json"
         if not report_path.exists():

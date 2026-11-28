@@ -245,12 +245,14 @@ export default function OverviewPage({
             <div className="delay-track">
               <div>
                 <small>ORIGINAL ETA</small>
-                <b>{disruption ? formatTime(disruption.original_eta_min) : '1:30 PM'}</b>
+                <b>{disruption?.original_eta_min != null ? formatTime(disruption.original_eta_min) : '1:30 PM'}</b>
               </div>
               <ArrowRight size={15} />
               <div>
                 <small>REVISED ETA</small>
-                <b className="text-danger">{disruption ? formatTime(disruption.revised_eta_min) : '4:30 PM'}</b>
+                <b className="text-danger">
+                  {disruption?.revised_eta_min != null ? formatTime(disruption.revised_eta_min) : '4:30 PM'}
+                </b>
               </div>
             </div>
             <div className="impact-list">

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ALLOWED_ACTION_TYPES: frozenset[str] = frozenset(
     {
@@ -169,7 +169,197 @@ class VerificationResult(BaseModel):
     checked_at: datetime = Field(default_factory=utcnow)
 
 
+class VerifyProposalResponse(VerificationResult):
+    model_config = ConfigDict(extra="allow")
+
+    identity_adapter: str
+
+
 class ApiError(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     code: str
     message: str
     details: dict[str, Any] = Field(default_factory=dict)
+
+
+class HealthResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    status: str
+    service: str
+    mode: str
+
+
+class RooftopStateResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scenario_id: str
+    state_version: int
+    snapshot_hash: str
+    identity_adapter: str
+    repair_orders: list[dict[str, Any]]
+    technicians: list[dict[str, Any]]
+    bays: list[dict[str, Any]]
+    supplier_offers: list[dict[str, Any]]
+    disruptions: list[dict[str, Any]]
+    readiness: list[dict[str, Any]]
+    evidence_label: str
+
+
+class MetricsResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scenario_id: str
+    currency: str
+    currency_code: Literal["INR", "USD"]
+    state_version: int
+    original_promise_min: int
+    baseline_completion_min: int
+    recovered_completion_min: int
+    completion_earlier_min: int
+    minutes_early_vs_promise: int
+    heavy_bay_blocked_before_min: int
+    heavy_bay_blocked_after_min: int
+    heavy_bay_blocked_avoided_min: int
+    active_ro_count: int
+    active_bay_count: int
+    on_time_promise_pct_before: float
+    on_time_promise_pct_after: float
+    bay_utilization_pct_before: float
+    bay_utilization_pct_after: float
+    evidence: str
+    ledger: dict[str, Any]
+    recommended_plan: dict[str, Any] | None = None
+
+
+class BlastRadiusResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scenario_id: str
+    state_version: int
+    nodes: list[dict[str, Any]]
+    edges: list[dict[str, Any]]
+    summary: dict[str, int]
+
+
+class ProposalResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    proposal_id: str
+    tenant_id: str
+    rooftop_id: str
+    action_type: str
+    supplier_id: str | None = None
+    source_event_ids: list[str]
+    actions: list[dict[str, Any]]
+    read_set: dict[str, Any]
+    status: str
+    engine: str
+    solver_status: str
+    termination_reason: str
+    fallback_reason: str | None = None
+    recovery: dict[str, Any]
+    verification: dict[str, Any] | None = None
+
+
+class ApproveResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    status: str
+    proposal_id: str
+    duplicate: bool = False
+    identity_adapter: str
+    committed: bool | None = None
+    state_version: int | None = None
+    outbox_status: str | None = None
+    outbox_count: int | None = None
+    outbox_action_types: list[str] | None = None
+
+
+class AgentArenaResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scenario_id: str
+    barrier_used: bool
+    initial_state_version: int
+    committed_state_version: int
+    contention: dict[str, Any]
+    winner: dict[str, Any]
+    loser: dict[str, Any]
+    replan: dict[str, Any]
+    steps: list[dict[str, Any]]
+    replay_steps: list[dict[str, Any]]
+    agent_a: dict[str, Any]
+    agent_b: dict[str, Any]
+    agent_b_replanned: dict[str, Any]
+
+
+class AuditVerifyChainResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    valid: bool
+    checked_records: int
+    broken_at_id: int | None = None
+    broken_audit_id: str | None = None
+    head_hash: str
+    scope: str
+    seal_mode: str
+
+
+class IntakeExtractResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    status: Literal["EXTRACTED", "ABSTAINED"]
+    abstention_reason: str | None = None
+    abstention_detail: str | None = None
+    extractor_mode: str
+    model_version: str
+    confidence: float
+    content_hash: str
+    scenario_id: str
+    candidate_event: dict[str, Any] | None = None
+    evidence_spans: list[dict[str, Any]]
+    validation_checks: list[dict[str, Any]]
+    requires_human_confirmation: bool
+    commit_authority: bool
+    synthetic: bool
+
+
+class IntakeConfirmResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    duplicate: bool
+    event: dict[str, Any]
+    state_version: int | None = None
+    extractor_mode: str
+    model_version: str
+    content_hash: str
+
+
+class CustomerTrackerResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scenario_id: str
+    currency: Literal["INR", "USD"]
+    state_version: int
+    read_only: bool
+    commit_authority: bool
+    synthetic: bool
+    pii_present: bool
+    vehicle_token: str
+    ro_id: str
+    stage_timeline: list[dict[str, Any]]
+    promise_card: dict[str, Any]
+    handover: dict[str, Any]
+
+
+class BenchmarkReportResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    benchmark_id: str
+    synthetic: bool
+    currency: Literal["INR", "USD"]
+    seeds_per_family: int
+    total_scenarios: int
+    families: dict[str, Any]

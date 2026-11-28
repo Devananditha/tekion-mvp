@@ -49,6 +49,8 @@ def verify_actions(
     actions: list[dict],
     state: dict,
     supplier_id: str | None = None,
+    *,
+    supplier_ids: dict[str, str] | None = None,
 ) -> VerificationResult:
     """Independently verify C1-C7 hard constraints by rebuilding context from snapshot state."""
     techs = {x["id"]: x for x in state["technicians"]}
@@ -118,6 +120,17 @@ def verify_actions(
     tick_minutes = int(state.get("operating_calendar", {}).get("tick_minutes", TICK_MINUTES))
     future_overrides = future_parts_delay_overrides(state)
     chosen_raw = offers.get(supplier_id) if supplier_id else None
+    if supplier_id and not chosen_raw:
+        errors["C2"].append(f"Unknown or unverified supplier_id {supplier_id}")
+    if supplier_ids:
+        for map_part_id, map_sup_id in supplier_ids.items():
+            mapped_offer = offers.get(map_sup_id)
+            if not mapped_offer or mapped_offer.get("part_id") != map_part_id:
+                errors["C2"].append(f"Invalid supplier mapping {map_part_id} -> {map_sup_id}")
+        if supplier_id and len(supplier_ids) == 1 and supplier_id not in supplier_ids.values():
+            errors["C2"].append(
+                f"Primary supplier_id {supplier_id} mismatches supplier_ids {list(supplier_ids.values())}"
+            )
     chosen = evaluate_offer_eta(chosen_raw, tick_minutes=tick_minutes) if chosen_raw else None
     part_ready_by_op: dict[str, int] = {}
     for a in actions:
@@ -136,24 +149,30 @@ def verify_actions(
                 errors["C2"].append(f"{a['operation_id']}: unknown or unverified part {part_id}")
                 continue
             needed_qty = int(req_quantities.get(part_id, part.get("quantity", 1)))
+            part_sup_id = supplier_ids.get(part_id) if supplier_ids else None
+            part_offer = (
+                evaluate_offer_eta(offers[part_sup_id], tick_minutes=tick_minutes)
+                if part_sup_id and part_sup_id in offers
+                else chosen
+            )
             if part_id in future_overrides:
                 ready_at = int(future_overrides[part_id])
                 if int(part.get("quantity", 0)) < needed_qty:
                     errors["C2"].append(f"{a['operation_id']}: insufficient quantity for part {part_id}")
-            elif chosen and chosen.get("part_id") == part_id:
+            elif part_offer and part_offer.get("part_id") == part_id:
                 if (
-                    chosen.get("fitment") != part.get("fitment")
-                    or chosen.get("stock_status") != "IN_STOCK"
-                    or not chosen.get("fresh")
-                    or not chosen.get("quote_valid")
-                    or chosen.get("geographically_feasible") is False
-                    or chosen.get("receiving_feasible") is False
-                    or int(chosen.get("quantity", 0)) < needed_qty
+                    part_offer.get("fitment") != part.get("fitment")
+                    or part_offer.get("stock_status") != "IN_STOCK"
+                    or not part_offer.get("fresh")
+                    or not part_offer.get("quote_valid")
+                    or part_offer.get("geographically_feasible") is False
+                    or part_offer.get("receiving_feasible") is False
+                    or int(part_offer.get("quantity", 0)) < needed_qty
                 ):
                     errors["C2"].append(f"{a['operation_id']}: selected supplier offer is ineligible")
                     ready_at = int(part.get("ready_at", 0) or 0)
                 else:
-                    ready_at = int(chosen.get("eta_p50", chosen.get("eta_p90", part.get("ready_at", 0) or 0)))
+                    ready_at = int(part_offer.get("eta_p50", part_offer.get("eta_p90", part.get("ready_at", 0) or 0)))
             else:
                 if int(part.get("quantity", 0)) < needed_qty:
                     errors["C2"].append(f"{a['operation_id']}: insufficient stock quantity for part {part_id}")
@@ -218,6 +237,7 @@ def verify_actions(
         else calendar["close_min"]
     )
     working_days = set(calendar.get("working_days", [0, 1, 2, 3, 4, 5]))
+    explicit_now = state.get("now_min")
     for a in actions:
         unit = units.get(a["operation_id"], {})
         if unit.get("scheduled_day") is not None and unit["scheduled_day"] not in working_days:
@@ -229,6 +249,13 @@ def verify_actions(
             errors["C5"].append(f"{a['operation_id']}: outside operating calendar")
         if int(a["start_min"]) < int(tech["available_from"]) or int(a["end_min"]) > int(tech["available_to"]):
             errors["C5"].append(f"{a['operation_id']}: outside technician shift")
+        if explicit_now is not None and unit.get("status") not in {"COMPLETED", "IN_PROGRESS"}:
+            now_m = int(explicit_now)
+            if int(unit.get("start_min", 0)) >= now_m or unit.get("status") == "WAITING_PARTS":
+                if int(a["start_min"]) < now_m:
+                    errors["C5"].append(
+                        f"{a['operation_id']}: unstarted op scheduled at {a['start_min']} before causal now_min {now_m}"
+                    )
         if unit.get("status") == "COMPLETED":
             if (
                 int(a["start_min"]) != int(unit["start_min"])

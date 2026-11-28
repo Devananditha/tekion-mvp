@@ -69,6 +69,88 @@ export type Readiness = {
   confidence?: string;
 };
 
+export type Technician = {
+  id: string;
+  name: string;
+  skills: string[];
+  certifications: string[];
+  available_from: number;
+  available_to: number;
+  [key: string]: unknown;
+};
+
+export type Bay = {
+  id: string;
+  name: string;
+  bay_type?: string;
+  online: boolean;
+  capabilities: string[];
+  lift_capacity_kg?: number;
+  equipment?: string[];
+  [key: string]: unknown;
+};
+
+export type PartRecord = {
+  fitment?: string;
+  fitment_verified?: boolean;
+  quantity?: number;
+  ready_at?: number;
+  status?: string;
+  [key: string]: unknown;
+};
+
+export type SupplierOffer = {
+  supplier_id: string;
+  supplier_name?: string;
+  part_id?: string;
+  fitment?: string;
+  quantity?: number;
+  stock_status?: string;
+  eta_p10: number;
+  eta_p50: number;
+  eta_p90: number;
+  eta_samples?: number[];
+  freight?: number;
+  freight_inr?: number;
+  freight_usd?: number;
+  quote_valid?: boolean;
+  fresh?: boolean;
+  geographically_feasible?: boolean;
+  receiving_feasible?: boolean;
+  [key: string]: unknown;
+};
+
+export type DisruptionEvent = {
+  event_id?: string;
+  id?: string;
+  type?: string;
+  event_type?: string;
+  target?: string;
+  message?: string;
+  severity?: string;
+  observed_at_min?: number;
+  original_eta_min?: number;
+  revised_eta_min?: number;
+  absent_from_min?: number;
+  absent_to_min?: number;
+  affected_part_id?: string;
+  payload?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+export type ScheduledAction = {
+  ro_id?: string;
+  operation_id?: string;
+  bay_id?: string;
+  technician_id?: string;
+  start_min?: number;
+  end_min?: number;
+  supplier_id?: string;
+  [key: string]: unknown;
+};
+
+export type LedgerSummary = Record<string, any>;
+
 export type State = {
   scenario_id: string;
   currency?: CurrencyCode;
@@ -77,14 +159,14 @@ export type State = {
   identity_adapter?: string;
   repair_orders: Order[];
   operations?: Operation[];
-  technicians: any[];
-  bays: any[];
-  parts?: Record<string, any>;
+  technicians: Technician[];
+  bays: Bay[];
+  parts?: Record<string, PartRecord>;
   operating_calendar?: { open_min: number; close_min: number; overtime_close_min?: number; tick_minutes?: number };
-  supplier_offers: any[];
+  supplier_offers: SupplierOffer[];
   readiness: Readiness[];
   evidence_label: string;
-  disruptions: any[];
+  disruptions: DisruptionEvent[];
 };
 
 export type RecommendedPlanSummary = {
@@ -101,12 +183,13 @@ export type RecommendedPlanSummary = {
   eta_p90?: number | null;
   freight_cost?: number;
   currency?: CurrencyCode;
-  actions?: any[];
+  actions?: ScheduledAction[];
 };
 
 export type Metrics = {
   scenario_id: string;
   currency: string;
+  currency_code?: CurrencyCode;
   original_promise_min: number;
   original_promise_tick: number;
   baseline_completion_min: number;
@@ -146,8 +229,8 @@ export type Metrics = {
   annual_recovery_only_inr?: number;
   evidence: string;
   financial_model_label?: string;
-  objective_components?: any[];
-  ledger?: any;
+  objective_components?: Record<string, unknown>[];
+  ledger?: LedgerSummary;
   recommended_plan?: RecommendedPlanSummary | null;
 };
 
@@ -167,22 +250,75 @@ export type CommitResult = {
 export type Proposal = {
   proposal_id: string;
   status: string;
+  created_at?: string;
   engine?: string;
   solver_status?: string;
   termination_reason?: string;
   fallback_reason?: string | null;
   supplier_id: string | null;
-  actions: any[];
-  recovery: any;
-  verification?: any;
-  read_set: any;
+  supplier_ids?: Record<string, string> | null;
+  actions: ScheduledAction[];
+  recovery: Record<string, any>;
+  verification?: Record<string, any> | null;
+  read_set: Record<string, any>;
   committed_state_version?: number;
+};
+
+export type InfeasibleDetail = {
+  code?: string;
+  no_recovery_reason?: string;
+  engine?: string;
+  solver_status?: string;
+  termination_reason?: string;
+  fallback_reason?: string | null;
+  message?: string;
+  rejected_offers?: Record<string, any>[];
+  [key: string]: unknown;
+};
+
+export type ReplayTrace = {
+  scenario_id?: string;
+  state: State;
+  events: Record<string, any>[];
+  proposals: Proposal[];
+  audit: Record<string, any>[];
+  outbox: Record<string, any>[];
+  ledger?: LedgerSummary;
+  [key: string]: unknown;
+};
+
+export type ArenaResult = {
+  scenario_id: string;
+  barrier_used: boolean;
+  initial_state_version: number;
+  committed_state_version: number;
+  expected?: string;
+  contention?: { shared_resources?: string[]; [key: string]: unknown };
+  winner?: Record<string, any>;
+  loser?: Record<string, any>;
+  replan?: Record<string, any>;
+  steps?: Record<string, any>[];
+  replay_steps?: Record<string, any>[];
+  agent_a?: Record<string, any>;
+  agent_b?: Record<string, any>;
+  agent_b_replanned?: Record<string, any>;
+  [key: string]: unknown;
+};
+
+export type IntakeConfirmResult = {
+  duplicate: boolean;
+  event: Record<string, any>;
+  state_version?: number | null;
+  extractor_mode: string;
+  model_version: string;
+  content_hash: string;
+  [key: string]: unknown;
 };
 
 export type BlastRadiusGraph = {
   scenario_id: string;
   state_version: number;
-  nodes: { id: string; kind: string; label: string; status: string; meta: Record<string, any> }[];
+  nodes: { id: string; kind: string; label: string; status: string; meta: Record<string, unknown> }[];
   edges: { id: string; source: string; target: string; relation: string; impact: string }[];
   summary: {
     disrupted_ro_count: number;
@@ -194,11 +330,24 @@ export type BlastRadiusGraph = {
   };
 };
 
+export type BaselinePlannerResult = {
+  planner_id?: string;
+  label?: string;
+  status?: string;
+  engine?: string;
+  weighted_lateness_min?: number;
+  on_time_promise_pct?: number;
+  heavy_bay_blocked_min?: number;
+  freight_cost?: number;
+  net_objective?: number;
+  [key: string]: unknown;
+};
+
 export type BaselineComparison = {
   scenario_id: string;
   currency: CurrencyCode;
   snapshot_hash: string;
-  planners: Record<string, any>;
+  planners: Record<string, BaselinePlannerResult>;
   comparison: Record<string, number | null>;
 };
 
@@ -209,6 +358,7 @@ export type ChainVerification = {
   broken_audit_id?: string | null;
   head_hash: string;
   scope: string;
+  seal_mode?: string;
 };
 
 export type DisruptionTrend = {

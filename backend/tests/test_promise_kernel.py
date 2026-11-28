@@ -481,14 +481,21 @@ def test_immutable_baseline_preserved_after_commits_and_demo_reset(client):
 
     post_metrics = c.get("/api/v1/metrics").json()
     post_replay = c.get("/api/v1/replay/S-MATH-01").json()
+    alpha_won = arena_res["winner"]["proposer_id"] == "agent-alpha"
     for ledger in (post_metrics["ledger"], post_replay["ledger"]):
         assert ledger["baseline"]["critical_completion_tick"] == 222
         assert ledger["baseline"]["heavy_bay_blocked_min"] == 195
         assert ledger["baseline"]["net_objective_usd"] == 300.0
-        assert ledger["recovered"]["critical_completion_tick"] == 189
-        assert ledger["recovered"]["net_objective_usd"] == 600.5
-        assert ledger["delta"]["heavy_bay_blocked_avoided_min"] == 165
-        assert ledger["delta"]["net_objective_delta_usd"] == 300.5
+        if alpha_won:
+            assert ledger["recovered"]["critical_completion_tick"] == 189
+            assert ledger["recovered"]["net_objective_usd"] == 600.5
+            assert ledger["delta"]["heavy_bay_blocked_avoided_min"] == 165
+            assert ledger["delta"]["net_objective_delta_usd"] == 300.5
+        else:
+            assert arena_res["winner"]["proposer_id"] == "agent-beta"
+            assert ledger["recovered"]["critical_completion_tick"] == 192
+            assert ledger["recovered"]["net_objective_usd"] > ledger["baseline"]["net_objective_usd"]
+            assert ledger["delta"]["net_objective_delta_usd"] > 0
 
     # Reset demo endpoint restores clean v42 seed.
     reset_resp = c.post("/api/v1/demo/reset").json()

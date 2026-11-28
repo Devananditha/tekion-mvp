@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
@@ -10,6 +11,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from app.domain.scenario import SCENARIO_ID, build_scenario, snapshot_hash
+from app.services.eta_stats import evaluate_offer_eta
+from app.services.ledger import TICK_MINUTES, scenario_now_min
 
 GENESIS_HASH = "0" * 64
 IDENTITY_ADAPTER_LABEL = "local_demo_header_adapter_not_production_auth"
@@ -26,8 +29,9 @@ def _compute_audit_record_hash(
     payload_json: str,
     created_at: str,
     prev_hash: str,
+    hmac_key: str | None = None,
 ) -> str:
-    """Compute deterministic SHA-256 link for one row in the local SQLite audit chain."""
+    """Compute deterministic SHA-256 or keyed HMAC-SHA256 link for one local SQLite audit row."""
     canonical = json.dumps(
         {
             "seq": seq,
@@ -43,7 +47,144 @@ def _compute_audit_record_hash(
         sort_keys=True,
         separators=(",", ":"),
     )
+    key = hmac_key if hmac_key is not None else os.getenv("PRAVEX_AUDIT_HMAC_KEY")
+    if key:
+        return hmac.new(key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _project_event_onto_state(state: dict, event: dict) -> None:
+    """Apply supported live operational event deltas onto rooftop_state in-place."""
+    etype = str(event.get("event_type") or "")
+    ev_payload = dict(event.get("payload") or {})
+    now_m = scenario_now_min(state)
+    tick_minutes = int(state.get("operating_calendar", {}).get("tick_minutes", TICK_MINUTES))
+
+    if etype == "SUPPLIER_ETA_UPDATE":
+        part_id = ev_payload.get("part_id") or event.get("part_id")
+        rev_eta = ev_payload.get("revised_eta_min") or event.get("revised_eta_min")
+        sup_id = ev_payload.get("supplier_id") or event.get("supplier_id")
+        if part_id and rev_eta is not None and part_id in state.get("parts", {}):
+            rev_val = int(rev_eta)
+            part = state["parts"][part_id]
+            offers = state.get("supplier_offers", [])
+            eligible = [
+                o
+                for o in offers
+                if o.get("part_id") == part_id
+                and o.get("fitment") == part.get("fitment")
+                and o.get("stock_status") == "IN_STOCK"
+                and o.get("quote_valid")
+                and o.get("fresh")
+                and o.get("geographically_feasible") is not False
+                and o.get("receiving_feasible") is not False
+            ]
+            if sup_id:
+                targets = [o for o in eligible if o.get("supplier_id") == sup_id]
+            else:
+                hotshot = [
+                    o
+                    for o in eligible
+                    if any(
+                        tok in f"{o.get('supplier_id', '')} {o.get('supplier_name', '')}".lower()
+                        for tok in ("hotshot", "rush", "courier", "local")
+                    )
+                ]
+                targets = hotshot or eligible
+            for off in targets:
+                old_p50 = int(off.get("eta_p50", rev_val))
+                delta = rev_val - old_p50
+                off["eta_p50"] = rev_val
+                if off.get("eta_p10") is not None:
+                    off["eta_p10"] = max(480, min(rev_val, int(off["eta_p10"]) + delta))
+                else:
+                    off["eta_p10"] = max(480, rev_val - 15)
+                if off.get("eta_p90") is not None:
+                    off["eta_p90"] = max(rev_val, int(off["eta_p90"]) + delta)
+                else:
+                    off["eta_p90"] = rev_val + 15
+                if off.get("eta_samples"):
+                    shifted = [max(480, int(s) + delta) for s in off["eta_samples"]]
+                    probe = evaluate_offer_eta({**off, "eta_samples": shifted}, tick_minutes=tick_minutes)
+                    if probe["eta_p50"] == rev_val:
+                        off["eta_samples"] = shifted
+                    else:
+                        off["eta_samples"] = [off["eta_p10"], rev_val, rev_val, rev_val, off["eta_p90"]]
+                else:
+                    off["eta_samples"] = [off["eta_p10"], rev_val, rev_val, rev_val, off["eta_p90"]]
+                evaluated = evaluate_offer_eta(off, tick_minutes=tick_minutes)
+                off["eta_stats"] = evaluated.get("eta_stats")
+                off["version"] = int(off.get("version", 1)) + 1
+        return
+
+    if etype == "PARTS_DELAY":
+        part_id = ev_payload.get("part_id") or event.get("part_id")
+        rev_eta = ev_payload.get("revised_eta_min") or event.get("revised_eta_min")
+        if part_id and rev_eta is not None and part_id in state.get("parts", {}):
+            rev_val = int(rev_eta)
+            part = state["parts"][part_id]
+            orig_eta = int(ev_payload.get("original_eta_min", part.get("ready_at", 480)))
+            part["ready_at"] = rev_val
+            part["status"] = "DELAYED"
+            part["version"] = int(part.get("version", 1)) + 1
+            state.setdefault("disruptions", []).append(
+                {
+                    "event_id": event["event_id"],
+                    "type": "PARTS_DELAY",
+                    "target": event.get("target"),
+                    "part_id": part_id,
+                    "original_eta_min": orig_eta,
+                    "revised_eta_min": rev_val,
+                    "delay_min": max(0, rev_val - orig_eta),
+                    "observed_at_min": int(ev_payload.get("observed_at_min", now_m)),
+                }
+            )
+        return
+
+    if etype == "TECH_ABSENCE":
+        tech_ids = {t["id"] for t in state.get("technicians", [])}
+        tech_id = ev_payload.get("technician_id") or (
+            event.get("target") if event.get("target") in tech_ids else None
+        )
+        a_from = ev_payload.get("absent_from_min") or event.get("absent_from_min")
+        a_to = ev_payload.get("absent_to_min") or event.get("absent_to_min")
+        if tech_id and tech_id in tech_ids and a_from is not None and a_to is not None:
+            state.setdefault("disruptions", []).append(
+                {
+                    "event_id": event["event_id"],
+                    "type": "TECH_ABSENCE",
+                    "target": tech_id,
+                    "absent_from_min": int(a_from),
+                    "absent_to_min": int(a_to),
+                    "observed_at_min": int(ev_payload.get("observed_at_min", now_m)),
+                }
+            )
+            for tech in state.get("technicians", []):
+                if tech["id"] == tech_id:
+                    tech["version"] = int(tech.get("version", 1)) + 1
+        return
+
+    if etype == "BAY_OUTAGE":
+        bay_ids = {b["id"] for b in state.get("bays", [])}
+        bay_id = ev_payload.get("bay_id") or (
+            event.get("target") if event.get("target") in bay_ids else None
+        )
+        o_from = ev_payload.get("offline_from_min") or event.get("offline_from_min")
+        o_to = ev_payload.get("offline_to_min") or event.get("offline_to_min")
+        if bay_id and bay_id in bay_ids and o_from is not None and o_to is not None:
+            state.setdefault("disruptions", []).append(
+                {
+                    "event_id": event["event_id"],
+                    "type": "BAY_OUTAGE",
+                    "target": bay_id,
+                    "offline_from_min": int(o_from),
+                    "offline_to_min": int(o_to),
+                    "observed_at_min": int(ev_payload.get("observed_at_min", now_m)),
+                }
+            )
+            for bay in state.get("bays", []):
+                if bay["id"] == bay_id:
+                    bay["version"] = int(bay.get("version", 1)) + 1
 
 ROOT = Path(__file__).resolve().parents[3]
 DB_PATH = Path(os.getenv("PRAVEX_DB_PATH") or str(ROOT / "data" / "pravex.db"))
@@ -516,7 +657,9 @@ class Store:
             c.close()
 
     def verify_audit_chain(self, tenant: str = "tenant-demo") -> dict:
-        """Recompute SHA-256 hash chain across all persisted local SQLite audit rows."""
+        """Recompute SHA-256 or HMAC-SHA256 hash chain across all persisted local SQLite audit rows."""
+        hmac_key = os.getenv("PRAVEX_AUDIT_HMAC_KEY")
+        seal_mode = "hmac-sha256" if hmac_key else "sha256"
         with self.connection() as c:
             rows = c.execute(
                 "SELECT audit_id, tenant_id, proposal_id, event_type, actor_json, payload_json, created_at, seq, prev_hash, record_hash "
@@ -539,6 +682,7 @@ class Store:
                 payload_json=str(r[5]),
                 created_at=str(r[6]),
                 prev_hash=actual_prev,
+                hmac_key=hmac_key or "",
             )
             if actual_seq != expected_seq or actual_prev != prev or actual_hash != recomputed:
                 return {
@@ -549,6 +693,7 @@ class Store:
                     "head_hash": actual_hash,
                     "expected_hash": recomputed,
                     "scope": "local_demo_sqlite",
+                    "seal_mode": seal_mode,
                 }
             prev = actual_hash
         return {
@@ -558,6 +703,7 @@ class Store:
             "broken_audit_id": None,
             "head_hash": prev,
             "scope": "local_demo_sqlite",
+            "seal_mode": seal_mode,
         }
 
     def _outbox_digest_on_conn(self, c, tenant: str) -> str:
@@ -769,6 +915,7 @@ class Store:
             )
             row = c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id=?", (tenant,)).fetchone()
             state = json.loads(row[0])
+            _project_event_onto_state(state, event)
             state["state_version"] += 1
             state["snapshot_hash"] = snapshot_hash(state)
             c.execute(
@@ -1059,9 +1206,9 @@ class Store:
                 ).fetchone()
                 baseline = json.loads(b_row[0]) if b_row else state
                 proposals = [
-                    json.loads(x[0])
+                    {**json.loads(x[0]), "created_at": json.loads(x[0]).get("created_at") or x[1]}
                     for x in c.execute(
-                        "SELECT payload_json FROM proposals WHERE tenant_id=? ORDER BY rowid ASC", (tenant,)
+                        "SELECT payload_json, created_at FROM proposals WHERE tenant_id=? ORDER BY rowid ASC", (tenant,)
                     )
                 ]
                 committed_row = c.execute(

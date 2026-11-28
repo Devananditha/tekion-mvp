@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import {
+  ArenaResult,
   BaselineComparison,
   BenchmarkReport,
   BlastRadiusGraph,
@@ -11,10 +12,13 @@ import {
   DecisionExplanation,
   DisruptionTrend,
   ImpactCalculation,
+  InfeasibleDetail,
+  IntakeConfirmResult,
   IntakeExtractionResult,
   IntakeSamplesResponse,
   Metrics,
   Proposal,
+  ReplayTrace,
   ScenariosPayload,
   State,
   Tab,
@@ -27,10 +31,10 @@ export function usePravexConsole() {
   const [state, setState] = useState<State | null>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
-  const [infeasibleDetail, setInfeasibleDetail] = useState<any>(null);
+  const [infeasibleDetail, setInfeasibleDetail] = useState<InfeasibleDetail | null>(null);
   const [commitResult, setCommitResult] = useState<CommitResult | null>(null);
-  const [replay, setReplay] = useState<any>(null);
-  const [arena, setArena] = useState<any>(null);
+  const [replay, setReplay] = useState<ReplayTrace | null>(null);
+  const [arena, setArena] = useState<ArenaResult | null>(null);
   const [chainVerification, setChainVerification] = useState<ChainVerification | null>(null);
   const [blastRadius, setBlastRadius] = useState<BlastRadiusGraph | null>(null);
   const [baselineCompare, setBaselineCompare] = useState<BaselineComparison | null>(null);
@@ -46,7 +50,7 @@ export function usePravexConsole() {
   const [aiIntakeEnabled, setAiIntakeEnabled] = useState(true);
   const [intakeSamples, setIntakeSamples] = useState<IntakeSamplesResponse | null>(null);
   const [intakeExtraction, setIntakeExtraction] = useState<IntakeExtractionResult | null>(null);
-  const [intakeConfirmResult, setIntakeConfirmResult] = useState<any>(null);
+  const [intakeConfirmResult, setIntakeConfirmResult] = useState<IntakeConfirmResult | null>(null);
   const [explanation, setExplanation] = useState<DecisionExplanation | null>(null);
   const [benchmarkReport, setBenchmarkReport] = useState<BenchmarkReport | null>(null);
   const [benchmarkError, setBenchmarkError] = useState('');
@@ -103,7 +107,7 @@ export function usePravexConsole() {
       const seq = ++replaySeqRef.current;
       try {
         const sid = explicitScenarioId || state?.scenario_id || 'S-MATH-01';
-        const data = await api<any>(`/api/v1/replay/${sid}`);
+        const data = await api<ReplayTrace>(`/api/v1/replay/${sid}`);
         if (seq !== replaySeqRef.current) return;
         setReplay(data);
       } catch (e) {
@@ -439,7 +443,7 @@ export function usePravexConsole() {
     setBusy('arena');
     setError('');
     try {
-      const res = await api<any>('/api/v1/agent-arena/run', { method: 'POST' });
+      const res = await api<ArenaResult>('/api/v1/agent-arena/run', { method: 'POST' });
       await Promise.all([load(), refreshReplay(res.scenario_id)]);
       setArena(res);
       setNotice('Agent Arena completed: first writer committed; stale contender rejected with zero side effects.');
@@ -473,7 +477,7 @@ export function usePravexConsole() {
     setBusy('intake-confirm');
     setError('');
     try {
-      const res = await api<any>('/api/v1/intake/confirm', {
+      const res = await api<IntakeConfirmResult>('/api/v1/intake/confirm', {
         method: 'POST',
         body: JSON.stringify({
           raw_text: rawText,
