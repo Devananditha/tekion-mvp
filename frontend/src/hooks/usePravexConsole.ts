@@ -5,6 +5,7 @@ import {
   BaselineComparison,
   BenchmarkReport,
   BlastRadiusGraph,
+  CarryoverReport,
   ChainVerification,
   CommitResult,
   CurrencyCode,
@@ -53,6 +54,7 @@ export function usePravexConsole() {
   const [intakeConfirmResult, setIntakeConfirmResult] = useState<IntakeConfirmResult | null>(null);
   const [explanation, setExplanation] = useState<DecisionExplanation | null>(null);
   const [benchmarkReport, setBenchmarkReport] = useState<BenchmarkReport | null>(null);
+  const [carryoverReport, setCarryoverReport] = useState<CarryoverReport | null>(null);
   const [benchmarkError, setBenchmarkError] = useState('');
   const [distributions, setDistributions] = useState<DatagenDistributions | null>(null);
   const [impactData, setImpactData] = useState<ImpactCalculation | null>(null);
@@ -70,7 +72,7 @@ export function usePravexConsole() {
       const bench = await api<BenchmarkReport>('/api/v1/benchmark/report');
       setBenchmarkReport(bench);
     } catch (e) {
-      setBenchmarkError((e as Error).message || 'Failed to load persisted 90-seed benchmark report.');
+      setBenchmarkError((e as Error).message || 'Failed to load persisted 120-seed benchmark report.');
     } finally {
       inFlightRef.current.delete('benchmark');
     }
@@ -173,11 +175,12 @@ export function usePravexConsole() {
     const impSeq = ++impactSeqRef.current;
     setBenchmarkError('');
     try {
-      const [bench, dist, w1Base, stage2Ref] = await Promise.all([
+      const [bench, carryover, dist, w1Base, stage2Ref] = await Promise.all([
         api<BenchmarkReport>('/api/v1/benchmark/report').catch((e) => {
-          setBenchmarkError((e as Error).message || 'Failed to load persisted benchmark report.');
+          setBenchmarkError((e as Error).message || 'Failed to load persisted 120-seed benchmark report.');
           return null;
         }),
+        api<CarryoverReport>('/api/v1/benchmark/carryover').catch(() => null),
         api<DatagenDistributions>('/api/v1/datagen/distributions'),
         api<ImpactCalculation>('/api/v1/impact/calculate', {
           method: 'POST',
@@ -189,6 +192,7 @@ export function usePravexConsole() {
         }),
       ]);
       if (bench) setBenchmarkReport(bench);
+      if (carryover) setCarryoverReport(carryover);
       setDistributions(dist);
       if (impSeq === impactSeqRef.current) {
         setImpactData(w1Base);
@@ -277,6 +281,7 @@ export function usePravexConsole() {
     proposal,
     explanation,
     benchmarkReport,
+    carryoverReport,
     benchmarkError,
     refreshBenchmarkReport,
     distributions,
@@ -548,6 +553,7 @@ export function usePravexConsole() {
     intakeConfirmResult,
     explanation,
     benchmarkReport,
+    carryoverReport,
     benchmarkError,
     refreshBenchmarkReport,
     distributions,

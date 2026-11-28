@@ -279,6 +279,7 @@ def _build_supplier_offers(
     rng: random.Random,
     tick_minutes: int = 5,
     hotshot_available: bool = True,
+    id_suffix: str = "",
 ) -> list[dict]:
     lanes = config["supply_lanes"]
     hotshot_p50 = dispatch_min + hotshot_p50_lead
@@ -301,7 +302,7 @@ def _build_supplier_offers(
 
     raw_offers = [
         {
-            "supplier_id": "SUP-BLR-HOTSHOT",
+            "supplier_id": f"SUP-BLR-HOTSHOT{id_suffix}",
             "supplier_name": "Whitefield Rush Courier",
             "lane": "HOTSHOT_COURIER",
             "part_id": part_id,
@@ -326,7 +327,7 @@ def _build_supplier_offers(
             "version": 1,
         },
         {
-            "supplier_id": "SUP-BLR-LOCAL-FITFAIL",
+            "supplier_id": f"SUP-BLR-LOCAL-FITFAIL{id_suffix}",
             "supplier_name": "KR Puram Spares Hub",
             "lane": "LOCAL_MARKET",
             "part_id": part_id,
@@ -351,7 +352,7 @@ def _build_supplier_offers(
             "version": 1,
         },
         {
-            "supplier_id": "SUP-BLR-LOCAL-STALE",
+            "supplier_id": f"SUP-BLR-LOCAL-STALE{id_suffix}",
             "supplier_name": "Outer Ring Auto Trade",
             "lane": "LOCAL_MARKET",
             "part_id": part_id,
@@ -380,7 +381,7 @@ def _build_supplier_offers(
             "version": 1,
         },
         {
-            "supplier_id": "SUP-BLR-REGIONAL-DEPOT",
+            "supplier_id": f"SUP-BLR-REGIONAL-DEPOT{id_suffix}",
             "supplier_name": "Peenya OEM Regional Depot",
             "lane": "OEM_REGIONAL_DEPOT",
             "part_id": part_id,
@@ -405,7 +406,7 @@ def _build_supplier_offers(
             "version": 1,
         },
         {
-            "supplier_id": "SUP-BLR-CENTRAL-DEPOT",
+            "supplier_id": f"SUP-BLR-CENTRAL-DEPOT{id_suffix}",
             "supplier_name": "Hosur Central Warehouse",
             "lane": "CENTRAL_DEPOT",
             "part_id": part_id,
@@ -444,7 +445,7 @@ def build_day(
     config: dict | None = None,
 ) -> dict:
     """Deterministically generate a 10-bay Bengaluru rooftop day slice with multi-op DAG routes."""
-    if disruption_family not in {"PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE"}:
+    if disruption_family not in {"PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE", "COMPOUND_MULTI_FAULT"}:
         raise ValueError(f"Unsupported disruption_family: {disruption_family}")
 
     cfg = config or load_config()
@@ -457,7 +458,9 @@ def build_day(
     rooftop = cfg["rooftop"]
     bays = [{**deepcopy(b), "evidence_tag": cfg["capacity"]["bays"]["evidence_tag"], "version": 1} for b in cfg["capacity"]["bays"]["inventory"]]
     technicians = [{**deepcopy(t), "evidence_tag": cfg["capacity"]["technicians"]["evidence_tag"], "version": 1} for t in cfg["capacity"]["technicians"]["roster"]]
-    parts, stock = _build_parts_and_stock(cfg, part_delay_active=(hero_mode or disruption_family == "PARTS_DELAY"))
+    parts, stock = _build_parts_and_stock(
+        cfg, part_delay_active=(hero_mode or disruption_family in {"PARTS_DELAY", "COMPOUND_MULTI_FAULT"})
+    )
 
     total_ros = int(ro_count if ro_count is not None else cfg["throughput_and_mix"]["ro_per_weekday_base"]["value"])
     mix_cfg = cfg["throughput_and_mix"]["ro_mix"]
@@ -766,7 +769,7 @@ def build_day(
     # Disruptions + supplier offers aligned to the active disruption family
     target_ro = next((o for o in repair_orders if o["priority"] == "CRITICAL"), repair_orders[0])
     disruptions: list[dict] = []
-    if hero_mode or disruption_family == "PARTS_DELAY":
+    if hero_mode or disruption_family in {"PARTS_DELAY", "COMPOUND_MULTI_FAULT"}:
         slip_min = 180 if hero_mode else _round_tick(
             min(
                 cfg["disruption_model"]["parts_delay_shock_min"]["max_value"],
@@ -797,8 +800,14 @@ def build_day(
                 "evidence_tag": "SYNTHETIC",
             }
         )
-    if hero_mode or disruption_family == "TECH_ABSENCE":
-        absent_tech_id = "T-12" if hero_mode else technicians[rng.randrange(len(technicians))]["id"]
+    if hero_mode or disruption_family == "TECH_ABSENCE" or (disruption_family == "COMPOUND_MULTI_FAULT" and seed % 30 < 15):
+        if hero_mode:
+            absent_tech_id = "T-12"
+        elif disruption_family == "COMPOUND_MULTI_FAULT":
+            non_awd_techs = [t["id"] for t in technicians if t["id"] != "T-04"]
+            absent_tech_id = non_awd_techs[rng.randrange(len(non_awd_techs))]
+        else:
+            absent_tech_id = technicians[rng.randrange(len(technicians))]["id"]
         disruptions.append(
             {
                 "event_id": "EVT-BLR-TECH-ABSENT" if hero_mode else f"EVT-BLR-TECH-{seed}",
@@ -860,6 +869,21 @@ def build_day(
                     if d.get("type") == "PARTS_DELAY" and d.get("part_id") == critical_part_id:
                         d["revised_eta_min"] = int(parts[critical_part_id]["ready_at"])
                         d["delay_min"] = max(int(d["delay_min"]), d["revised_eta_min"] - int(d["original_eta_min"]))
+    elif not hero_mode and disruption_family == "COMPOUND_MULTI_FAULT":
+        regime_roll = seed % 30
+        if regime_roll < 15:
+            if regime_roll in {1, 7, 13}:
+                hotshot_available = False
+            elif regime_roll in {3, 6, 10}:
+                overtime_close = int(cfg["operating_calendar"]["overtime_close_min"]["value"])
+                tail_ops = [op for op in operations if op["repair_order_id"] == target_ro["id"] and op["sequence"] >= 2]
+                part_op_tail_dur = sum(int(op["duration_min"]) for op in tail_ops) or int(target_ro["duration_min"])
+                target_eta_min = min(overtime_close - part_op_tail_dur - 15, max(780, int(target_ro["promise_min"]) - part_op_tail_dur + 15))
+                hotshot_p50_lead = _round_tick(rng.randint(120, 165), tick_minutes, 120)
+                hotshot_p90_lead = max(hotshot_p50_lead + 45, int(cfg["supply_lanes"]["HOTSHOT_COURIER"]["p90_lead_min"]))
+                hotshot_dispatch_min = max(675, _round_tick(target_eta_min - hotshot_p50_lead, tick_minutes, 675))
+        elif regime_roll in {17, 28}:
+            hotshot_available = False
 
     offers = _build_supplier_offers(
         cfg,
@@ -873,6 +897,90 @@ def build_day(
         tick_minutes=tick_minutes,
         hotshot_available=hotshot_available,
     )
+
+    if not hero_mode and disruption_family == "COMPOUND_MULTI_FAULT" and (seed % 30) >= 15:
+        op_lookup = {op["operation_id"]: op for op in operations}
+        candidates_ro2 = [
+            o
+            for o in repair_orders
+            if o["id"] != target_ro["id"]
+            and o.get("category") != "periodic_service"
+            and o.get("required_parts")
+            and o["required_parts"][0] not in {critical_part_id, "PART-BLR-SERV-KIT"}
+            and op_lookup.get(o["operation_id"], {}).get("status") == "SCHEDULED"
+        ]
+        if not candidates_ro2:
+            candidates_ro2 = [
+                o
+                for o in repair_orders
+                if o["id"] != target_ro["id"]
+                and o.get("category") != "periodic_service"
+                and o.get("required_parts")
+                and o["required_parts"][0] not in {critical_part_id, "PART-BLR-SERV-KIT"}
+                and o.get("status") != "COMPLETED"
+            ]
+        preferred_ro2 = [o for o in candidates_ro2 if o.get("category") in {"electrical_diagnostic", "brake_suspension", "tyre_alignment"}]
+        pool_ro2 = preferred_ro2 or candidates_ro2
+        if pool_ro2:
+            second_ro = pool_ro2[rng.randrange(len(pool_ro2))]
+            second_part = second_ro["required_parts"][0]
+            slip2_min = _round_tick(
+                min(
+                    cfg["disruption_model"]["parts_delay_shock_min"]["max_value"],
+                    max(
+                        cfg["disruption_model"]["parts_delay_shock_min"]["min_value"],
+                        math.exp(
+                            math.log(cfg["disruption_model"]["parts_delay_shock_min"]["median"])
+                            + rng.gauss(0.0, cfg["disruption_model"]["parts_delay_shock_min"]["lognormal_sigma"])
+                        ),
+                    ),
+                ),
+                tick_minutes,
+                90,
+            )
+            orig2_eta = 780
+            rev2_eta = orig2_eta + slip2_min
+            parts[second_part]["ready_at"] = rev2_eta
+            parts[second_part]["status"] = "DELAYED"
+            parts[second_part]["on_hand"] = 0
+            parts[second_part]["stock_version"] = 3
+            for srec in stock:
+                if srec["part_id"] == second_part:
+                    srec["on_hand"] = 0
+                    srec["stock_version"] = 3
+            disruptions.append(
+                {
+                    "event_id": f"EVT-BLR-PART2-{seed}",
+                    "type": "PARTS_DELAY",
+                    "target": second_ro["id"],
+                    "part_id": second_part,
+                    "original_eta_min": orig2_eta,
+                    "revised_eta_min": rev2_eta,
+                    "delay_min": slip2_min,
+                    "observed_at_min": 600,
+                    "observed_at": "2026-11-25T10:00:00+05:30",
+                    "evidence_tag": "SYNTHETIC",
+                }
+            )
+            hotshot2_p50 = _round_tick(rng.randint(90, 140), tick_minutes, 90)
+            hotshot2_p90 = max(hotshot2_p50 + 30, int(cfg["supply_lanes"]["HOTSHOT_COURIER"]["p90_lead_min"]))
+            hotshot2_freight = float(round(rng.randint(800, 2000) / 50.0) * 50.0)
+            hotshot2_available = (seed % 30) != 23
+            offers.extend(
+                _build_supplier_offers(
+                    cfg,
+                    part_id=second_part,
+                    fitment=parts[second_part]["fitment"],
+                    dispatch_min=675,
+                    hotshot_p50_lead=hotshot2_p50,
+                    hotshot_p90_lead=hotshot2_p90,
+                    hotshot_freight_inr=hotshot2_freight,
+                    rng=rng,
+                    tick_minutes=tick_minutes,
+                    hotshot_available=hotshot2_available,
+                    id_suffix="-P2",
+                )
+            )
 
     holiday_dates = deepcopy(cfg["operating_calendar"]["holidays"]["value"])
     fixture = {

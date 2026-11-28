@@ -15,6 +15,7 @@ import { formatMoney, formatSignedMoney } from '../lib/format';
 import {
   BenchmarkPlannerStats,
   BenchmarkReport,
+  CarryoverReport,
   CurrencyCode,
   DatagenDistributions,
   ImpactCalculation,
@@ -22,6 +23,7 @@ import {
 } from '../types';
 
 type W7SubTab = 'benchmark' | 'impact' | 'distributions';
+type BenchmarkFamily = 'PARTS_DELAY' | 'TECH_ABSENCE' | 'BAY_OUTAGE' | 'COMPOUND_MULTI_FAULT';
 
 function fmtMetricTriple(stat?: { mean: number | null; median: number | null; p90: number | null; n: number }) {
   if (!stat || !stat.n) return '— (n=0)';
@@ -52,6 +54,7 @@ export default function AnalyticsPage({
   analyticsMode,
   onChangeMode,
   benchmarkReport,
+  carryoverReport,
   benchmarkError,
   onRetryBenchmark,
   distributions,
@@ -64,6 +67,7 @@ export default function AnalyticsPage({
   analyticsMode: CurrencyCode;
   onChangeMode: (mode: CurrencyCode) => void;
   benchmarkReport: BenchmarkReport | null;
+  carryoverReport: CarryoverReport | null;
   benchmarkError?: string;
   onRetryBenchmark?: () => void;
   distributions: DatagenDistributions | null;
@@ -73,7 +77,7 @@ export default function AnalyticsPage({
 }) {
   const isActiveInr = currency === 'INR';
   const [subTab, setSubTab] = useState<W7SubTab>('benchmark');
-  const [selectedFamily, setSelectedFamily] = useState<'PARTS_DELAY' | 'TECH_ABSENCE' | 'BAY_OUTAGE'>('PARTS_DELAY');
+  const [selectedFamily, setSelectedFamily] = useState<BenchmarkFamily>('PARTS_DELAY');
 
   // Interactive calculator controls (always India / INR)
   const [preset, setPreset] = useState<'w1_base' | 'w1_low' | 'w1_high' | 'stage2_reference'>('w1_base');
@@ -227,11 +231,11 @@ export default function AnalyticsPage({
       <div className="page-heading">
         <div>
           <span className="eyebrow">W7 BENCHMARK, IMPACT &amp; DISTRIBUTIONS · INR VIEW</span>
-          <h1>Operational analytics &amp; 90-seed benchmark</h1>
+          <h1>Operational analytics &amp; 120-seed benchmark</h1>
           <p>
             {isActiveInr
-              ? `Scenario ${metrics?.scenario_id || 'BLR-HERO-01'} INR ledger paired with the 90-seed synthetic benchmark and reconciled impact calculator.`
-              : 'Separate INR synthetic benchmark & planning calculator (isolated cleanly from S-MATH-01 USD ledger).'}
+              ? `Scenario ${metrics?.scenario_id || 'BLR-HERO-01'} INR ledger paired with the 120-seed synthetic benchmark, 30-day carryover sim, and reconciled impact calculator.`
+              : 'Separate INR synthetic benchmark, carryover sim & planning calculator (isolated cleanly from S-MATH-01 USD ledger).'}
           </p>
         </div>
         <div className="heading-actions">
@@ -292,7 +296,7 @@ export default function AnalyticsPage({
           className={`btn ${subTab === 'benchmark' ? 'btn-primary' : 'btn-quiet'}`}
           onClick={() => setSubTab('benchmark')}
         >
-          <BarChart3 size={15} /> Benchmark (90 Paired Seeds)
+          <BarChart3 size={15} /> Benchmark (120 Paired Seeds)
         </button>
         <button
           type="button"
@@ -317,7 +321,7 @@ export default function AnalyticsPage({
       {subTab === 'benchmark' && (
         <section className="panel" data-testid="w7-benchmark-view">
           <SectionTitle
-            eyebrow={`PAIRED 4-PLANNER SUITE · ${benchmarkReport?.total_scenarios ?? 90} SCENARIOS (${benchmarkReport?.seeds_per_family ?? 30} SEEDS/FAMILY)`}
+            eyebrow={`PAIRED 4-PLANNER SUITE · ${benchmarkReport?.total_scenarios ?? 120} SCENARIOS (${benchmarkReport?.seeds_per_family ?? 30} SEEDS/FAMILY)`}
             title="Synthetic benchmark across disruption families"
           >
             <span className="status-pill info">INR · C1–C7 IDENTICAL CONSTRAINTS</span>
@@ -349,7 +353,7 @@ export default function AnalyticsPage({
               </div>
 
               <div className="w7-family-pills">
-                {(['PARTS_DELAY', 'TECH_ABSENCE', 'BAY_OUTAGE'] as const).map((fam) => (
+                {(['PARTS_DELAY', 'TECH_ABSENCE', 'BAY_OUTAGE', 'COMPOUND_MULTI_FAULT'] as const).map((fam) => (
                   <button
                     key={fam}
                     type="button"
@@ -406,14 +410,147 @@ export default function AnalyticsPage({
 
               <p className="fine-print">
                 <strong>Denominator note:</strong> Weighted Late Min and On-Time % statistics are computed over each
-                planner&apos;s feasible denominator. On <code>PARTS_DELAY</code>, <code>PRAVEX_INTEGRATED</code> rescues
-                11 additional tight-ETA days (<code>25/30</code>) where baselines fail as infeasible (
-                <code>14/30</code>).
+                planner&apos;s feasible denominator. Both <code>PARTS_DELAY</code> and <code>COMPOUND_MULTI_FAULT</code>{' '}
+                retain realistic hotshot stockout tails while <code>PRAVEX_INTEGRATED</code> rescues multi-fault and
+                two-part sourcing days where unintegrated baselines fail.
               </p>
               <p className="fine-print">
                 <b>Seeds ({selectedFamily}):</b> {activeFamilyData?.seeds[0]}..
                 {activeFamilyData?.seeds[activeFamilyData.seeds.length - 1]}. {benchmarkReport.statistical_disclaimer}
               </p>
+
+              {carryoverReport && (
+                <div className="w7-carryover-card" data-testid="w7-carryover-card">
+                  <div className="w7-carryover-head">
+                    <div>
+                      <span className="eyebrow">
+                        LONGITUDINAL SIMULATION · {carryoverReport.days_simulated} CONSECUTIVE WORKING DAYS (
+                        {carryoverReport.total_ros_processed} FRESH ROs)
+                      </span>
+                      <h3>30-Day Sequential Carryover Simulation (FIFO vs PRAVEX)</h3>
+                    </div>
+                    <code>{carryoverReport.rerun_command}</code>
+                  </div>
+
+                  <div className="w7-carryover-kpis">
+                    <div className="w7-carryover-kpi">
+                      <small>Overnight Carryover ROs</small>
+                      <div className="w7-carryover-pair">
+                        <span className="fifo-val">FIFO {carryoverReport.fifo.total_carryover_ros}</span>
+                        <span>→</span>
+                        <span className="pravex-val">PRAVEX {carryoverReport.pravex_integrated.total_carryover_ros}</span>
+                      </div>
+                    </div>
+                    <div className="w7-carryover-kpi">
+                      <small>Peak Daily Carryover WIP</small>
+                      <div className="w7-carryover-pair">
+                        <span className="fifo-val">FIFO {carryoverReport.fifo.peak_daily_carryover_wip}</span>
+                        <span>→</span>
+                        <span className="pravex-val">
+                          PRAVEX {carryoverReport.pravex_integrated.peak_daily_carryover_wip}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w7-carryover-kpi">
+                      <small>Multi-Day Late Promises</small>
+                      <div className="w7-carryover-pair">
+                        <span className="fifo-val">FIFO {carryoverReport.fifo.multi_day_late_promises}</span>
+                        <span>→</span>
+                        <span className="pravex-val">
+                          PRAVEX {carryoverReport.pravex_integrated.multi_day_late_promises}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w7-carryover-kpi">
+                      <small>Blocked Bay Hours</small>
+                      <div className="w7-carryover-pair">
+                        <span className="fifo-val">FIFO {carryoverReport.fifo.cumulative_blocked_bay_hours}h</span>
+                        <span>→</span>
+                        <span className="pravex-val">
+                          PRAVEX {carryoverReport.pravex_integrated.cumulative_blocked_bay_hours}h
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {carryoverReport.timeline.length > 0 && (() => {
+                    const maxWip = Math.max(
+                      1,
+                      ...carryoverReport.timeline.map((pt) => Math.max(pt.fifo_carryover, pt.pravex_carryover))
+                    );
+                    const n = carryoverReport.timeline.length;
+                    const barSlot = 600 / n;
+                    return (
+                      <div className="w7-carryover-chart">
+                        <div className="w7-carryover-legend">
+                          <span>Daily End-of-Shift Overnight Carryover WIP (Day 1–{n})</span>
+                          <div className="w7-legend-dots">
+                            <span className="w7-legend-dot">
+                              <i style={{ background: '#d97706' }} /> FIFO WIP
+                            </span>
+                            <span className="w7-legend-dot">
+                              <i style={{ background: '#15803d' }} /> PRAVEX WIP
+                            </span>
+                          </div>
+                        </div>
+                        <svg
+                          viewBox="0 0 600 94"
+                          width="100%"
+                          height="94"
+                          role="img"
+                          aria-label="30-day carryover WIP comparison chart"
+                        >
+                          <line x1="0" y1="74" x2="600" y2="74" stroke="#cbd5e1" strokeWidth="1" />
+                          {carryoverReport.timeline.map((pt, idx) => {
+                            const x0 = idx * barSlot + 2;
+                            const bw = Math.max(3, barSlot * 0.36);
+                            const fh = Math.round((pt.fifo_carryover / maxWip) * 66);
+                            const ph = Math.round((pt.pravex_carryover / maxWip) * 66);
+                            return (
+                              <g key={pt.day}>
+                                <rect
+                                  x={x0}
+                                  y={74 - fh}
+                                  width={bw}
+                                  height={fh}
+                                  rx="1.5"
+                                  fill="#d97706"
+                                  opacity="0.88"
+                                >
+                                  <title>
+                                    {`Day ${pt.day} (${pt.disruption_family}): FIFO ${pt.fifo_carryover} carryover ROs`}
+                                  </title>
+                                </rect>
+                                <rect
+                                  x={x0 + bw + 1}
+                                  y={74 - ph}
+                                  width={bw}
+                                  height={ph}
+                                  rx="1.5"
+                                  fill="#15803d"
+                                >
+                                  <title>
+                                    {`Day ${pt.day} (${pt.disruption_family}): PRAVEX ${pt.pravex_carryover} carryover ROs`}
+                                  </title>
+                                </rect>
+                              </g>
+                            );
+                          })}
+                          <text x="2" y="89" fontSize="9.5" fill="#64748b">
+                            Day 1
+                          </text>
+                          <text x="284" y="89" fontSize="9.5" fill="#64748b">
+                            Day {Math.ceil(n / 2)}
+                          </text>
+                          <text x="562" y="89" fontSize="9.5" fill="#64748b">
+                            Day {n}
+                          </text>
+                        </svg>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </>
           ) : benchmarkError ? (
             <div className="empty-state">
@@ -425,7 +562,7 @@ export default function AnalyticsPage({
               )}
             </div>
           ) : (
-            <p className="fine-print">Loading persisted 90-seed benchmark report…</p>
+            <p className="fine-print">Loading persisted 120-seed benchmark report…</p>
           )}
         </section>
       )}
@@ -636,8 +773,8 @@ export default function AnalyticsPage({
       {subTab === 'distributions' && (
         <section className="panel" data-testid="w7-distributions-view">
           <SectionTitle
-            eyebrow={`GENERATOR CALIBRATION · ${distributions?.sample_days ?? 10} SYNTHETIC DAYS (${distributions?.total_sample_ros ?? 0} ROs)`}
-            title="Bengaluru rooftop distributions & evidence tags"
+            eyebrow={`GENERATOR CALIBRATION · ${distributions?.days_sampled ?? distributions?.sample_days ?? 300} SYNTHETIC WORKING DAYS (${(distributions?.total_ros ?? distributions?.total_sample_ros ?? 0).toLocaleString('en-IN')} ROs)`}
+            title="Bengaluru rooftop distributions &amp; evidence tags"
           >
             <span className="status-pill neutral">
               {distributions?.disruption_priors.parts_stall_evidence_tag || 'DERIVED'} ·{' '}
@@ -656,7 +793,7 @@ export default function AnalyticsPage({
                       <b>{row.observed_share_pct}%</b>
                     </div>
                     <div className="w7-bar-meta">
-                      <small>Target {row.target_share_pct}%</small>
+                      <small>Target {row.target_share_pct}% ({row.observed_count.toLocaleString('en-IN')} ROs)</small>
                       <span className="status-pill neutral">{row.evidence_tag}</span>
                     </div>
                     <div className="w7-bar-track">
@@ -673,7 +810,7 @@ export default function AnalyticsPage({
                     <div className="w7-bar-labels">
                       <span className="w7-bar-title">{b.bucket}</span>
                       <b>
-                        {b.count} ROs ({b.share_pct}%)
+                        {b.count.toLocaleString('en-IN')} ROs ({b.share_pct}%)
                       </b>
                     </div>
                     <div className="w7-bar-track">
@@ -681,6 +818,37 @@ export default function AnalyticsPage({
                     </div>
                   </div>
                 ))}
+
+                {distributions.delay_shock_quantiles && (
+                  <>
+                    <h4 className="w7-lane-heading">
+                      Lognormal Delay Shocks ({distributions.total_stalls ?? distributions.delay_shock_quantiles.n} Stalls ·{' '}
+                      {distributions.realized_stall_rate_pct ?? 3.5}%)
+                    </h4>
+                    <div className="w7-shock-strip">
+                      <div>
+                        <small>MIN</small>
+                        <b>{distributions.delay_shock_quantiles.min ?? '—'}m</b>
+                      </div>
+                      <div>
+                        <small>P10</small>
+                        <b>{distributions.delay_shock_quantiles.p10 ?? '—'}m</b>
+                      </div>
+                      <div>
+                        <small>P50</small>
+                        <b>{distributions.delay_shock_quantiles.p50 ?? '—'}m</b>
+                      </div>
+                      <div>
+                        <small>P90</small>
+                        <b>{distributions.delay_shock_quantiles.p90 ?? '—'}m</b>
+                      </div>
+                      <div>
+                        <small>MAX</small>
+                        <b>{distributions.delay_shock_quantiles.max ?? '—'}m</b>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <h4 className="w7-lane-heading">Supply Lane Lead Times &amp; Freight (ASSUMPTION)</h4>
                 <div className="table-wrap table-compact">

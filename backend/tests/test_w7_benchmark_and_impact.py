@@ -23,8 +23,8 @@ def test_w7_benchmark_runner_produces_non_collapsed_paired_stats():
 
     mini = run_paired_benchmark(seeds_per_family=3, base_seed=20261201, time_limit_sec=5.0)
     assert mini["seeds_per_family"] == 3
-    assert mini["total_scenarios"] == 9
-    assert set(mini["families"].keys()) == {"PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE"}
+    assert mini["total_scenarios"] == 12
+    assert set(mini["families"].keys()) == {"PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE", "COMPOUND_MULTI_FAULT"}
     assert mini["config_hash"]
     assert mini["generator_version"]
     assert mini["ortools_version"]
@@ -49,17 +49,17 @@ def test_w7_benchmark_runner_produces_non_collapsed_paired_stats():
     assert len(set(all_late_mins)) >= 2, "Benchmark collapsed to one identical numeric outcome"
 
 
-def test_w7_persisted_90_seed_benchmark_artifact_and_api(client):
-    """Persisted data/benchmark_results.json contains 30 seeds/family (90 total) and matches /api/v1/benchmark/report."""
+def test_w7_persisted_120_seed_benchmark_artifact_and_api(client):
+    """Persisted data/benchmark_results.json contains 30 seeds/family (120 total) and matches /api/v1/benchmark/report."""
     c, _ = client
     root = Path(__file__).resolve().parents[2]
     report_path = root / "data" / "benchmark_results.json"
-    assert report_path.exists(), "Run scripts/run_benchmark.py to generate persisted 90-seed benchmark results"
+    assert report_path.exists(), "Run scripts/run_benchmark.py to generate persisted 120-seed benchmark results"
 
     persisted = json.loads(report_path.read_text(encoding="utf-8"))
     assert persisted["seeds_per_family"] == 30
-    assert persisted["total_scenarios"] == 90
-    for fam in ("PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE"):
+    assert persisted["total_scenarios"] == 120
+    for fam in ("PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE", "COMPOUND_MULTI_FAULT"):
         fam_block = persisted["families"][fam]
         assert fam_block["denominator_scenarios"] == 30
         assert len(fam_block["seeds"]) == 30
@@ -69,12 +69,13 @@ def test_w7_persisted_90_seed_benchmark_artifact_and_api(client):
 
     resp = c.get("/api/v1/benchmark/report")
     assert resp.status_code == 200
-    assert resp.json()["total_scenarios"] == 90
+    assert resp.json()["total_scenarios"] == 120
 
     dist = c.get("/api/v1/datagen/distributions")
     assert dist.status_code == 200
     djson = dist.json()
     assert djson["synthetic"] is True
+    assert djson["days_sampled"] == 300
     assert len(djson["ro_mix"]) >= 5
     assert len(djson["duration_buckets"]) >= 3
     assert len(djson["supply_lanes"]) >= 4

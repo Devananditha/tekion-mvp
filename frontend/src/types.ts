@@ -582,13 +582,27 @@ export type BenchmarkReport = {
   >;
 };
 
+export type DelayShockQuantiles = {
+  min: number | null;
+  p10: number | null;
+  p50: number | null;
+  p90: number | null;
+  max: number | null;
+  n: number;
+};
+
 export type DatagenDistributions = {
   synthetic: boolean;
   currency: 'INR';
   evidence_label: string;
   config_hash: string;
+  days_sampled?: number;
   sample_days: number;
+  total_ros?: number;
   total_sample_ros: number;
+  total_stalls?: number;
+  realized_stall_rate_pct?: number;
+  delay_shock_quantiles?: DelayShockQuantiles;
   ro_mix: {
     category: string;
     target_share_pct: number;
@@ -611,6 +625,43 @@ export type DatagenDistributions = {
     tech_absence_interval_days: number;
     bay_outage_interval_days: number;
   };
+};
+
+export type CarryoverPolicySummary = {
+  total_carryover_ros: number;
+  peak_daily_carryover_wip: number;
+  multi_day_late_promises: number;
+  cumulative_blocked_bay_hours: number;
+};
+
+export type CarryoverTimelinePoint = {
+  day: number;
+  date: string;
+  seed: number;
+  disruption_family: string;
+  fresh_ros: number;
+  fifo_carryover: number;
+  pravex_carryover: number;
+  fifo_late_ros: number;
+  pravex_late_ros: number;
+  fifo_blocked_bay_min: number;
+  pravex_blocked_bay_min: number;
+};
+
+export type CarryoverReport = {
+  simulation_id: string;
+  synthetic: boolean;
+  currency: 'INR';
+  evidence_label: string;
+  generated_at: string;
+  config_hash: string;
+  base_seed: number;
+  days_simulated: number;
+  total_ros_processed: number;
+  rerun_command: string;
+  fifo: CarryoverPolicySummary;
+  pravex_integrated: CarryoverPolicySummary;
+  timeline: CarryoverTimelinePoint[];
 };
 
 export type ImpactCalculation = {

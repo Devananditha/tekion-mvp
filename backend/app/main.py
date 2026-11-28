@@ -26,6 +26,7 @@ from app.domain.models import (
     AuditVerifyChainResponse,
     BenchmarkReportResponse,
     BlastRadiusResponse,
+    CarryoverReportResponse,
     CustomerTrackerResponse,
     EventCreate,
     HealthResponse,
@@ -40,7 +41,8 @@ from app.domain.models import (
 from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
 from app.services.baselines import run_baseline_comparison
-from app.services.benchmark import build_datagen_distributions
+from app.services.benchmark import build_datagen_distributions, get_cached_datagen_distributions
+from app.services.carryover import load_persisted_carryover_report
 from app.services.customer_tracker import build_customer_tracker, list_customer_vehicles
 from app.services.explainer import explain_proposal
 from app.services.impact import calculate_impact
@@ -1215,16 +1217,37 @@ def create_app(store: Store | None = None) -> FastAPI:
                 404,
                 detail={
                     "code": "BENCHMARK_REPORT_NOT_FOUND",
-                    "message": "Run python scripts/run_benchmark.py to generate persisted 90-seed results.",
+                    "message": "Run python scripts/run_benchmark.py to generate persisted 120-seed results.",
                 },
             )
         import json
 
         return json.loads(report_path.read_text(encoding="utf-8"))
 
+    @app.get(
+        "/api/v1/benchmark/carryover",
+        response_model=CarryoverReportResponse,
+        responses={404: {"model": ApiError}},
+    )
+    def benchmark_carryover():
+        report = load_persisted_carryover_report()
+        if not report:
+            raise HTTPException(
+                404,
+                detail={
+                    "code": "CARRYOVER_REPORT_NOT_FOUND",
+                    "message": "Run python scripts/run_carryover_sim.py to generate persisted 30-day carryover results.",
+                },
+            )
+        return report
+
+    @app.get("/api/v1/distributions")
+    def distributions_300d():
+        return get_cached_datagen_distributions()
+
     @app.get("/api/v1/datagen/distributions")
     def datagen_distributions():
-        return build_datagen_distributions()
+        return get_cached_datagen_distributions()
 
     @app.post("/api/v1/impact/calculate")
     def impact_calculate(body: ImpactCalculateRequest):

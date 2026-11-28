@@ -363,3 +363,16 @@ class BenchmarkReportResponse(BaseModel):
     seeds_per_family: int
     total_scenarios: int
     families: dict[str, Any]
+
+
+class CarryoverReportResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    simulation_id: str
+    synthetic: bool
+    currency: Literal["INR", "USD"]
+    days_simulated: int
+    total_ros_processed: int
+    fifo: dict[str, Any]
+    pravex_integrated: dict[str, Any]
+    timeline: list[dict[str, Any]]

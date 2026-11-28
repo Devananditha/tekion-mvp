@@ -30,6 +30,8 @@ def _evaluate_planner_result(
     fallback_reason: str | None = None,
     solve_time_ms: float | None = None,
     supplier: dict | None = None,
+    supplier_ids: dict[str, str] | None = None,
+    selected_suppliers: list[dict] | None = None,
 ) -> dict:
     if actions is None:
         return {
@@ -48,7 +50,13 @@ def _evaluate_planner_result(
         }
 
     sup_id = supplier["supplier_id"] if supplier else None
-    ver = verify_actions(f"baseline-{name.lower()}", actions, state, sup_id)
+    ver = verify_actions(
+        f"baseline-{name.lower()}",
+        actions,
+        state,
+        sup_id,
+        supplier_ids=supplier_ids,
+    )
     if ver.verdict != "PASS":
         return {
             "name": name,
@@ -65,11 +73,22 @@ def _evaluate_planner_result(
             "ledger": None,
         }
 
+    ledger_supplier = supplier
+    if selected_suppliers and len(selected_suppliers) > 1 and supplier is not None:
+        ledger_supplier = {
+            **supplier,
+            "freight": round(sum(float(o.get("freight", 0.0)) for o in selected_suppliers), 2),
+            "freight_inr": round(
+                sum(float(o.get("freight_inr", o.get("freight", 0.0))) for o in selected_suppliers),
+                2,
+            ),
+        }
+
     ledger = reconcile_decision_ledger(
         state,
         baseline_actions,
         actions,
-        selected_supplier=supplier,
+        selected_supplier=ledger_supplier,
         baseline_state=comparator_baseline,
     )
     rec = ledger["recovered"]
@@ -208,6 +227,8 @@ def run_baseline_comparison(
         fallback_reason=rec.get("fallback_reason"),
         solve_time_ms=rec.get("solver_runtime_ms"),
         supplier=rec.get("selected_supplier"),
+        supplier_ids=rec.get("selected_supplier_ids"),
+        selected_suppliers=rec.get("selected_suppliers"),
     )
 
     planners = {

@@ -2,9 +2,13 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
+from functools import lru_cache
+import json
 import math
 import os
+from pathlib import Path
 import platform
+import random
 import statistics
 import sys
 import time
@@ -12,19 +16,28 @@ from typing import Any
 
 import ortools
 
-from app.datagen.generator import build_day, compute_config_hash, load_config
+from app.datagen.generator import build_day, build_year, compute_config_hash, load_config
 from app.services.baselines import run_baseline_comparison
 
-DISRUPTION_FAMILIES: tuple[str, ...] = ("PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE")
+DISRUPTION_FAMILIES: tuple[str, ...] = (
+    "PARTS_DELAY",
+    "TECH_ABSENCE",
+    "BAY_OUTAGE",
+    "COMPOUND_MULTI_FAULT",
+)
 PLANNER_NAMES: tuple[str, ...] = ("FIFO", "EDD", "CP_SAT_NO_SOURCING", "PRAVEX_INTEGRATED")
 
 
-def _quantile_p90(values: list[float]) -> float | None:
+def _quantile_pct(values: list[float], q: float) -> float | None:
     if not values:
         return None
     s = sorted(values)
-    idx = min(len(s) - 1, max(0, math.ceil(0.90 * len(s)) - 1))
+    idx = min(len(s) - 1, max(0, math.ceil(q * len(s)) - 1))
     return round(float(s[idx]), 2)
+
+
+def _quantile_p90(values: list[float]) -> float | None:
+    return _quantile_pct(values, 0.90)
 
 
 def _metric_summary(values: list[float]) -> dict[str, float | int | None]:
@@ -178,15 +191,16 @@ def run_paired_benchmark(
         }
 
     runtime_sec = round(time.perf_counter() - t0, 2)
+    total_scenarios = seeds_per_family * len(DISRUPTION_FAMILIES)
     return {
-        "benchmark_id": "PRAVEX-W7-90-SEED-PAIRED",
+        "benchmark_id": f"PRAVEX-W7-{total_scenarios}-SEED-PAIRED",
         "synthetic": True,
         "currency": "INR",
         "evidence_label": "SYNTHETIC DATA — DEMONSTRATION ONLY",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "runtime_sec": runtime_sec,
         "seeds_per_family": seeds_per_family,
-        "total_scenarios": seeds_per_family * len(DISRUPTION_FAMILIES),
+        "total_scenarios": total_scenarios,
         "config_hash": cfg_hash,
         "generator_version": gen_version,
         "python_version": sys.version.split()[0],
@@ -202,36 +216,64 @@ def run_paired_benchmark(
     }
 
 
-def build_datagen_distributions(*, sample_days: int = 10, base_seed: int = 20261201) -> dict[str, Any]:
-    """Compute empirical distribution summaries from W1 generator config & synthetic sample days."""
-    cfg = load_config()
+def _sample_duration_bucket_counts(year_payload: dict, cfg: dict, rng: random.Random) -> dict[str, int]:
+    """Deterministically tally RO duration buckets matching year_payload's realized category mix."""
     mix_cfg = cfg["throughput_and_mix"]["ro_mix"]
-    category_counts = {k: 0 for k in mix_cfg}
     duration_buckets = {"<=60 min": 0, "61-120 min": 0, "121-180 min": 0, ">180 min": 0}
-    total_ros = 0
+    tick_minutes = int(cfg["operating_calendar"]["tick_minutes"]["value"])
+    for day in year_payload.get("days", []):
+        idx = 0
+        for cat, cnt in day.get("category_counts", {}).items():
+            lo_dur, hi_dur = mix_cfg[cat]["duration_min_range"]
+            for _ in range(int(cnt)):
+                idx += 1
+                if cat == "periodic_service" and idx % 3 == 0:
+                    dur = round(rng.randint(50, 75) / tick_minutes) * tick_minutes
+                else:
+                    dur = round(rng.randint(lo_dur, hi_dur) / tick_minutes) * tick_minutes
+                dur = max(45, dur)
+                if dur <= 60:
+                    duration_buckets["<=60 min"] += 1
+                elif dur <= 120:
+                    duration_buckets["61-120 min"] += 1
+                elif dur <= 180:
+                    duration_buckets["121-180 min"] += 1
+                else:
+                    duration_buckets[">180 min"] += 1
+    return duration_buckets
 
-    for i in range(sample_days):
-        day = build_day(seed=base_seed + i, disruption_family=DISRUPTION_FAMILIES[i % 3], config=cfg)
-        for ro in day.get("repair_orders", []):
-            total_ros += 1
-            cat = str(ro.get("category", "periodic_service"))
-            category_counts[cat] = category_counts.get(cat, 0) + 1
-            dur = int(ro.get("duration_min", 60))
-            if dur <= 60:
-                duration_buckets["<=60 min"] += 1
-            elif dur <= 120:
-                duration_buckets["61-120 min"] += 1
-            elif dur <= 180:
-                duration_buckets["121-180 min"] += 1
-            else:
-                duration_buckets[">180 min"] += 1
+
+def build_datagen_distributions(*, sample_days: int = 300, base_seed: int = 20260101) -> dict[str, Any]:
+    """Aggregate empirical distributions across build_year (300 working days / ~9,900 ROs) & config."""
+    cfg = load_config()
+    year_payload = build_year(base_seed, working_days=sample_days, config=cfg)
+    summary = year_payload["summary"]
+    total_ros = int(summary["total_ros"])
+    total_stalls = int(summary["total_parts_stalls"])
+    category_counts = summary["ro_mix_counts"]
+    mix_cfg = cfg["throughput_and_mix"]["ro_mix"]
+    duration_buckets = _sample_duration_bucket_counts(year_payload, cfg, random.Random(base_seed))
+
+    all_delay_shocks = [
+        float(m)
+        for day in year_payload.get("days", [])
+        for m in day.get("parts_delay_mins", [])
+    ]
+    shock_quantiles = {
+        "min": round(float(min(all_delay_shocks)), 2) if all_delay_shocks else None,
+        "p10": _quantile_pct(all_delay_shocks, 0.10),
+        "p50": round(float(statistics.median(all_delay_shocks)), 2) if all_delay_shocks else None,
+        "p90": _quantile_pct(all_delay_shocks, 0.90),
+        "max": round(float(max(all_delay_shocks)), 2) if all_delay_shocks else None,
+        "n": len(all_delay_shocks),
+    }
 
     ro_mix_out = [
         {
             "category": cat,
             "target_share_pct": round(float(meta["share"]) * 100.0, 1),
-            "observed_count": category_counts.get(cat, 0),
-            "observed_share_pct": round((category_counts.get(cat, 0) / max(1, total_ros)) * 100.0, 1),
+            "observed_count": int(category_counts.get(cat, 0)),
+            "observed_share_pct": round((int(category_counts.get(cat, 0)) / max(1, total_ros)) * 100.0, 1),
             "evidence_tag": meta.get("evidence_tag", "ASSUMPTION"),
         }
         for cat, meta in mix_cfg.items()
@@ -254,8 +296,13 @@ def build_datagen_distributions(*, sample_days: int = 10, base_seed: int = 20261
         "currency": "INR",
         "evidence_label": "SYNTHETIC DATA — DEMONSTRATION ONLY",
         "config_hash": compute_config_hash(cfg),
-        "sample_days": sample_days,
+        "days_sampled": year_payload["working_days"],
+        "sample_days": year_payload["working_days"],
+        "total_ros": total_ros,
         "total_sample_ros": total_ros,
+        "total_stalls": total_stalls,
+        "realized_stall_rate_pct": round(float(summary["realized_stall_rate"]) * 100.0, 2),
+        "delay_shock_quantiles": shock_quantiles,
         "ro_mix": ro_mix_out,
         "duration_buckets": [
             {"bucket": b, "count": c, "share_pct": round((c / max(1, total_ros)) * 100.0, 1)}
@@ -270,3 +317,12 @@ def build_datagen_distributions(*, sample_days: int = 10, base_seed: int = 20261
             "bay_outage_interval_days": int(cfg["disruption_model"]["bay_outage_interval_days"]["value"]),
         },
     }
+
+
+@lru_cache(maxsize=2)
+def get_cached_datagen_distributions() -> dict[str, Any]:
+    """Return persisted 300-day distribution summary or compute & cache in memory (<15ms reads)."""
+    dist_path = Path(__file__).resolve().parents[3] / "data" / "distributions_300d.json"
+    if dist_path.exists():
+        return json.loads(dist_path.read_text(encoding="utf-8"))
+    return build_datagen_distributions(sample_days=300, base_seed=20260101)

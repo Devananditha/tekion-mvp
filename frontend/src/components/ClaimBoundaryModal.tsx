@@ -45,7 +45,7 @@ export default function ClaimBoundaryModal({
               <li>Hash-chained SQLite audit (<code>GET /api/v1/audit/verify-chain</code>)</li>
               <li>Read-only 3-screen Customer Tracker (0 mutation routes)</li>
               <li>Mode 1 deterministic AI Intake (OFF switch keeps core 100% live)</li>
-              <li>90-seed paired benchmark &amp; reconciled INR calculator</li>
+              <li>120-seed paired benchmark, 30-day carryover sim &amp; reconciled INR calculator</li>
             </ul>
           </div>
 
@@ -56,7 +56,8 @@ export default function ClaimBoundaryModal({
             <ul>
               <li>BLR-HERO-01 (Whitefield, INR, 31 multi-op ROs) + S-MATH-01 (USD)</li>
               <li>28 synthetic supplier intake samples (<code>pravex-intake-eval-v1</code>)</li>
-              <li>90 paired synthetic benchmark days (<code>benchmark_results.json</code>)</li>
+              <li>120 paired synthetic benchmark days &amp; 30-day carryover trace (<code>benchmark_results.json</code>, <code>carryover_results.json</code>)</li>
+              <li>300 working-day generator distribution calibration (~9,900 synthetic ROs)</li>
               <li>Simulated SQLite outbox (<code>SIMULATED_PENDING</code> only — no SMS/POs sent)</li>
               <li>Tokenised vehicles (<code>veh-*</code>) and synthetic tech initials only</li>
             </ul>

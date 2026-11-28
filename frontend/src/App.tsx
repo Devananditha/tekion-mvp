@@ -72,6 +72,7 @@ export default function App() {
     intakeConfirmResult,
     explanation,
     benchmarkReport,
+    carryoverReport,
     benchmarkError,
     refreshBenchmarkReport,
     distributions,
@@ -275,6 +276,7 @@ export default function App() {
               analyticsMode={analyticsMode}
               onChangeMode={setAnalyticsMode}
               benchmarkReport={benchmarkReport}
+              carryoverReport={carryoverReport}
               benchmarkError={benchmarkError}
               onRetryBenchmark={() => void refreshBenchmarkReport()}
               distributions={distributions}

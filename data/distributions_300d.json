@@ -1,0 +1,123 @@
+{
+  "synthetic": true,
+  "currency": "INR",
+  "evidence_label": "SYNTHETIC DATA \u2014 DEMONSTRATION ONLY",
+  "config_hash": "98bbbd68d8ebb45262041e72c6f55b335dba1f9a654434bb65c3f67f710ebbc7",
+  "days_sampled": 300,
+  "sample_days": 300,
+  "total_ros": 9946,
+  "total_sample_ros": 9946,
+  "total_stalls": 341,
+  "realized_stall_rate_pct": 3.43,
+  "delay_shock_quantiles": {
+    "min": 90.0,
+    "p10": 90.0,
+    "p50": 170.0,
+    "p90": 350.0,
+    "max": 805.0,
+    "n": 341
+  },
+  "ro_mix": [
+    {
+      "category": "periodic_service",
+      "target_share_pct": 55.0,
+      "observed_count": 5483,
+      "observed_share_pct": 55.1,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "category": "running_repair",
+      "target_share_pct": 20.0,
+      "observed_count": 1990,
+      "observed_share_pct": 20.0,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "category": "brake_suspension",
+      "target_share_pct": 10.0,
+      "observed_count": 996,
+      "observed_share_pct": 10.0,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "category": "electrical_diagnostic",
+      "target_share_pct": 8.0,
+      "observed_count": 805,
+      "observed_share_pct": 8.1,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "category": "tyre_alignment",
+      "target_share_pct": 4.0,
+      "observed_count": 372,
+      "observed_share_pct": 3.7,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "category": "heavy_awd",
+      "target_share_pct": 3.0,
+      "observed_count": 300,
+      "observed_share_pct": 3.0,
+      "evidence_tag": "ASSUMPTION"
+    }
+  ],
+  "duration_buckets": [
+    {
+      "bucket": "<=60 min",
+      "count": 1072,
+      "share_pct": 10.8
+    },
+    {
+      "bucket": "61-120 min",
+      "count": 6410,
+      "share_pct": 64.4
+    },
+    {
+      "bucket": "121-180 min",
+      "count": 2276,
+      "share_pct": 22.9
+    },
+    {
+      "bucket": ">180 min",
+      "count": 188,
+      "share_pct": 1.9
+    }
+  ],
+  "supply_lanes": [
+    {
+      "lane": "OEM_REGIONAL_DEPOT",
+      "p50_lead_min": 1440,
+      "p90_lead_min": 2880,
+      "freight_inr": 450,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "lane": "CENTRAL_DEPOT",
+      "p50_lead_min": 4320,
+      "p90_lead_min": 8640,
+      "freight_inr": 250,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "lane": "LOCAL_MARKET",
+      "p50_lead_min": 180,
+      "p90_lead_min": 360,
+      "freight_inr": 650,
+      "evidence_tag": "ASSUMPTION"
+    },
+    {
+      "lane": "HOTSHOT_COURIER",
+      "p50_lead_min": 120,
+      "p90_lead_min": 150,
+      "freight_inr": 1850,
+      "evidence_tag": "ASSUMPTION"
+    }
+  ],
+  "disruption_priors": {
+    "parts_stall_prior_pct": 3.5,
+    "parts_stall_source": "jdp_us_csi_2025",
+    "parts_stall_evidence_tag": "DERIVED",
+    "tech_absence_interval_days": 15,
+    "bay_outage_interval_days": 40
+  }
+}

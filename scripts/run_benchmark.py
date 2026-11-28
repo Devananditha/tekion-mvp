@@ -9,7 +9,12 @@ BACKEND_DIR = ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.services.benchmark import PLANNER_NAMES, run_paired_benchmark  # noqa: E402
+from app.services.benchmark import (  # noqa: E402
+    PLANNER_NAMES,
+    build_datagen_distributions,
+    get_cached_datagen_distributions,
+    run_paired_benchmark,
+)
 
 
 def _fmt_stat(block: dict | None, metric: str) -> str:
@@ -22,8 +27,9 @@ def _fmt_stat(block: dict | None, metric: str) -> str:
 
 
 def render_markdown_report(report: dict) -> str:
+    fam_count = len(report["families"])
     lines = [
-        "# PRAVEX W7 — 90-Seed Paired Synthetic Benchmark Report",
+        f"# PRAVEX W7 — {report['total_scenarios']}-Seed Paired Synthetic Benchmark Report",
         "",
         f"> **{report['evidence_label']}** — {report['statistical_disclaimer']}",
         "",
@@ -31,7 +37,7 @@ def render_markdown_report(report: dict) -> str:
         "",
         f"- **Benchmark ID:** `{report['benchmark_id']}`",
         f"- **Currency:** `{report['currency']}`",
-        f"- **Total Paired Scenarios:** `{report['total_scenarios']}` (`{report['seeds_per_family']}` seeds x `3` disruption families)",
+        f"- **Total Paired Scenarios:** `{report['total_scenarios']}` (`{report['seeds_per_family']}` seeds x `{fam_count}` disruption families)",
         f"- **Generator Version:** `{report['generator_version']}`",
         f"- **Config SHA-256 (`backend/app/datagen/config.yaml`):** `{report['config_hash']}`",
         f"- **Python / Platform:** `{report['python_version']}` on `{report['platform']}`",
@@ -83,13 +89,18 @@ def render_markdown_report(report: dict) -> str:
 
 def main() -> None:
     report = run_paired_benchmark(seeds_per_family=30, base_seed=20261201, time_limit_sec=5.0)
+    dist = build_datagen_distributions(sample_days=300, base_seed=20260101)
     out_json = ROOT / "data" / "benchmark_results.json"
+    out_dist = ROOT / "data" / "distributions_300d.json"
     out_md = ROOT / "docs" / "BENCHMARK_REPORT.md"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_dist.write_text(json.dumps(dist, indent=2), encoding="utf-8")
+    get_cached_datagen_distributions.cache_clear()
     out_md.write_text(render_markdown_report(report), encoding="utf-8")
     print(f"Benchmark complete: {report['total_scenarios']} paired scenarios in {report['runtime_sec']}s -> {out_json}")
+    print(f"Distributions persisted: {dist['days_sampled']} days, {dist['total_ros']} ROs -> {out_dist}")
 
 
 if __name__ == "__main__":
