@@ -12,7 +12,7 @@
 - **Python / Platform:** `3.11.4` on `Windows-10-10.0.26300-SP0`
 - **OR-Tools Version:** `9.15.6755`
 - **CP-SAT Solver Time Limit:** `5.0 s`
-- **Measured Total Wall Runtime:** `69.02 s`
+- **Measured Total Wall Runtime:** `55.06 s`
 - **Exact Rerun Command:** `python scripts/run_benchmark.py`
 
 ## Per-Family Results (Mean / Median / P90 across Feasible Denominators; Infeasible & Fallback Counts Included)
@@ -41,8 +41,8 @@
 |---|---:|---:|---:|---:|---|---|---|---|
 | `FIFO` | `7/30` (23.3%) | 23 | 0 | 0 | 92.14 / 55.0 / 295.0 (n=7) | 95.67 / 97.0 / 100.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) |
 | `EDD` | `8/30` (26.7%) | 22 | 0 | 0 | 76.88 / 30.0 / 270.0 (n=8) | 97.74 / 97.0 / 100.0 (n=8) | 0.0 / 0.0 / 0.0 (n=8) | 0.0 / 0.0 / 0.0 (n=8) |
-| `CP_SAT_NO_SOURCING` | `23/30` (76.7%) | 7 | 0 | 0 | 6.09 / 0.0 / 0.0 (n=23) | 99.6 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
-| `PRAVEX_INTEGRATED` | `23/30` (76.7%) | 7 | 7 | 0 | 7.17 / 0.0 / 0.0 (n=23) | 99.47 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
+| `CP_SAT_NO_SOURCING` | `23/30` (76.7%) | 7 | 0 | 0 | 6.3 / 0.0 / 0.0 (n=23) | 99.6 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
+| `PRAVEX_INTEGRATED` | `26/30` (86.7%) | 4 | 7 | 0 | 8.46 / 0.0 / 40.0 (n=26) | 99.3 / 100.0 / 100.0 (n=26) | 0.0 / 0.0 / 0.0 (n=26) | 0.0 / 0.0 / 0.0 (n=26) |
 
 ## Measured Solver Load Knee (10-Bay / 16-Tech Bengaluru Shop)
 

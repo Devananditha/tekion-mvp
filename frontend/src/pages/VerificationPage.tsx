@@ -261,33 +261,44 @@ export default function VerificationPage({
           <div className="arena-grid arena-grid-3">
             <div>
               <span className="status-pill success">FIRST WRITER</span>
-              <b>Agent A ({arena.agent_a.proposal_id.slice(0, 8)})</b>
-              <strong>Committed once ({arena.agent_a.commit.outbox_count} outbox intents)</strong>
+              <b>
+                {arena.winner.proposer_id === 'agent-beta' ? 'Agent B' : 'Agent A'} (
+                {arena.winner.proposal_id.slice(0, 8)})
+              </b>
+              <strong>Committed once ({arena.winner.commit.outbox_count} outbox intents)</strong>
               <small>
-                v{arena.initial_state_version} → v{arena.agent_a.commit.state_version} · C1–C7{' '}
-                {arena.agent_a.verification} ·{' '}
-                {arena.agent_a.ro104_window
-                  ? `${formatTime(arena.agent_a.ro104_window[0])}–${formatTime(arena.agent_a.ro104_window[1])}`
+                v{arena.initial_state_version} → v{arena.winner.commit.state_version} · C1–C7{' '}
+                {arena.winner.verification || arena.agent_a.verification} ·{' '}
+                {(arena.winner.ro104_window || arena.agent_a.ro104_window)
+                  ? `${formatTime((arena.winner.ro104_window || arena.agent_a.ro104_window)[0])}–${formatTime(
+                      (arena.winner.ro104_window || arena.agent_a.ro104_window)[1]
+                    )}`
                   : ''}
               </small>
             </div>
             <div>
               <span className="status-pill danger">
-                STALE REJECTED (HTTP {arena.agent_b.commit.http_status || 409})
+                STALE REJECTED (HTTP {arena.loser.commit?.http_status || arena.loser.http_status || 409})
               </span>
-              <b>Agent B ({arena.agent_b.proposal_id.slice(0, 8)})</b>
+              <b>
+                {arena.loser.proposer_id === 'agent-alpha' ? 'Agent A' : 'Agent B'} (
+                {arena.loser.proposal_id.slice(0, 8)})
+              </b>
               <strong>
-                {arena.agent_b.commit.occ_code || arena.agent_b.commit.code} ({arena.agent_b.commit.code})
+                {arena.loser.occ_code || arena.loser.code} ({arena.loser.code})
               </strong>
               <small>
-                Expected v{arena.agent_b.commit.expected_version}; current v{arena.agent_b.commit.actual_version} · 0
-                outbox events · Status {arena.agent_b.original_proposal_status || 'STALE'}
+                Expected v{arena.loser.expected_version}; current v{arena.loser.current_version} · 0
+                outbox events · Status {arena.loser.original_proposal_status || 'STALE'}
               </small>
             </div>
             {arena.agent_b_replanned && (
               <div>
                 <span className="status-pill info">RE-PLANNED ON v{arena.agent_b_replanned.read_set_version}</span>
-                <b>Agent B New ({arena.agent_b_replanned.proposal_id.slice(0, 8)})</b>
+                <b>
+                  {arena.loser.proposer_id === 'agent-alpha' ? 'Agent A New' : 'Agent B New'} (
+                  {arena.agent_b_replanned.proposal_id.slice(0, 8)})
+                </b>
                 <strong>
                   {arena.agent_b_replanned.status} (C1–C7 {arena.agent_b_replanned.verification})
                 </strong>

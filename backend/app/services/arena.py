@@ -184,90 +184,87 @@ def run_agent_arena(store: Store, actor_dict: dict, tenant_id: str, rooftop_id: 
         {"proposer": "agent-beta", "read_set_version": initial_version, "scenario_id": scenario_id},
     )
 
-    # Concurrent verification & deterministic Barrier(2) race (zero sleep hacks).
+    # Genuine concurrent Barrier(2) SQLite write-lock race (no choreographed wait).
     barrier = threading.Barrier(2)
-    alpha_done = threading.Event()
+    prep_lock = threading.Lock()
     race_state: dict[str, dict] = {}
     errors: list[BaseException] = []
 
-    def _run_alpha():
+    def _run_agent(tag: str, pid: str, proposer_id: str, prop: dict, acts: list[dict], commit_reason: str):
         try:
-            ver_a = verify_actions(pid_a, actions_a, initial_state, supplier_id)
-            assert ver_a.verdict == "PASS"
-            proposal_a["verification"] = ver_a.model_dump(mode="json")
-            proposal_a["approval"] = {
+            ver = verify_actions(pid, acts, initial_state, supplier_id)
+            if ver.verdict != "PASS":
+                raise ValueError(f"{proposer_id} failed independent verification: {ver.violations}")
+            prop["verification"] = ver.model_dump(mode="json")
+            prop["approval"] = {
                 "actor": actor_dict,
                 "decision": "APPROVE",
-                "reason": "Agent Arena first-writer barrier winner",
+                "reason": commit_reason,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            proposal_a["status"] = "APPROVED"
-            store.update_proposal(proposal_a)
+            prop["status"] = "APPROVED"
+            with prep_lock:
+                store.update_proposal(prop)
             barrier.wait(timeout=10)
-            committed_a = store.commit(proposal_a, actor_dict, "Agent Arena first-writer barrier winner")
-            race_state["alpha"] = {"ver": ver_a, "commit": committed_a}
-        except BaseException as exc:
-            errors.append(exc)
-        finally:
-            alpha_done.set()
-
-    def _run_beta():
-        try:
-            ver_b = verify_actions(pid_b, actions_b, initial_state, supplier_id)
-            assert ver_b.verdict == "PASS"
-            proposal_b["verification"] = ver_b.model_dump(mode="json")
-            proposal_b["approval"] = {
-                "actor": actor_dict,
-                "decision": "APPROVE",
-                "reason": "Agent Arena contending writer",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            proposal_b["status"] = "APPROVED"
-            store.update_proposal(proposal_b)
-            barrier.wait(timeout=10)
-            alpha_done.wait(timeout=10)
-
-            before_hash = snapshot_hash(store.get_state(tenant_id))
-            before_outbox_summary = store.outbox_summary(tenant_id)
-            before_outbox_digest = store.outbox_digest(tenant_id)
-
-            stale_b = store.commit(proposal_b, actor_dict, "Agent Arena stale contender")
-
-            after_hash = snapshot_hash(store.get_state(tenant_id))
-            after_outbox_summary = store.outbox_summary(tenant_id)
-            after_outbox_digest = store.outbox_digest(tenant_id)
-            race_state["beta"] = {
-                "ver": ver_b,
-                "commit": stale_b,
-                "before_state_hash": before_hash,
-                "after_state_hash": after_hash,
-                "before_outbox_count": before_outbox_summary["total"],
-                "after_outbox_count": after_outbox_summary["total"],
-                "before_outbox_digest": before_outbox_digest,
-                "after_outbox_digest": after_outbox_digest,
+            commit_res = store.commit(prop, actor_dict, commit_reason)
+            crit_act = next(a for a in acts if a["operation_id"] == crit_op_id)
+            race_state[tag] = {
+                "proposal_id": pid,
+                "proposer_id": proposer_id,
+                "ver": ver,
+                "commit": commit_res,
+                "window": [int(crit_act["start_min"]), int(crit_act["end_min"])],
             }
         except BaseException as exc:
             errors.append(exc)
 
-    t_a = threading.Thread(target=_run_alpha, name="arena-agent-alpha", daemon=True)
-    t_b = threading.Thread(target=_run_beta, name="arena-agent-beta", daemon=True)
+    t_a = threading.Thread(
+        target=_run_agent,
+        args=("alpha", pid_a, "agent-alpha", proposal_a, actions_a, "Agent Arena concurrent writer alpha"),
+        name="arena-agent-alpha",
+        daemon=True,
+    )
+    t_b = threading.Thread(
+        target=_run_agent,
+        args=("beta", pid_b, "agent-beta", proposal_b, actions_b, "Agent Arena concurrent writer beta"),
+        name="arena-agent-beta",
+        daemon=True,
+    )
     t_a.start()
     t_b.start()
     t_a.join(timeout=15)
     t_b.join(timeout=15)
     if errors:
-        raise errors[0]
+        err = errors[0]
+        raise err if isinstance(err, ValueError) else ValueError(str(err))
 
-    ver_a = race_state["alpha"]["ver"]
-    committed_a = race_state["alpha"]["commit"]
-    ver_b = race_state["beta"]["ver"]
-    stale_b = race_state["beta"]["commit"]
-    stale_b_with_status = {**stale_b, "http_status": 409}
+    alpha_entry = race_state.get("alpha")
+    beta_entry = race_state.get("beta")
+    if not alpha_entry or not beta_entry:
+        raise ValueError("Agent Arena barrier threads failed to produce both commit results")
 
-    # Proposal B re-plans as a brand-new proposal against the post-commit version (never silently amended).
+    if alpha_entry["commit"].get("committed") and not beta_entry["commit"].get("committed"):
+        winner_entry, loser_entry = alpha_entry, beta_entry
+    elif beta_entry["commit"].get("committed") and not alpha_entry["commit"].get("committed"):
+        winner_entry, loser_entry = beta_entry, alpha_entry
+    else:
+        raise ValueError("Concurrent Barrier(2) race did not produce exactly one winner and one stale loser")
+
     fresh_state = store.get_state(tenant_id)
     fresh_version = fresh_state["state_version"]
     committed_state_hash = snapshot_hash(fresh_state)
+    after_hash = committed_state_hash
+    after_outbox_summary = store.outbox_summary(tenant_id)
+    after_outbox_digest = store.outbox_digest(tenant_id)
+
+    winner_commit = winner_entry["commit"]
+    loser_commit = loser_entry["commit"]
+    before_state_hash = str(winner_commit.get("snapshot_hash") or committed_state_hash)
+    before_outbox_count = int(winner_commit.get("outbox_count", 0))
+    before_outbox_digest = str(winner_commit.get("outbox_digest") or after_outbox_digest)
+    loser_commit_with_status = {**loser_commit, "http_status": 409}
+
+    # Loser re-plans as a brand-new proposal against the post-commit version (never silently amended).
     replan_result = create_recovery(fresh_state, baseline_state=baseline_state)
     if replan_result["status"] != "FEASIBLE":
         raise ValueError(replan_result["reason"])
@@ -275,17 +272,17 @@ def run_agent_arena(store: Store, actor_dict: dict, tenant_id: str, rooftop_id: 
     replan_sup = (
         replan_result["selected_supplier"]["supplier_id"] if replan_result.get("selected_supplier") else None
     )
-    new_pid_b = str(uuid4())
-    replanned_b = {
-        "proposal_id": new_pid_b,
-        "proposer_id": "agent-beta",
+    new_pid_loser = str(uuid4())
+    replanned_loser = {
+        "proposal_id": new_pid_loser,
+        "proposer_id": loser_entry["proposer_id"],
         "agent_type": "SIMULATED_AGENT",
         "tenant_id": tenant_id,
         "rooftop_id": rooftop_id,
         "action_type": "REASSIGN_SCHEDULE",
         "supplier_id": replan_sup,
         "source_event_ids": source_ids,
-        "parent_stale_proposal_id": pid_b,
+        "parent_stale_proposal_id": loser_entry["proposal_id"],
         "actions": replan_result["actions"],
         "baseline_snapshot": fresh_state,
         "read_set": build_read_set(fresh_state),
@@ -300,71 +297,76 @@ def run_agent_arena(store: Store, actor_dict: dict, tenant_id: str, rooftop_id: 
         "verification": None,
         "approval": None,
     }
-    ver_b_replanned = verify_actions(
-        new_pid_b,
+    ver_loser_replanned = verify_actions(
+        new_pid_loser,
         replan_result["actions"],
         fresh_state,
         replan_sup,
     )
-    replanned_b["verification"] = ver_b_replanned.model_dump(mode="json")
-    replanned_b["status"] = "VERIFIED" if ver_b_replanned.verdict == "PASS" else "REJECTED"
-    store.save_proposal(replanned_b)
+    replanned_loser["verification"] = ver_loser_replanned.model_dump(mode="json")
+    replanned_loser["status"] = "VERIFIED" if ver_loser_replanned.verdict == "PASS" else "REJECTED"
+    store.save_proposal(replanned_loser)
     replan_audit = store.add_audit(
         tenant_id,
-        new_pid_b,
+        new_pid_loser,
         "PROPOSAL_REPLANNED",
         actor_dict,
         {
-            "proposer": "agent-beta",
-            "stale_proposal_id": pid_b,
+            "proposer": loser_entry["proposer_id"],
+            "stale_proposal_id": loser_entry["proposal_id"],
             "stale_read_set_version": initial_version,
             "new_read_set_version": fresh_version,
             "never_silently_amended": True,
         },
     )
 
-    stored_stale_b = store.get_proposal(pid_b)
-    beta_proof = race_state["beta"]
+    stored_stale_loser = store.get_proposal(loser_entry["proposal_id"])
+    stored_a = store.get_proposal(pid_a)
+    stored_b = store.get_proposal(pid_b)
     loser_info = {
-        "proposal_id": pid_b,
-        "proposer_id": "agent-beta",
+        "proposal_id": loser_entry["proposal_id"],
+        "proposer_id": loser_entry["proposer_id"],
         "expected_version": initial_version,
-        "current_version": stale_b.get("actual_version", fresh_version),
+        "current_version": loser_commit.get("actual_version", fresh_version),
         "http_status": 409,
-        "code": stale_b.get("code", "STALE_READ_SET"),
-        "occ_code": stale_b.get("occ_code", "OCC_VERSION_MISMATCH"),
-        "before_state_hash": beta_proof["before_state_hash"],
-        "after_state_hash": beta_proof["after_state_hash"],
-        "before_outbox_count": beta_proof["before_outbox_count"],
-        "after_outbox_count": beta_proof["after_outbox_count"],
-        "before_outbox_digest": beta_proof["before_outbox_digest"],
-        "after_outbox_digest": beta_proof["after_outbox_digest"],
-        "rejection_audit_event_id": stale_b.get("rejection_audit_event_id"),
+        "code": loser_commit.get("code", "STALE_READ_SET"),
+        "occ_code": loser_commit.get("occ_code", "OCC_VERSION_MISMATCH"),
+        "before_state_hash": before_state_hash,
+        "after_state_hash": after_hash,
+        "before_outbox_count": before_outbox_count,
+        "after_outbox_count": after_outbox_summary["total"],
+        "before_outbox_digest": before_outbox_digest,
+        "after_outbox_digest": after_outbox_digest,
+        "rejection_audit_event_id": loser_commit.get("rejection_audit_event_id"),
+        "commit": loser_commit_with_status,
+        "original_proposal_status": stored_stale_loser["status"] if stored_stale_loser else "STALE",
         "zero_side_effects_verified": (
-            beta_proof["before_state_hash"] == beta_proof["after_state_hash"]
-            and beta_proof["before_outbox_count"] == beta_proof["after_outbox_count"]
-            and beta_proof["before_outbox_digest"] == beta_proof["after_outbox_digest"]
-            and not stale_b.get("committed")
+            before_state_hash == after_hash
+            and before_outbox_count == after_outbox_summary["total"]
+            and before_outbox_digest == after_outbox_digest
+            and not loser_commit.get("committed")
         ),
     }
 
     winner_info = {
-        "proposal_id": pid_a,
-        "proposer_id": "agent-alpha",
+        "proposal_id": winner_entry["proposal_id"],
+        "proposer_id": winner_entry["proposer_id"],
         "read_set_version": initial_version,
         "new_state_version": fresh_version,
         "new_state_hash": committed_state_hash,
-        "outbox_count": committed_a.get("outbox_count", 0),
-        "outbox_digest": beta_proof["before_outbox_digest"],
-        "commit_audit_id": committed_a.get("commit_audit_id"),
-        "commit": committed_a,
+        "outbox_count": winner_commit.get("outbox_count", 0),
+        "outbox_digest": before_outbox_digest,
+        "commit_audit_id": winner_commit.get("commit_audit_id"),
+        "ro104_window": winner_entry["window"],
+        "verification": winner_entry["ver"].verdict,
+        "commit": winner_commit,
     }
 
     replay_steps = [
         {
             "step": 1,
             "phase": "CONCURRENT_READ",
-            "summary": f"Both Agent Alpha and Agent Beta read snapshot v{initial_version} ({scenario_id}) and pass Barrier(2).",
+            "summary": f"Both Agent Alpha and Agent Beta read snapshot v{initial_version} ({scenario_id}) and synchronize on Barrier(2).",
             "state_version": initial_version,
             "state_hash": initial_state_hash,
         },
@@ -372,36 +374,46 @@ def run_agent_arena(store: Store, actor_dict: dict, tenant_id: str, rooftop_id: 
             "step": 2,
             "phase": "INDEPENDENT_VERIFICATION",
             "summary": f"Both proposals pass independent C1-C7 checks against v{initial_version} while contending on {crit_act_a['bay_id']} & {crit_act_a['technician_id']} ({overlap_min} min overlap).",
-            "agent_a_verdict": ver_a.verdict,
-            "agent_b_verdict": ver_b.verdict,
+            "agent_a_verdict": alpha_entry["ver"].verdict,
+            "agent_b_verdict": beta_entry["ver"].verdict,
         },
         {
             "step": 3,
             "phase": "WINNER_COMMIT_ATOMIC",
-            "summary": f"Agent Alpha acquires SQLite BEGIN IMMEDIATE lock first, advancing state v{initial_version} -> v{fresh_version} with {committed_a.get('outbox_count', 0)} local outbox intents.",
-            "proposal_id": pid_a,
+            "summary": f"{winner_entry['proposer_id']} acquires SQLite BEGIN IMMEDIATE lock first, advancing state v{initial_version} -> v{fresh_version} with {winner_commit.get('outbox_count', 0)} local outbox intents.",
+            "proposal_id": winner_entry["proposal_id"],
             "state_version": fresh_version,
             "state_hash": committed_state_hash,
-            "outbox_count": committed_a.get("outbox_count", 0),
+            "outbox_count": winner_commit.get("outbox_count", 0),
         },
         {
             "step": 4,
             "phase": "LOSER_STALE_ABORT_ZERO_SIDE_EFFECTS",
-            "summary": f"Agent Beta attempts commit with expected v{initial_version}; rejected HTTP 409 OCC_VERSION_MISMATCH (current v{fresh_version}) with identical state hash & outbox digest.",
-            "proposal_id": pid_b,
+            "summary": f"{loser_entry['proposer_id']} attempts commit with expected v{initial_version}; rejected HTTP 409 OCC_VERSION_MISMATCH (current v{fresh_version}) with identical state hash & outbox digest.",
+            "proposal_id": loser_entry["proposal_id"],
             "http_status": 409,
-            "rejection_audit_event_id": stale_b.get("rejection_audit_event_id"),
+            "rejection_audit_event_id": loser_commit.get("rejection_audit_event_id"),
             "zero_side_effects_verified": loser_info["zero_side_effects_verified"],
         },
         {
             "step": 5,
             "phase": "LOSER_FRESH_REPLAN_PROPOSED",
-            "summary": f"Agent Beta re-plans against v{fresh_version} as brand-new proposal {new_pid_b[:8]} (never silently amended, auto_committed=false).",
-            "new_proposal_id": new_pid_b,
+            "summary": f"{loser_entry['proposer_id']} re-plans against v{fresh_version} as brand-new proposal {new_pid_loser[:8]} (never silently amended, auto_committed=false).",
+            "new_proposal_id": new_pid_loser,
             "read_set_version": fresh_version,
             "replan_audit_id": replan_audit["audit_id"],
         },
     ]
+
+    replanned_summary = {
+        "proposal_id": new_pid_loser,
+        "parent_stale_proposal_id": loser_entry["proposal_id"],
+        "read_set_version": fresh_version,
+        "verification": ver_loser_replanned.verdict,
+        "status": replanned_loser["status"],
+        "auto_committed": False,
+        "never_silently_amended": True,
+    }
 
     return {
         "scenario": f"two contending proposals barrier-raced on {scenario_id} v{initial_version}",
@@ -421,30 +433,35 @@ def run_agent_arena(store: Store, actor_dict: dict, tenant_id: str, rooftop_id: 
         },
         "winner": winner_info,
         "loser": loser_info,
+        "replan": replanned_summary,
+        "steps": replay_steps,
         "replay_steps": replay_steps,
         "agent_a": {
             "proposal_id": pid_a,
             "read_set_version": initial_version,
-            "ro104_window": [int(crit_act_a["start_min"]), int(crit_act_a["end_min"])],
-            "verification": ver_a.verdict,
-            "commit": committed_a,
+            "ro104_window": alpha_entry["window"],
+            "verification": alpha_entry["ver"].verdict,
+            "verification_against_original_snapshot": alpha_entry["ver"].verdict,
+            "commit": (
+                alpha_entry["commit"]
+                if alpha_entry["commit"].get("committed")
+                else {**alpha_entry["commit"], "http_status": 409}
+            ),
+            "original_proposal_status": stored_a["status"] if stored_a else None,
         },
         "agent_b": {
             "proposal_id": pid_b,
             "read_set_version": initial_version,
-            "ro104_window": [int(crit_act_b["start_min"]), int(crit_act_b["end_min"])],
-            "verification_against_original_snapshot": ver_b.verdict,
-            "commit": stale_b_with_status,
-            "original_proposal_status": stored_stale_b["status"] if stored_stale_b else "STALE",
+            "ro104_window": beta_entry["window"],
+            "verification": beta_entry["ver"].verdict,
+            "verification_against_original_snapshot": beta_entry["ver"].verdict,
+            "commit": (
+                beta_entry["commit"]
+                if beta_entry["commit"].get("committed")
+                else {**beta_entry["commit"], "http_status": 409}
+            ),
+            "original_proposal_status": stored_b["status"] if stored_b else None,
         },
-        "agent_b_replanned": {
-            "proposal_id": new_pid_b,
-            "parent_stale_proposal_id": pid_b,
-            "read_set_version": fresh_version,
-            "verification": ver_b_replanned.verdict,
-            "status": replanned_b["status"],
-            "auto_committed": False,
-            "never_silently_amended": True,
-        },
-        "expected": "Agent A commits once; Agent B receives HTTP 409 STALE_READ_SET (OCC_VERSION_MISMATCH) with zero outbox events and re-plans as a brand-new proposal on the new version",
+        "agent_b_replanned": replanned_summary,
+        "expected": "First writer commits once; second writer receives HTTP 409 STALE_READ_SET (OCC_VERSION_MISMATCH) with zero outbox events and re-plans as a brand-new proposal on the new version",
     }

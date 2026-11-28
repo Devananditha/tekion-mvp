@@ -119,23 +119,26 @@ def test_agent_arena_first_commit_wins_and_stale_contender_has_no_outbox(client)
     assert result["agent_a"]["verification"] == "PASS"
     assert result["agent_b"]["verification_against_original_snapshot"] == "PASS"
 
-    # 3. Proposal A commits first, advancing state version by +1 and emitting 3 outbox intents.
-    assert result["agent_a"]["commit"]["committed"] is True
-    assert result["agent_a"]["commit"]["state_version"] == initial_version + 1
-    assert result["agent_a"]["commit"]["outbox_count"] == 3
+    # 3. Genuine Barrier(2) winner commits first, advancing state version by +1 and emitting 3 outbox intents.
+    winner = result["winner"]
+    loser = result["loser"]
+    assert winner["commit"]["committed"] is True
+    assert winner["commit"]["state_version"] == initial_version + 1
+    assert winner["commit"]["outbox_count"] == 3
 
-    # 4. Proposal B fails with HTTP 409 / STALE_READ_SET / OCC_VERSION_MISMATCH and creates zero outbox events.
-    assert result["agent_b"]["commit"]["committed"] is False
-    assert result["agent_b"]["commit"]["http_status"] == 409
-    assert result["agent_b"]["commit"]["code"] == "STALE_READ_SET"
-    assert result["agent_b"]["commit"]["occ_code"] == "OCC_VERSION_MISMATCH"
-    assert result["agent_b"]["original_proposal_status"] == "STALE"
+    # 4. Contending loser fails with HTTP 409 / STALE_READ_SET / OCC_VERSION_MISMATCH and zero outbox events.
+    assert loser["commit"]["committed"] is False
+    assert loser["http_status"] == 409
+    assert loser["code"] == "STALE_READ_SET"
+    assert loser["occ_code"] == "OCC_VERSION_MISMATCH"
+    assert loser["original_proposal_status"] == "STALE"
+    assert loser["zero_side_effects_verified"] is True
     assert store.get_state()["state_version"] == initial_version + 1
 
-    # 5. Proposal B re-plans as a brand-new proposal against vN+1 (never silently amended or auto-committed).
+    # 5. Loser re-plans as a brand-new proposal against vN+1 (never silently amended or auto-committed).
     replanned = result["agent_b_replanned"]
-    assert replanned["proposal_id"] != result["agent_b"]["proposal_id"]
-    assert replanned["parent_stale_proposal_id"] == result["agent_b"]["proposal_id"]
+    assert replanned["proposal_id"] != loser["proposal_id"]
+    assert replanned["parent_stale_proposal_id"] == loser["proposal_id"]
     assert replanned["read_set_version"] == initial_version + 1
     assert replanned["verification"] == "PASS"
     assert replanned["status"] == "VERIFIED"
@@ -145,12 +148,12 @@ def test_agent_arena_first_commit_wins_and_stale_contender_has_no_outbox(client)
     replay = c.get("/api/v1/replay/S-MATH-01").json()
     assert len(replay["outbox"]) == 3
     assert any(a["event_type"] == "PROPOSAL_REPLANNED" for a in replay["audit"])
-    old_b = next(p for p in replay["proposals"] if p["proposal_id"] == result["agent_b"]["proposal_id"])
-    new_b = next(p for p in replay["proposals"] if p["proposal_id"] == replanned["proposal_id"])
-    assert old_b["status"] == "STALE"
-    assert old_b["read_set"]["state_version"] == initial_version
-    assert new_b["status"] == "VERIFIED"
-    assert new_b["read_set"]["state_version"] == initial_version + 1
+    old_loser = next(p for p in replay["proposals"] if p["proposal_id"] == loser["proposal_id"])
+    new_loser = next(p for p in replay["proposals"] if p["proposal_id"] == replanned["proposal_id"])
+    assert old_loser["status"] == "STALE"
+    assert old_loser["read_set"]["state_version"] == initial_version
+    assert new_loser["status"] == "VERIFIED"
+    assert new_loser["read_set"]["state_version"] == initial_version + 1
 
 
 def test_agent_arena_concurrent_http_approvals_enforce_single_winner_and_replan(client):

@@ -97,15 +97,20 @@ export default function AgentArenaPage({
                 <span className="status-pill success">
                   <CheckCircle2 size={12} /> WINNER (FIRST COMMIT)
                 </span>
-                <b>Proposal A ({arena.winner?.proposal_id?.slice(0, 8)})</b>
+                <b>
+                  {arena.winner?.proposer_id === 'agent-beta' ? 'Proposal B' : 'Proposal A'} (
+                  {arena.winner?.proposal_id?.slice(0, 8)})
+                </b>
                 <strong>
                   v{arena.initial_state_version} → v{arena.winner?.new_state_version} · {arena.winner?.outbox_count}{' '}
                   outbox intents
                 </strong>
                 <small>
                   Window:{' '}
-                  {arena.agent_a?.ro104_window
-                    ? `${formatTime(arena.agent_a.ro104_window[0])}–${formatTime(arena.agent_a.ro104_window[1])}`
+                  {(arena.winner?.ro104_window || arena.agent_a?.ro104_window)
+                    ? `${formatTime((arena.winner?.ro104_window || arena.agent_a.ro104_window)[0])}–${formatTime(
+                        (arena.winner?.ro104_window || arena.agent_a.ro104_window)[1]
+                      )}`
                     : ''}
                 </small>
                 <small>New state hash: {arena.winner?.new_state_hash?.slice(0, 16)}…</small>
@@ -115,7 +120,10 @@ export default function AgentArenaPage({
                 <span className="status-pill danger">
                   <XCircle size={12} /> LOSER (HTTP {arena.loser?.http_status})
                 </span>
-                <b>Proposal B ({arena.loser?.proposal_id?.slice(0, 8)})</b>
+                <b>
+                  {arena.loser?.proposer_id === 'agent-alpha' ? 'Proposal A' : 'Proposal B'} (
+                  {arena.loser?.proposal_id?.slice(0, 8)})
+                </b>
                 <strong>
                   {arena.loser?.occ_code} ({arena.loser?.code})
                 </strong>
@@ -127,7 +135,10 @@ export default function AgentArenaPage({
 
               <div>
                 <span className="status-pill info">FRESH RE-PLAN ON v{arena.agent_b_replanned?.read_set_version}</span>
-                <b>Proposal B New ({arena.agent_b_replanned?.proposal_id?.slice(0, 8)})</b>
+                <b>
+                  {arena.loser?.proposer_id === 'agent-alpha' ? 'Proposal A New' : 'Proposal B New'} (
+                  {arena.agent_b_replanned?.proposal_id?.slice(0, 8)})
+                </b>
                 <strong>
                   {arena.agent_b_replanned?.status} (C1–C7 {arena.agent_b_replanned?.verification})
                 </strong>

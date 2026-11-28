@@ -95,13 +95,46 @@ def actor_context(
     return Actor(tenant_id=x_tenant_id, rooftop_id=x_rooftop_id, actor_id=x_actor_id, role=x_role)
 
 
+def _require_privileged_role(actor: Actor) -> None:
+    if actor.role not in ROLE_FREIGHT_LIMITS:
+        raise HTTPException(
+            403,
+            detail={
+                "code": "AUTHORITY_DENIED",
+                "message": f"Role {actor.role!r} lacks operational mutation authority",
+            },
+        )
+
+
 def _read_set(state: dict) -> dict:
     return build_read_set(state)
 
 
 @lru_cache(maxsize=4)
 def _synthetic_6day_history(reference_scenario: str) -> list[dict]:
-    """Generate 6 deterministic pre-disruption working days using W1 generator (cached)."""
+    """Generate 6 deterministic pre-disruption working days scoped cleanly to the active scenario scale."""
+    if reference_scenario == SCENARIO_ID:
+        s_math_seed_series = (
+            ("2026-11-11", "11-11", 1, 0, 0, 2),
+            ("2026-11-12", "11-12", 0, 1, 0, 1),
+            ("2026-11-13", "11-13", 1, 0, 0, 2),
+            ("2026-11-14", "11-14", 0, 0, 1, 2),
+            ("2026-11-15", "11-15", 1, 0, 0, 1),
+            ("2026-11-16", "11-16", 0, 1, 0, 2),
+        )
+        return [
+            {
+                "date": date_str,
+                "label": label,
+                "parts_delay": pd,
+                "tech_absence": ta,
+                "bay_outage": bo,
+                "blocked_ro_count": blocked,
+                "source": "synthetic_s_math_history",
+            }
+            for date_str, label, pd, ta, bo, blocked in s_math_seed_series
+        ]
+
     from app.datagen.generator import build_day
 
     families = ("PARTS_DELAY", "TECH_ABSENCE", "BAY_OUTAGE", "PARTS_DELAY", "BAY_OUTAGE", "TECH_ABSENCE")
@@ -130,8 +163,9 @@ def _reconcile_current_ledger_with_preview(
     tenant_id: str,
     *,
     snapshot_bundle: tuple[dict, dict, dict | None] | None = None,
+    preview_cache: dict | None = None,
 ) -> tuple[dict, dict | None]:
-    """Compute canonical ledger against immutable initial baseline and return any recovery preview."""
+    """Compute canonical ledger against immutable initial baseline and return cached/recomputed recovery preview."""
     state, baseline_state, committed = snapshot_bundle or store.get_consistent_snapshots(tenant_id)
     baseline_actions = orders_to_baseline_actions(baseline_state)
     if committed:
@@ -146,26 +180,51 @@ def _reconcile_current_ledger_with_preview(
         )
         return ledger, committed.get("recovery")
 
+    cache_key = (
+        tenant_id,
+        str(state.get("scenario_id", SCENARIO_ID)),
+        int(state.get("state_version", 1)),
+        str(state.get("snapshot_hash") or snapshot_hash(state)),
+        str(baseline_state.get("snapshot_hash") or snapshot_hash(baseline_state)),
+    )
+    if preview_cache is not None and cache_key in preview_cache:
+        return preview_cache[cache_key]
+
     recovery = create_recovery(state, baseline_state=baseline_state)
     if recovery.get("status") == "FEASIBLE" and recovery.get("ledger"):
-        return recovery["ledger"], recovery
-    ledger = reconcile_decision_ledger(
-        state,
-        baseline_actions,
-        orders_to_baseline_actions(state),
-        selected_supplier=None,
-        baseline_state=baseline_state,
+        out = (recovery["ledger"], recovery)
+    else:
+        ledger = reconcile_decision_ledger(
+            state,
+            baseline_actions,
+            orders_to_baseline_actions(state),
+            selected_supplier=None,
+            baseline_state=baseline_state,
+        )
+        out = (ledger, recovery)
+    if preview_cache is not None:
+        if len(preview_cache) >= 32:
+            preview_cache.clear()
+        preview_cache[cache_key] = out
+    return out
+
+
+def _reconcile_current_ledger(
+    store: Store,
+    tenant_id: str,
+    *,
+    snapshot_bundle: tuple[dict, dict, dict | None] | None = None,
+    preview_cache: dict | None = None,
+) -> dict:
+    ledger, _ = _reconcile_current_ledger_with_preview(
+        store, tenant_id, snapshot_bundle=snapshot_bundle, preview_cache=preview_cache
     )
-    return ledger, recovery
-
-
-def _reconcile_current_ledger(store: Store, tenant_id: str) -> dict:
-    ledger, _ = _reconcile_current_ledger_with_preview(store, tenant_id)
     return ledger
 
 
 def create_app(store: Store | None = None) -> FastAPI:
     store = store or Store()
+    preview_cache: dict = {}
     app = FastAPI(
         title="PRAVEX API",
         version="0.1.0",
@@ -213,10 +272,23 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/events")
     def ingest_event(body: EventCreate, actor: Actor = Depends(actor_context)):
-        return store.ingest_event(actor.tenant_id, body.model_dump(mode="json"))
+        _require_privileged_role(actor)
+        try:
+            return store.ingest_event(actor.tenant_id, body.model_dump(mode="json"))
+        except ValueError as exc:
+            if str(exc) == "IDEMPOTENCY_CONFLICT":
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "IDEMPOTENCY_CONFLICT",
+                        "message": "Idempotency key already used for a different event payload",
+                    },
+                ) from exc
+            raise
 
     @app.post("/api/v1/recovery/proposals")
     def recovery_proposal(actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         state = store.get_state(actor.tenant_id)
         baseline_state = store.get_baseline_state(actor.tenant_id)
         result = create_recovery(state, baseline_state=baseline_state)
@@ -284,6 +356,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/proposals/{proposal_id}/verify")
     def verify_proposal(proposal_id: str, actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         proposal = store.get_proposal(proposal_id)
         if not proposal or proposal["tenant_id"] != actor.tenant_id:
             raise HTTPException(404, detail={"code": "PROPOSAL_NOT_FOUND", "message": "Proposal not found"})
@@ -524,27 +597,44 @@ def create_app(store: Store | None = None) -> FastAPI:
                 "decision": "REJECT",
                 "reason": body.reason,
                 "timestamp": approval_ts,
-                "authority_limit_usd": authority_limit,
+                "authority_limit": authority_limit,
+                "authority_currency": snap_currency,
                 "proposal_hash": proposal["read_set"]["snapshot_hash"],
             }
-            store.update_proposal(proposal)
-            store.add_audit(
-                actor.tenant_id,
-                proposal_id,
-                "PROPOSAL_REJECTED",
-                actor.model_dump(),
-                proposal["approval"],
-            )
             reject_resp = {
                 "status": "REJECTED",
                 "proposal_id": proposal_id,
                 "duplicate": False,
                 "identity_adapter": IDENTITY_ADAPTER_LABEL,
             }
-            if idem_key:
-                store.save_approval_idempotency(
-                    actor.tenant_id, idem_key, proposal_id, "REJECT", reject_resp
+            rej_res = store.reject_proposal(
+                proposal, actor.model_dump(), reject_resp, idempotency_key=idem_key
+            )
+            if rej_res.get("idempotency_conflict"):
+                store.add_audit(
+                    actor.tenant_id,
+                    proposal_id,
+                    "IDEMPOTENCY_CONFLICT_REJECTED",
+                    actor.model_dump(),
+                    {"idempotency_key": idem_key, "prior_proposal_id": rej_res.get("prior_proposal_id")},
                 )
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "IDEMPOTENCY_CONFLICT",
+                        "message": "Idempotency key already used for a different proposal or decision",
+                    },
+                )
+            if rej_res.get("already_finalized"):
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "INVALID_PROPOSAL_STATE",
+                        "message": f"Proposal is {rej_res.get('current_status')}",
+                    },
+                )
+            if rej_res.get("duplicate"):
+                return {**rej_res, "identity_adapter": IDENTITY_ADAPTER_LABEL}
             return reject_resp
 
         proposal["approval"] = {
@@ -553,7 +643,8 @@ def create_app(store: Store | None = None) -> FastAPI:
             "decision": "APPROVE",
             "reason": body.reason,
             "timestamp": approval_ts,
-            "authority_limit_usd": authority_limit,
+            "authority_limit": authority_limit,
+            "authority_currency": snap_currency,
             "proposal_hash": proposal["read_set"]["snapshot_hash"],
         }
 
@@ -564,6 +655,29 @@ def create_app(store: Store | None = None) -> FastAPI:
             body.reason,
             idempotency_key=idem_key,
         )
+        if result.get("idempotency_conflict"):
+            store.add_audit(
+                actor.tenant_id,
+                proposal_id,
+                "IDEMPOTENCY_CONFLICT_REJECTED",
+                actor.model_dump(),
+                {"idempotency_key": idem_key, "prior_proposal_id": result.get("prior_proposal_id")},
+            )
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "IDEMPOTENCY_CONFLICT",
+                    "message": "Idempotency key already used for a different proposal or decision",
+                },
+            )
+        if result.get("already_finalized"):
+            raise HTTPException(
+                409,
+                detail={
+                    "code": "INVALID_PROPOSAL_STATE",
+                    "message": f"Proposal is {result.get('current_status')}",
+                },
+            )
         if result.get("duplicate"):
             return {**result, "identity_adapter": IDENTITY_ADAPTER_LABEL}
         if not result["committed"]:
@@ -596,9 +710,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.get("/api/v1/baselines/compare")
     def compare_baselines(actor: Actor = Depends(actor_context)):
-        state = store.get_state(actor.tenant_id)
-        baseline_state = store.get_baseline_state(actor.tenant_id)
-        committed = store.get_latest_committed_proposal(actor.tenant_id)
+        state, baseline_state, committed = store.get_consistent_snapshots(actor.tenant_id)
         eval_snapshot = (committed.get("baseline_snapshot") or baseline_state) if committed else state
         return run_baseline_comparison(eval_snapshot, baseline_state=baseline_state)
 
@@ -608,6 +720,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/outbox/reconcile")
     def reconcile_outbox(actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         return store.reconcile_uncertain_outbox(actor.tenant_id, actor.model_dump())
 
     @app.get("/api/v1/blast-radius")
@@ -619,7 +732,9 @@ def create_app(store: Store | None = None) -> FastAPI:
     def replay(scenario_id: str, actor: Actor = Depends(actor_context)):
         if scenario_id not in KNOWN_SCENARIOS:
             raise HTTPException(404, detail={"code": "SCENARIO_NOT_FOUND", "message": "Unknown synthetic scenario"})
-        active_id = store.get_state(actor.tenant_id).get("scenario_id", SCENARIO_ID)
+        trace = store.replay(actor.tenant_id, scenario_id)
+        snapshot_bundle = trace.pop("_snapshot_bundle", None)
+        active_id = trace["state"].get("scenario_id", SCENARIO_ID)
         if scenario_id != active_id:
             raise HTTPException(
                 409,
@@ -628,8 +743,9 @@ def create_app(store: Store | None = None) -> FastAPI:
                     "message": f"Active scenario is {active_id}; reset demo to {scenario_id} before replaying",
                 },
             )
-        trace = store.replay(actor.tenant_id, scenario_id)
-        trace["ledger"] = _reconcile_current_ledger(store, actor.tenant_id)
+        trace["ledger"] = _reconcile_current_ledger(
+            store, actor.tenant_id, snapshot_bundle=snapshot_bundle, preview_cache=preview_cache
+        )
         return trace
 
     @app.get("/api/v1/disruptions/trend")
@@ -659,7 +775,7 @@ def create_app(store: Store | None = None) -> FastAPI:
         snapshot_bundle = store.get_consistent_snapshots(actor.tenant_id)
         state = snapshot_bundle[0]
         ledger, preview_rec = _reconcile_current_ledger_with_preview(
-            store, actor.tenant_id, snapshot_bundle=snapshot_bundle
+            store, actor.tenant_id, snapshot_bundle=snapshot_bundle, preview_cache=preview_cache
         )
         currency = ledger.get("currency") or scenario_currency(state)
         base = ledger["baseline"]
@@ -773,6 +889,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/agent-arena/run")
     def agent_arena(actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         try:
             return run_agent_arena(store, actor.model_dump(), actor.tenant_id, actor.rooftop_id)
         except ValueError as exc:
@@ -813,9 +930,11 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/intake/confirm")
     def intake_confirm(body: IntakeConfirmRequest, actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         state = store.get_state(actor.tenant_id)
         extracted = extract_supplier_event(body.raw_text, state)
-        if extracted["status"] == "ABSTAINED":
+        ext_cand = extracted.get("candidate_event")
+        if extracted["status"] == "ABSTAINED" or not ext_cand:
             raise HTTPException(
                 422,
                 detail={
@@ -825,14 +944,21 @@ def create_app(store: Store | None = None) -> FastAPI:
                 },
             )
         cand = dict(body.candidate_event or {})
+        event_type = str(cand.get("event_type") or "SUPPLIER_ETA_UPDATE")
         part_id = cand.get("part_id")
+        ro_id = cand.get("ro_id")
         rev_eta = cand.get("revised_eta_min")
         qty = int(cand.get("quantity") or 0)
+        known_ros = {o["id"] for o in state.get("repair_orders", [])}
         if (
-            not part_id
+            event_type != "SUPPLIER_ETA_UPDATE"
+            or not part_id
+            or part_id != ext_cand.get("part_id")
             or part_id not in state.get("parts", {})
+            or (ro_id is not None and ro_id not in known_ros)
             or rev_eta is None
-            or int(rev_eta) <= 0
+            or int(rev_eta) < 1
+            or int(rev_eta) > 2880
             or qty <= 0
             or qty > 20
         ):
@@ -840,42 +966,63 @@ def create_app(store: Store | None = None) -> FastAPI:
                 422,
                 detail={
                     "code": "INTAKE_CONFIRMATION_REJECTED",
-                    "message": "Candidate event fields failed rooftop state validation.",
+                    "message": "Candidate event fields failed rooftop state or extraction binding validation.",
                 },
             )
 
+        bound_cand = {
+            "event_type": "SUPPLIER_ETA_UPDATE",
+            "part_id": str(part_id),
+            "ro_id": str(ro_id) if ro_id is not None else None,
+            "revised_eta_min": int(rev_eta),
+            "delay_minutes": max(0, int(cand.get("delay_minutes") or ext_cand.get("delay_minutes") or 0)),
+            "quantity": qty,
+            "source_reference": str(cand.get("source_reference") or ext_cand.get("source_reference") or "supplier-intake-paste")[:128],
+            "timezone": str(ext_cand.get("timezone") or "IST (UTC+05:30)"),
+            "fitment_verified": bool(ext_cand.get("fitment_verified", True)),
+        }
         ingest_payload = {
-            "event_type": str(cand.get("event_type") or "SUPPLIER_ETA_UPDATE"),
-            "target": str(cand.get("ro_id") or part_id),
+            "event_type": "SUPPLIER_ETA_UPDATE",
+            "target": str(bound_cand["ro_id"] or part_id),
             "source": f"intake:{extracted['extractor_mode']}",
             "idempotency_key": body.idempotency_key,
             "payload": {
-                **cand,
+                **bound_cand,
                 "content_hash": extracted["content_hash"],
                 "extractor_mode": extracted["extractor_mode"],
                 "model_version": extracted["model_version"],
                 "human_edits": body.human_edits,
             },
         }
-        ingested = store.ingest_event(actor.tenant_id, ingest_payload)
-        if not ingested.get("duplicate"):
-            store.add_audit(
+        try:
+            ingested = store.ingest_event(
                 actor.tenant_id,
-                None,
-                "INTAKE_CONFIRMED",
-                actor.model_dump(),
-                {
-                    "event_id": ingested["event"]["event_id"],
-                    "part_id": part_id,
-                    "ro_id": cand.get("ro_id"),
-                    "revised_eta_min": int(rev_eta),
-                    "quantity": qty,
-                    "content_hash": extracted["content_hash"],
-                    "extractor_mode": extracted["extractor_mode"],
-                    "model_version": extracted["model_version"],
-                    "human_edits": body.human_edits,
+                ingest_payload,
+                extra_audit={
+                    "event_type": "INTAKE_CONFIRMED",
+                    "actor": actor.model_dump(),
+                    "payload": {
+                        "part_id": bound_cand["part_id"],
+                        "ro_id": bound_cand["ro_id"],
+                        "revised_eta_min": bound_cand["revised_eta_min"],
+                        "quantity": qty,
+                        "content_hash": extracted["content_hash"],
+                        "extractor_mode": extracted["extractor_mode"],
+                        "model_version": extracted["model_version"],
+                        "human_edits": body.human_edits,
+                    },
                 },
             )
+        except ValueError as exc:
+            if str(exc) == "IDEMPOTENCY_CONFLICT":
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "IDEMPOTENCY_CONFLICT",
+                        "message": "Idempotency key already used for a different intake event payload",
+                    },
+                ) from exc
+            raise
         return {
             **ingested,
             "extractor_mode": extracted["extractor_mode"],
@@ -925,8 +1072,10 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/v1/demo/reset")
     def reset_demo(scenario_id: str = SCENARIO_ID, actor: Actor = Depends(actor_context)):
+        _require_privileged_role(actor)
         if scenario_id not in KNOWN_SCENARIOS:
             raise HTTPException(404, detail={"code": "SCENARIO_NOT_FOUND", "message": f"Unknown scenario {scenario_id!r}"})
+        preview_cache.clear()
         state = store.reset_demo(actor.tenant_id, scenario_id)
         return {
             "status": "RESET",

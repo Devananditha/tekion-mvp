@@ -4,7 +4,13 @@ from collections import defaultdict
 
 from app.domain.models import CONSTRAINT_NAMES, ConstraintResult, VerificationResult
 from app.domain.scenario import snapshot_hash
-from app.services.ledger import iter_schedulable_units, resource_disruption_windows
+from app.services.eta_stats import evaluate_offer_eta
+from app.services.ledger import (
+    TICK_MINUTES,
+    future_parts_delay_overrides,
+    iter_schedulable_units,
+    resource_disruption_windows,
+)
 
 
 def _overlaps(items: list[dict]) -> list[str]:
@@ -108,13 +114,18 @@ def verify_actions(
         if not required_certs.issubset(set(tech.get("certifications", []))):
             errors["C1"].append(f"{a['operation_id']}: technician lacks required certification")
 
-    # C2: parts readiness (rebuilt from authoritative unit & part state).
-    chosen = offers.get(supplier_id) if supplier_id else None
+    # C2: parts readiness (rebuilt from authoritative unit & part state + P^2 ETA stats + causal lookahead).
+    tick_minutes = int(state.get("operating_calendar", {}).get("tick_minutes", TICK_MINUTES))
+    future_overrides = future_parts_delay_overrides(state)
+    chosen_raw = offers.get(supplier_id) if supplier_id else None
+    chosen = evaluate_offer_eta(chosen_raw, tick_minutes=tick_minutes) if chosen_raw else None
+    part_ready_by_op: dict[str, int] = {}
     for a in actions:
         unit = units.get(a["operation_id"])
         if not unit:
             continue
         req_quantities = unit.get("required_part_quantities", {})
+        op_ready = 0
         for part_id in unit.get("required_parts", []):
             part = state.get("parts", {}).get(part_id)
             if (
@@ -125,8 +136,11 @@ def verify_actions(
                 errors["C2"].append(f"{a['operation_id']}: unknown or unverified part {part_id}")
                 continue
             needed_qty = int(req_quantities.get(part_id, part.get("quantity", 1)))
-            ready_at = int(part.get("ready_at", 0))
-            if chosen and chosen.get("part_id") == part_id:
+            if part_id in future_overrides:
+                ready_at = int(future_overrides[part_id])
+                if int(part.get("quantity", 0)) < needed_qty:
+                    errors["C2"].append(f"{a['operation_id']}: insufficient quantity for part {part_id}")
+            elif chosen and chosen.get("part_id") == part_id:
                 if (
                     chosen.get("fitment") != part.get("fitment")
                     or chosen.get("stock_status") != "IN_STOCK"
@@ -137,14 +151,29 @@ def verify_actions(
                     or int(chosen.get("quantity", 0)) < needed_qty
                 ):
                     errors["C2"].append(f"{a['operation_id']}: selected supplier offer is ineligible")
+                    ready_at = int(part.get("ready_at", 0) or 0)
                 else:
-                    ready_at = int(chosen.get("eta_p50", chosen.get("eta_p90", ready_at)))
-            elif part.get("status") not in {"READY", "IN_STOCK", "DELAYED"}:
-                errors["C2"].append(f"{a['operation_id']}: part {part_id} status {part.get('status')} is unavailable")
+                    ready_at = int(chosen.get("eta_p50", chosen.get("eta_p90", part.get("ready_at", 0) or 0)))
+            else:
+                if int(part.get("quantity", 0)) < needed_qty:
+                    errors["C2"].append(f"{a['operation_id']}: insufficient stock quantity for part {part_id}")
+                p_status = part.get("status")
+                if p_status in {"READY", "IN_STOCK"}:
+                    ready_at = int(part.get("ready_at", 0) or 0)
+                elif p_status == "DELAYED":
+                    if part.get("ready_at") is None:
+                        errors["C2"].append(f"{a['operation_id']}: part {part_id} status DELAYED lacks ready_at")
+                        continue
+                    ready_at = int(part["ready_at"])
+                else:
+                    errors["C2"].append(f"{a['operation_id']}: part {part_id} status {p_status} is unavailable")
+                    continue
+            op_ready = max(op_ready, ready_at)
             if unit.get("status") != "COMPLETED" and int(a["start_min"]) < ready_at:
                 errors["C2"].append(
                     f"{a['operation_id']}: part {part_id} ready at {ready_at}, operation starts at {a['start_min']}"
                 )
+        part_ready_by_op[a["operation_id"]] = op_ready
 
     # C3: precedence (rebuilt from authoritative operation dependencies).
     for a in actions:
@@ -200,14 +229,36 @@ def verify_actions(
             errors["C5"].append(f"{a['operation_id']}: outside operating calendar")
         if int(a["start_min"]) < int(tech["available_from"]) or int(a["end_min"]) > int(tech["available_to"]):
             errors["C5"].append(f"{a['operation_id']}: outside technician shift")
-        if unit.get("status") != "COMPLETED":
+        if unit.get("status") == "COMPLETED":
+            if (
+                int(a["start_min"]) != int(unit["start_min"])
+                or int(a["end_min"]) != int(unit["end_min"])
+                or a["technician_id"] != unit["technician_id"]
+                or a["bay_id"] != unit["bay_id"]
+            ):
+                errors["C5"].append(f"{a['operation_id']}: COMPLETED operation is immutable")
+        elif unit.get("status") == "IN_PROGRESS":
+            u_s, u_e = int(unit["start_min"]), int(unit["end_min"])
+            disrupted_ip = part_ready_by_op.get(unit["operation_id"], 0) > u_s or any(
+                _windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in tech_outages.get(unit["technician_id"], [])
+            ) or any(
+                _windows_overlap(u_s, u_e, w_s, w_e) for w_s, w_e in bay_outages.get(unit["bay_id"], [])
+            )
+            if not disrupted_ip and (
+                int(a["start_min"]) != u_s
+                or int(a["end_min"]) != u_e
+                or a["technician_id"] != unit["technician_id"]
+                or a["bay_id"] != unit["bay_id"]
+            ):
+                errors["C5"].append(f"{a['operation_id']}: undisrupted IN_PROGRESS operation is immutable")
+        else:
             for abs_start, abs_end in tech_outages.get(a["technician_id"], []):
                 if _windows_overlap(int(a["start_min"]), int(a["end_min"]), abs_start, abs_end):
                     errors["C5"].append(
                         f"{a['operation_id']}: overlaps technician {a['technician_id']} absence [{abs_start}, {abs_end})"
                     )
 
-    # C6/C7: independent O(N log N) sweep-line checks for technician and bay exclusivity.
+    # C6/C7: independent O(N log N) sweep-line checks for technician, bay, and intra-RO exclusivity.
     tech_rows = [
         {
             "resource_id": a["technician_id"],
@@ -218,6 +269,7 @@ def verify_actions(
         for a in actions
     ]
     bay_rows: list[dict] = []
+    ro_rows: list[dict] = []
     actions_by_ro: dict[str, list[dict]] = defaultdict(list)
     for a in actions:
         actions_by_ro[a["repair_order_id"]].append(a)
@@ -229,8 +281,17 @@ def verify_actions(
                 "operation_id": a["operation_id"],
             }
         )
+        ro_rows.append(
+            {
+                "resource_id": a["repair_order_id"],
+                "start_min": int(a["start_min"]),
+                "end_min": int(a["end_min"]),
+                "operation_id": a["operation_id"],
+            }
+        )
     errors["C6"].extend(_overlaps(tech_rows))
     errors["C7"].extend(_overlaps(bay_rows))
+    errors["C3"].extend(f"intra-RO cross-bay overlap ({v})" for v in _overlaps(ro_rows))
 
     # C7 immobilised hold: immobilised RO blocks its occupied bay across its entire span against OTHER ROs.
     for ro_id, order in orders.items():
@@ -242,24 +303,27 @@ def verify_actions(
         ro_min_s = min(int(x["start_min"]) for x in ro_acts)
         ro_max_e = max(int(x["end_min"]) for x in ro_acts)
         occ_start = min(ro_min_s, int(order["bay_occupied_since_min"])) if order.get("bay_occupied_since_min") is not None else ro_min_s
-        auth_bay = order.get("bay_id")
+        first_unit = units.get(ro_acts[0]["operation_id"], {})
+        auth_bay = order.get("bay_id") or first_unit.get("order_bay_id")
         for other in actions:
             if other["repair_order_id"] == ro_id:
                 continue
-            if other["bay_id"] == auth_bay and _windows_overlap(occ_start, ro_max_e, int(other["start_min"]), int(other["end_min"])):
+            if auth_bay and other["bay_id"] == auth_bay and _windows_overlap(occ_start, ro_max_e, int(other["start_min"]), int(other["end_min"])):
                 errors["C7"].append(
                     f"{auth_bay}: {ro_id}:IMMOBILISED_HOLD [{occ_start}, {ro_max_e}) overlaps {other['operation_id']}"
                 )
 
     for a in actions:
         order = orders.get(a["repair_order_id"], {})
+        unit = units.get(a["operation_id"], {})
         auth_state = order.get("physical_state")
         action_state = a.get("physical_state")
         if auth_state in {None, "", "UNKNOWN"} or action_state in {None, "", "UNKNOWN"}:
             errors["C7"].append(f"{a['operation_id']}: physical state unknown; fail closed")
             continue
         if auth_state == "IMMOBILISED":
-            moved_bay = order.get("bay_id") is not None and a["bay_id"] != order.get("bay_id")
+            auth_bay = order.get("bay_id") or unit.get("order_bay_id")
+            moved_bay = auth_bay is not None and a["bay_id"] != auth_bay
             if (a.get("movement_required") or moved_bay) and not a.get("movement_authorised"):
                 errors["C7"].append(f"{a['operation_id']}: immobilised vehicle movement is not authorised")
 

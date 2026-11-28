@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Lock, RefreshCw, ShieldAlert } from 'lucide-react';
 import HandoverScreen from '../components/customer/HandoverScreen';
 import PromiseCardScreen from '../components/customer/PromiseCardScreen';
@@ -23,12 +23,15 @@ export default function CustomerTrackerApp({
   const [screen, setScreen] = useState<CustomerScreen>('status');
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  const reqSeqRef = useRef(0);
 
   const loadCustomerProjection = useCallback(async (preferredToken?: string) => {
+    const seq = ++reqSeqRef.current;
     setLoading(true);
     setErr('');
     try {
       const list = await api<CustomerVehiclesResponse>('/api/v1/customer/vehicles');
+      if (seq !== reqSeqRef.current) return;
       setVehiclesData(list);
       const tokenExists = preferredToken && list.vehicles.some((v) => v.vehicle_token === preferredToken);
       const nextToken =
@@ -39,14 +42,19 @@ export default function CustomerTrackerApp({
       if (nextToken) {
         setSelectedToken(nextToken);
         const detail = await api<CustomerTrackerProjection>(`/api/v1/customer/tracker/${nextToken}`);
+        if (seq !== reqSeqRef.current) return;
         setTracker(detail);
       } else {
         setTracker(null);
       }
     } catch (e: any) {
-      setErr(e?.message || 'Unable to load customer promise projection');
+      if (seq === reqSeqRef.current) {
+        setErr(e?.message || 'Unable to load customer promise projection');
+      }
     } finally {
-      setLoading(false);
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -55,16 +63,22 @@ export default function CustomerTrackerApp({
   }, [scenarioId]);
 
   const handleSelectToken = async (token: string) => {
+    const seq = ++reqSeqRef.current;
     setSelectedToken(token);
     setLoading(true);
     setErr('');
     try {
       const detail = await api<CustomerTrackerProjection>(`/api/v1/customer/tracker/${token}`);
+      if (seq !== reqSeqRef.current) return;
       setTracker(detail);
     } catch (e: any) {
-      setErr(e?.message || 'Unable to load vehicle projection');
+      if (seq === reqSeqRef.current) {
+        setErr(e?.message || 'Unable to load vehicle projection');
+      }
     } finally {
-      setLoading(false);
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 

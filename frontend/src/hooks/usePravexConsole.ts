@@ -54,6 +54,9 @@ export function usePravexConsole() {
   const [impactData, setImpactData] = useState<ImpactCalculation | null>(null);
   const [impactReference, setImpactReference] = useState<ImpactCalculation | null>(null);
   const inFlightRef = useRef<Set<string>>(new Set());
+  const loadSeqRef = useRef(0);
+  const replaySeqRef = useRef(0);
+  const impactSeqRef = useRef(0);
 
   const refreshBenchmarkReport = useCallback(async () => {
     if (inFlightRef.current.has('benchmark')) return;
@@ -69,7 +72,8 @@ export function usePravexConsole() {
     }
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<State | null> => {
+    const seq = ++loadSeqRef.current;
     setError('');
     try {
       const [scens, s, m, tr] = await Promise.all([
@@ -78,25 +82,34 @@ export function usePravexConsole() {
         api<Metrics>('/api/v1/metrics'),
         api<DisruptionTrend>('/api/v1/disruptions/trend'),
       ]);
+      if (seq !== loadSeqRef.current) return null;
       setScenarios(scens);
       setState(s);
       setMetrics(m);
       setTrend(tr);
       const cur = detectCurrency(s.currency || m.currency || s.scenario_id);
       setAnalyticsMode(cur);
+      return s;
     } catch (e) {
-      setError((e as Error).message);
+      if (seq === loadSeqRef.current) {
+        setError((e as Error).message);
+      }
+      return null;
     }
   }, []);
 
   const refreshReplay = useCallback(
     async (explicitScenarioId?: string) => {
+      const seq = ++replaySeqRef.current;
       try {
         const sid = explicitScenarioId || state?.scenario_id || 'S-MATH-01';
         const data = await api<any>(`/api/v1/replay/${sid}`);
+        if (seq !== replaySeqRef.current) return;
         setReplay(data);
       } catch (e) {
-        setError((e as Error).message);
+        if (seq === replaySeqRef.current) {
+          setError((e as Error).message);
+        }
       }
     },
     [state?.scenario_id]
@@ -153,6 +166,7 @@ export function usePravexConsole() {
   const loadAnalyticsBundle = useCallback(async () => {
     if (inFlightRef.current.has('analytics')) return;
     inFlightRef.current.add('analytics');
+    const impSeq = ++impactSeqRef.current;
     setBenchmarkError('');
     try {
       const [bench, dist, w1Base, stage2Ref] = await Promise.all([
@@ -172,7 +186,9 @@ export function usePravexConsole() {
       ]);
       if (bench) setBenchmarkReport(bench);
       setDistributions(dist);
-      setImpactData(w1Base);
+      if (impSeq === impactSeqRef.current) {
+        setImpactData(w1Base);
+      }
       setImpactReference(stage2Ref);
     } catch (e) {
       setError((e as Error).message);
@@ -182,14 +198,19 @@ export function usePravexConsole() {
   }, []);
 
   const recalculateImpact = useCallback(async (payload: Record<string, unknown>) => {
+    const impSeq = ++impactSeqRef.current;
     try {
       const res = await api<ImpactCalculation>('/api/v1/impact/calculate', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      setImpactData(res);
+      if (impSeq === impactSeqRef.current) {
+        setImpactData(res);
+      }
     } catch (e) {
-      setError((e as Error).message);
+      if (impSeq === impactSeqRef.current) {
+        setError((e as Error).message);
+      }
     }
   }, []);
 
@@ -236,7 +257,7 @@ export function usePravexConsole() {
     if (tab === 'Recovery' && proposal && !explanation) {
       void refreshExplanation();
     }
-    if (tab === 'Analytics' && (!benchmarkReport || !distributions || !impactData)) {
+    if (tab === 'Analytics' && ((!benchmarkReport && !benchmarkError) || !distributions || !impactData)) {
       void loadAnalyticsBundle();
     }
     if ((tab === 'History & audit' || tab === 'Recovery' || tab === 'Agent Arena') && !replay) {
@@ -266,6 +287,8 @@ export function usePravexConsole() {
   ]);
 
   const switchScenario = async (targetScenarioId: string) => {
+    loadSeqRef.current += 1;
+    replaySeqRef.current += 1;
     setBusy('reset');
     setError('');
     setNotice('');
@@ -349,8 +372,8 @@ export function usePravexConsole() {
         `Proposal committed locally (v${res.state_version}). Recorded ${res.outbox_count} simulated outbox intents; no external DMS or supplier action was dispatched.`
       );
       setShowApprove(false);
-      await load();
-      await refreshReplay();
+      const fresh = await load();
+      await refreshReplay(fresh?.scenario_id);
       await refreshExplanation();
     } catch (e) {
       const msg = (e as Error).message;
@@ -359,8 +382,8 @@ export function usePravexConsole() {
       if (msg.includes('STALE_READ_SET') || msg.includes('OCC_VERSION_MISMATCH')) {
         setProposal((prev) => (prev ? { ...prev, status: 'STALE' } : prev));
       }
-      await load();
-      await refreshReplay();
+      const fresh = await load();
+      await refreshReplay(fresh?.scenario_id);
       await refreshExplanation();
     } finally {
       setBusy('');
@@ -401,8 +424,8 @@ export function usePravexConsole() {
         }),
       });
       setNotice('Synthetic disruption event ingested. State version advanced; existing proposals will now be stale.');
-      await load();
-      await refreshReplay();
+      const fresh = await load();
+      await refreshReplay(fresh?.scenario_id);
       await refreshExplanation();
       if (tab === 'Disruptions') await refreshBlastRadius();
     } catch (e) {
@@ -463,8 +486,8 @@ export function usePravexConsole() {
       setNotice(
         `Supplier intake confirmed and ingested via Promise Kernel (state v${res.state_version}). Existing un-committed proposals are now stale.`
       );
-      await load();
-      await refreshReplay();
+      const fresh = await load();
+      await refreshReplay(fresh?.scenario_id);
       if (tab === 'Disruptions') await refreshBlastRadius();
     } catch (e) {
       setError((e as Error).message);

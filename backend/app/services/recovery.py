@@ -175,6 +175,10 @@ def _determine_tick_unit(state: dict, part_ready_by_op: dict[str, int]) -> int:
         )
         if unit.get("bay_occupied_since_min") is not None:
             values.append(int(unit["bay_occupied_since_min"]))
+    tech_outages, bay_outages = resource_disruption_windows(state)
+    for wins in list(tech_outages.values()) + list(bay_outages.values()):
+        for o_s, o_e in wins:
+            values.extend([int(o_s), int(o_e)])
     return configured if all(v % configured == 0 for v in values) else 1
 
 
@@ -396,8 +400,8 @@ def greedy_schedule(
 
 
 def _fallback_plan(state: dict, part_ready_by_op: dict[str, int]) -> list[dict] | None:
-    """Deterministic fail-closed fallback when OR-Tools is unavailable or cannot run."""
-    return greedy_schedule(state, part_ready_by_op, strict_equipment=False)
+    """Deterministic fail-closed fallback enforcing hard equipment capability checks."""
+    return greedy_schedule(state, part_ready_by_op, strict_equipment=True)
 
 
 def _cp_sat_plan(
@@ -597,11 +601,12 @@ def _cp_sat_plan(
     # and enforce pairwise non-overlap across their own operations.
     ro_ends: dict[str, cp_model.IntVar] = {}
     ro_active_ticks: dict[str, int] = {}
-    ro_occ_ticks: dict[str, int] = {}
+    ro_occ_vars: dict[str, cp_model.IntVar] = {}
     orders_by_id = {o["id"]: o for o in state.get("repair_orders", [])}
 
     for ro_id, ro_units in ops_by_ro.items():
         order = orders_by_id[ro_id]
+        op_start_vars = [starts[u["operation_id"]] for u in ro_units]
         op_end_vars = [ends[u["operation_id"]] for u in ro_units]
         ro_end_var = model.new_int_var(open_tick, horizon_tick, f"ro_end_{ro_id}")
         model.add_max_equality(ro_end_var, op_end_vars)
@@ -621,17 +626,22 @@ def _cp_sat_plan(
             model.add_no_overlap(same_ro_bay_ivs)
 
         if order.get("physical_state") == "IMMOBILISED":
-            min_op_start = min(to_ticks(u["start_min"]) for u in ro_units)
-            occ_tick = (
-                min(min_op_start, to_ticks(order["bay_occupied_since_min"]))
-                if order.get("bay_occupied_since_min") is not None
-                else min_op_start
-            )
-            ro_occ_ticks[ro_id] = occ_tick
-            lock_span = model.new_int_var(ro_active_ticks[ro_id], horizon_tick - occ_tick, f"occ_span_{ro_id}")
-            model.add(lock_span == ro_end_var - occ_tick)
-            lock_iv = model.new_interval_var(occ_tick, lock_span, ro_end_var, f"immob_lock_{ro_id}")
-            bay_intervals[order["bay_id"]].append(lock_iv)
+            if order.get("bay_occupied_since_min") is not None:
+                fixed_occ = to_ticks(order["bay_occupied_since_min"])
+                occ_lb = min(open_tick, fixed_occ)
+                occ_start_var = model.new_int_var(occ_lb, horizon_tick, f"occ_start_{ro_id}")
+                const_occ = model.new_int_var(fixed_occ, fixed_occ, f"occ_const_{ro_id}")
+                model.add_min_equality(occ_start_var, [*op_start_vars, const_occ])
+            else:
+                occ_lb = open_tick
+                occ_start_var = model.new_int_var(open_tick, horizon_tick, f"occ_start_{ro_id}")
+                model.add_min_equality(occ_start_var, op_start_vars)
+            ro_occ_vars[ro_id] = occ_start_var
+            lock_span = model.new_int_var(ro_active_ticks[ro_id], horizon_tick - occ_lb, f"occ_span_{ro_id}")
+            model.add(lock_span == ro_end_var - occ_start_var)
+            lock_iv = model.new_interval_var(occ_start_var, lock_span, ro_end_var, f"immob_lock_{ro_id}")
+            lock_bay_id = order.get("bay_id") or ro_units[0]["order_bay_id"]
+            bay_intervals[lock_bay_id].append(lock_iv)
 
     for intervals in list(tech_intervals.values()) + list(bay_intervals.values()):
         if len(intervals) > 1:
@@ -706,67 +716,94 @@ def _cp_sat_plan(
         model.add(tier1_expr == best_tier1)
         _transfer_hints(solver)
 
-        # Tier 2: Minimise idle heavy-bay blocked/immobilised time.
-        blocked_terms = []
-        for ro_id, occ_tick in ro_occ_ticks.items():
-            blocked = model.new_int_var(0, horizon_tick, f"blocked_{ro_id}")
-            model.add(blocked >= ro_ends[ro_id] - occ_tick - ro_active_ticks[ro_id])
-            blocked_terms.append(blocked)
-        tier2_expr = sum(blocked_terms) if blocked_terms else sum(ends.values())
-        model.minimize(tier2_expr)
-        solver2, status2 = _solve_stage()
-        if status2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            solver = solver2
-            if status2 == cp_model.FEASIBLE:
+        # Tier 2: Minimise idle immobilised bay blocked time (skip stage if no immobilised ROs).
+        proceed_tier3 = True
+        if ro_occ_vars:
+            blocked_terms = []
+            for ro_id, occ_var in ro_occ_vars.items():
+                blocked = model.new_int_var(0, horizon_tick, f"blocked_{ro_id}")
+                model.add(blocked >= ro_ends[ro_id] - occ_var - ro_active_ticks[ro_id])
+                blocked_terms.append(blocked)
+            tier2_expr = sum(blocked_terms)
+            model.minimize(tier2_expr)
+            solver2, status2 = _solve_stage()
+            if status2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                solver = solver2
+                if status2 == cp_model.FEASIBLE:
+                    solver_status = SolverStatus.FEASIBLE
+                    termination_reason = TerminationReason.TIME_LIMIT
+                    proceed_tier3 = False
+                else:
+                    best_tier2 = int(solver.value(tier2_expr))
+                    model.add(tier2_expr == best_tier2)
+                    _transfer_hints(solver)
+            elif status2 == cp_model.UNKNOWN:
                 solver_status = SolverStatus.FEASIBLE
                 termination_reason = TerminationReason.TIME_LIMIT
+                proceed_tier3 = False
             else:
-                best_tier2 = int(solver.value(tier2_expr))
-                model.add(tier2_expr == best_tier2)
-                _transfer_hints(solver)
+                solver_status = SolverStatus.FEASIBLE
+                termination_reason = (
+                    TerminationReason.NO_SOLUTION
+                    if status2 == cp_model.INFEASIBLE
+                    else TerminationReason.MODEL_INVALID
+                )
+                proceed_tier3 = False
 
-                # Tier 3: Minimise incremental sourcing and overtime cost.
-                overtime_terms = []
-                for oid, ro_end_var in ro_ends.items():
-                    ot = model.new_int_var(0, horizon_tick, f"ot_{oid}")
-                    model.add(ot >= ro_end_var - close_tick)
-                    overtime_terms.append(ot * overtime_rate_cents_per_tick)
-                tier3_expr = freight_cents + sum(overtime_terms)
-                model.minimize(tier3_expr)
-                solver3, status3 = _solve_stage()
-                if status3 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-                    solver = solver3
-                    if status3 == cp_model.FEASIBLE:
+        if proceed_tier3:
+            # Tier 3: Minimise incremental sourcing and overtime cost.
+            overtime_terms = []
+            for oid, ro_end_var in ro_ends.items():
+                ot = model.new_int_var(0, horizon_tick, f"ot_{oid}")
+                model.add(ot >= ro_end_var - close_tick)
+                overtime_terms.append(ot * overtime_rate_cents_per_tick)
+            tier3_expr = freight_cents + sum(overtime_terms)
+            model.minimize(tier3_expr)
+            solver3, status3 = _solve_stage()
+            if status3 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                solver = solver3
+                if status3 == cp_model.FEASIBLE:
+                    solver_status = SolverStatus.FEASIBLE
+                    termination_reason = TerminationReason.TIME_LIMIT
+                else:
+                    best_tier3 = int(solver.value(tier3_expr))
+                    model.add(tier3_expr == best_tier3)
+                    _transfer_hints(solver)
+
+                    # Tier 4: Minimise schedule churn across operations.
+                    churn_terms = []
+                    for unit in units:
+                        op_id = unit["operation_id"]
+                        delta = model.new_int_var(0, horizon_tick, f"churn_{op_id}")
+                        model.add_abs_equality(delta, starts[op_id] - baseline_start_ticks[op_id])
+                        churn_terms.append(delta)
+                    model.minimize(sum(churn_terms))
+                    solver4, status4 = _solve_stage()
+                    if status4 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                        solver = solver4
+                        if status4 == cp_model.FEASIBLE:
+                            solver_status = SolverStatus.FEASIBLE
+                            termination_reason = TerminationReason.TIME_LIMIT
+                    elif status4 == cp_model.UNKNOWN:
                         solver_status = SolverStatus.FEASIBLE
                         termination_reason = TerminationReason.TIME_LIMIT
                     else:
-                        best_tier3 = int(solver.value(tier3_expr))
-                        model.add(tier3_expr == best_tier3)
-                        _transfer_hints(solver)
-
-                        # Tier 4: Minimise schedule churn across operations.
-                        churn_terms = []
-                        for unit in units:
-                            op_id = unit["operation_id"]
-                            delta = model.new_int_var(0, horizon_tick, f"churn_{op_id}")
-                            model.add_abs_equality(delta, starts[op_id] - baseline_start_ticks[op_id])
-                            churn_terms.append(delta)
-                        model.minimize(sum(churn_terms))
-                        solver4, status4 = _solve_stage()
-                        if status4 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-                            solver = solver4
-                            if status4 == cp_model.FEASIBLE:
-                                solver_status = SolverStatus.FEASIBLE
-                                termination_reason = TerminationReason.TIME_LIMIT
-                        elif status4 == cp_model.UNKNOWN:
-                            solver_status = SolverStatus.FEASIBLE
-                            termination_reason = TerminationReason.TIME_LIMIT
-                elif status3 == cp_model.UNKNOWN:
-                    solver_status = SolverStatus.FEASIBLE
-                    termination_reason = TerminationReason.TIME_LIMIT
-        elif status2 == cp_model.UNKNOWN:
-            solver_status = SolverStatus.FEASIBLE
-            termination_reason = TerminationReason.TIME_LIMIT
+                        solver_status = SolverStatus.FEASIBLE
+                        termination_reason = (
+                            TerminationReason.NO_SOLUTION
+                            if status4 == cp_model.INFEASIBLE
+                            else TerminationReason.MODEL_INVALID
+                        )
+            elif status3 == cp_model.UNKNOWN:
+                solver_status = SolverStatus.FEASIBLE
+                termination_reason = TerminationReason.TIME_LIMIT
+            else:
+                solver_status = SolverStatus.FEASIBLE
+                termination_reason = (
+                    TerminationReason.NO_SOLUTION
+                    if status3 == cp_model.INFEASIBLE
+                    else TerminationReason.MODEL_INVALID
+                )
 
     plan: list[dict] = []
     for unit in units:

@@ -162,7 +162,10 @@ def _extract_ro(raw_text: str, state: dict, part_id: str) -> tuple[str | None, r
     ros = {o["id"]: o for o in state.get("repair_orders", [])}
     ro_matches = list(_EXPLICIT_RO_RE.finditer(raw_text))
     if ro_matches:
-        ro_id = ro_matches[0].group(0)
+        unique_ros = list(dict.fromkeys(m.group(0) for m in ro_matches))
+        if len(unique_ros) > 1:
+            return None, ro_matches[0], "CONFLICTING_RO_IDS"
+        ro_id = unique_ros[0]
         if ro_id not in ros:
             return None, ro_matches[0], "UNKNOWN_RO_ID"
         return ro_id, ro_matches[0], None
@@ -228,13 +231,22 @@ def _parse_eta(raw_text: str, state: dict, part_id: str) -> tuple[int | None, in
     delay_minutes: int | None = None
     rel_match: re.Match[str] | None = None
     if rel_days_m:
-        delay_minutes = int(rel_days_m.group(1).lstrip("+")) * 1440
+        val = int(rel_days_m.group(1).lstrip("+"))
+        if val < 0:
+            return None, None, rel_days_m, "MISSING_OR_AMBIGUOUS_ETA"
+        delay_minutes = val * 1440
         rel_match = rel_days_m
     elif rel_hrs_m:
-        delay_minutes = int(rel_hrs_m.group(1).lstrip("+")) * 60
+        val = int(rel_hrs_m.group(1).lstrip("+"))
+        if val < 0:
+            return None, None, rel_hrs_m, "MISSING_OR_AMBIGUOUS_ETA"
+        delay_minutes = val * 60
         rel_match = rel_hrs_m
     elif rel_mins_m:
-        delay_minutes = int(rel_mins_m.group(1).lstrip("+"))
+        val = int(rel_mins_m.group(1).lstrip("+"))
+        if val < 0:
+            return None, None, rel_mins_m, "MISSING_OR_AMBIGUOUS_ETA"
+        delay_minutes = val
         rel_match = rel_mins_m
 
     if clock_candidates:
@@ -427,6 +439,28 @@ def extract_supplier_event(
     llm_eta = llm_raw.get("revised_eta_min")
     eta_span = str(llm_raw.get("eta_span_text") or "")
     llm_qty = int(llm_raw.get("quantity") or 1)
+    llm_ro_id = llm_raw.get("ro_id")
+
+    if llm_qty <= 0 or llm_qty > 20:
+        return _abstain(
+            raw_text=raw_text,
+            state=state,
+            reason="LLM_INVALID_QUANTITY",
+            detail="Mode 2 LLM quantity is outside valid workshop intake bounds (1..20).",
+            extractor_mode="llm_adapter_v1",
+            model_version=model_version,
+        )
+
+    known_ros = {o["id"] for o in state.get("repair_orders", [])}
+    if llm_ro_id is not None and llm_ro_id not in known_ros:
+        return _abstain(
+            raw_text=raw_text,
+            state=state,
+            reason="LLM_UNKNOWN_RO",
+            detail="Mode 2 LLM output referenced an unknown ro_id.",
+            extractor_mode="llm_adapter_v1",
+            model_version=model_version,
+        )
 
     if llm_part not in state.get("parts", {}):
         return _abstain(
@@ -448,6 +482,17 @@ def extract_supplier_event(
             model_version=model_version,
         )
 
+    span_start = raw_text.index(eta_span)
+    if _is_prior_reference_context(raw_text, span_start, span_start + len(eta_span)):
+        return _abstain(
+            raw_text=raw_text,
+            state=state,
+            reason="LLM_SPAN_UNGROUNDED",
+            detail="Mode 2 LLM ETA span points to a prior baseline promise/slot rather than revised ETA.",
+            extractor_mode="llm_adapter_v1",
+            model_version=model_version,
+        )
+
     parsed_span_eta, _, _, span_err = _parse_eta(eta_span, state, llm_part)
     if span_err or parsed_span_eta != llm_eta:
         return _abstain(
@@ -459,7 +504,6 @@ def extract_supplier_event(
             model_version=model_version,
         )
 
-    span_start = raw_text.index(eta_span)
     spans = list(rules_check["evidence_spans"])
     spans = [s for s in spans if s["field"] != "revised_eta_min"]
     spans.append(

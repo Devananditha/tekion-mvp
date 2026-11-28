@@ -212,8 +212,12 @@ def test_fallback_fails_closed_when_independent_verifier_rejects_schedule(monkey
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
     state = build_scenario()
-    # Corrupt B-04 equipment so fallback's unguarded scheduler emits an action that fails C4 verification.
-    next(b for b in state["bays"] if b["id"] == "B-04")["equipment"] = []
+    from app.services import recovery as rec_mod
+
+    # Simulate an unverified fallback schedule emitting a C4-violating bay swap so gate fails closed.
+    bad_fb = [dict(a) for a in create_recovery(build_scenario())["actions"]]
+    next(a for a in bad_fb if a["repair_order_id"] == "RO-104")["bay_id"] = "B-01"
+    monkeypatch.setattr(rec_mod, "_fallback_plan", lambda st, rmap: bad_fb)
     recovery = create_recovery(state)
     assert recovery["status"] == "INFEASIBLE"
     assert recovery["outcome"] == "NO_RECOVERY"

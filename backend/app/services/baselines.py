@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 from app.domain.models import SolverEngine, SolverStatus, TerminationReason
 from app.services.ledger import (
     orders_to_baseline_actions,
@@ -106,8 +108,14 @@ def run_baseline_comparison(
     *,
     baseline_state: dict | None = None,
     stage_time_limit_sec: float = 3.0,
+    total_time_limit_sec: float | None = None,
 ) -> dict:
     """Compare FIFO, EDD, CP_SAT_NO_SOURCING, and PRAVEX_INTEGRATED on the identical snapshot."""
+    eff_total_sec = (
+        float(total_time_limit_sec)
+        if total_time_limit_sec is not None
+        else max(float(stage_time_limit_sec) * 2.0, 6.0)
+    )
     comparator_baseline = baseline_state or state
     baseline_actions = orders_to_baseline_actions(comparator_baseline)
     currency = scenario_currency(state)
@@ -167,6 +175,7 @@ def run_baseline_comparison(
         ready_no_sourcing,
         supplier_freight_cost=0.0,
         stage_time_limit_sec=stage_time_limit_sec,
+        deadline=time.perf_counter() + eff_total_sec,
     )
     cp_no_src = _evaluate_planner_result(
         "CP_SAT_NO_SOURCING",
@@ -185,7 +194,7 @@ def run_baseline_comparison(
         state,
         baseline_state=comparator_baseline,
         stage_time_limit_sec=stage_time_limit_sec,
-        total_time_limit_sec=max(float(stage_time_limit_sec) * 2.0, 6.0),
+        total_time_limit_sec=eff_total_sec,
     )
     pravex = _evaluate_planner_result(
         "PRAVEX_INTEGRATED",

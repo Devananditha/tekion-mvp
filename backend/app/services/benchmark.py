@@ -93,7 +93,11 @@ def _eval_single_seed_worker(args: tuple[str, int, int, float]) -> dict[str, Any
         config=cfg,
     )
     try:
-        comp = run_baseline_comparison(day_state, stage_time_limit_sec=stage_time_limit_sec)
+        comp = run_baseline_comparison(
+            day_state,
+            stage_time_limit_sec=stage_time_limit_sec,
+            total_time_limit_sec=float(stage_time_limit_sec) * 4.0,
+        )
         planners_compact: dict[str, Any] = {}
         for pname in PLANNER_NAMES:
             p = comp["planners"][pname]

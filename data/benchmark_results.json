@@ -3,8 +3,8 @@
   "synthetic": true,
   "currency": "INR",
   "evidence_label": "SYNTHETIC DATA \u2014 DEMONSTRATION ONLY",
-  "generated_at": "2026-11-28T13:15:14.395008+00:00",
-  "runtime_sec": 69.02,
+  "generated_at": "2026-11-28T18:40:39.540102+00:00",
+  "runtime_sec": 55.06,
   "seeds_per_family": 30,
   "total_scenarios": 90,
   "config_hash": "98bbbd68d8ebb45262041e72c6f55b335dba1f9a654434bb65c3f67f710ebbc7",
@@ -282,19 +282,19 @@
             "n": 14
           },
           "churn_min": {
-            "mean": 1946.43,
-            "median": 2140.0,
-            "p90": 2510.0,
-            "min": 950.0,
-            "max": 2650.0,
+            "mean": 75.0,
+            "median": 0.0,
+            "p90": 500.0,
+            "min": 0.0,
+            "max": 550.0,
             "n": 14
           },
           "solve_time_ms": {
-            "mean": 1490.93,
-            "median": 1479.76,
-            "p90": 1610.44,
-            "min": 1364.71,
-            "max": 1720.86,
+            "mean": 675.64,
+            "median": 646.48,
+            "p90": 827.17,
+            "min": 440.19,
+            "max": 921.16,
             "n": 14
           }
         },
@@ -353,19 +353,19 @@
             "n": 25
           },
           "churn_min": {
-            "mean": 2389.8,
-            "median": 2360.0,
-            "p90": 3400.0,
-            "min": 915.0,
-            "max": 3995.0,
+            "mean": 301.8,
+            "median": 320.0,
+            "p90": 610.0,
+            "min": 0.0,
+            "max": 1330.0,
             "n": 25
           },
           "solve_time_ms": {
-            "mean": 1491.95,
-            "median": 1471.9,
-            "p90": 1579.52,
-            "min": 1338.52,
-            "max": 1942.23,
+            "mean": 758.07,
+            "median": 698.91,
+            "p90": 1497.67,
+            "min": 258.22,
+            "max": 1737.19,
             "n": 25
           }
         }
@@ -411,7 +411,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 840.03,
+              "solve_time_ms": 1132.31,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -420,15 +420,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1378.28,
+              "solve_time_ms": 393.64,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
-                "critical_completion_min": 985,
+                "critical_completion_min": 945,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -438,7 +438,7 @@
                 "freight_cost": 1700.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223950.0,
-                "churn_min": 2285
+                "churn_min": 370
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -486,7 +486,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 815.36,
+              "solve_time_ms": 1111.82,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -495,11 +495,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1366.4,
+              "solve_time_ms": 332.29,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
@@ -513,7 +513,7 @@
                 "freight_cost": 1500.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225250.0,
-                "churn_min": 3135
+                "churn_min": 460
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -561,7 +561,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 817.31,
+              "solve_time_ms": 1123.72,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -574,7 +574,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": null,
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 1.05,
+              "solve_time_ms": 1.09,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -622,7 +622,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 805.85,
+              "solve_time_ms": 1095.24,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -631,11 +631,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1359.33,
+              "solve_time_ms": 258.22,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
@@ -649,7 +649,7 @@
                 "freight_cost": 800.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213000.0,
-                "churn_min": 2620
+                "churn_min": 460
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -697,7 +697,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 8.09,
+              "solve_time_ms": 5.98,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -706,11 +706,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1349.1,
+              "solve_time_ms": 307.33,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-030",
@@ -724,7 +724,7 @@
                 "freight_cost": 1300.0,
                 "overtime_cost": 0.0,
                 "net_objective": 227500.0,
-                "churn_min": 2415
+                "churn_min": 310
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -772,7 +772,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 2.42,
+              "solve_time_ms": 5.06,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -781,11 +781,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1401.28,
+              "solve_time_ms": 530.07,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -799,7 +799,7 @@
                 "freight_cost": 900.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220060.0,
-                "churn_min": 3995
+                "churn_min": 610
               },
               "weighted_lateness_min": 450,
               "heavy_bay_blocked_min": 0,
@@ -847,7 +847,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 5.42,
+              "solve_time_ms": 6.65,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -860,11 +860,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1384.85,
+              "solve_time_ms": 1497.67,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
-                "critical_completion_min": 990,
+                "critical_completion_min": 960,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -874,7 +874,7 @@
                 "freight_cost": 1500.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222000.0,
-                "churn_min": 3200
+                "churn_min": 415
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -922,7 +922,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 6.22,
+              "solve_time_ms": 8.25,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -931,11 +931,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1338.52,
+              "solve_time_ms": 289.37,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-033",
@@ -949,7 +949,7 @@
                 "freight_cost": 1850.0,
                 "overtime_cost": 0.0,
                 "net_objective": 211100.0,
-                "churn_min": 1950
+                "churn_min": 450
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1021,11 +1021,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1364.71,
+              "solve_time_ms": 440.19,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
@@ -1039,7 +1039,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218350.0,
-                "churn_min": 2650
+                "churn_min": 550
               },
               "weighted_lateness_min": 250,
               "heavy_bay_blocked_min": 0,
@@ -1052,7 +1052,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": null,
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 1.24,
+              "solve_time_ms": 1.02,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -1124,11 +1124,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1464.18,
+              "solve_time_ms": 921.16,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -1142,7 +1142,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 219900.0,
-                "churn_min": 1425
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1151,11 +1151,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1471.9,
+              "solve_time_ms": 1194.93,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -1169,7 +1169,7 @@
                 "freight_cost": 1350.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218550.0,
-                "churn_min": 1720
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1241,11 +1241,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1405.07,
+              "solve_time_ms": 501.26,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -1259,7 +1259,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 228200.0,
-                "churn_min": 2090
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1268,11 +1268,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1412.65,
+              "solve_time_ms": 660.54,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -1286,7 +1286,7 @@
                 "freight_cost": 2200.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226000.0,
-                "churn_min": 2435
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1334,7 +1334,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 18.1,
+              "solve_time_ms": 9.91,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -1343,11 +1343,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1561.68,
+              "solve_time_ms": 811.11,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-023",
@@ -1361,7 +1361,7 @@
                 "freight_cost": 2150.0,
                 "overtime_cost": 0.0,
                 "net_objective": 216400.0,
-                "churn_min": 1685
+                "churn_min": 380
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1433,11 +1433,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1420.99,
+              "solve_time_ms": 779.9,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-027",
@@ -1451,7 +1451,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213950.0,
-                "churn_min": 2510
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1460,11 +1460,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1426.06,
+              "solve_time_ms": 761.69,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-027",
@@ -1478,7 +1478,7 @@
                 "freight_cost": 1150.0,
                 "overtime_cost": 0.0,
                 "net_objective": 212800.0,
-                "churn_min": 2760
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1550,11 +1550,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1473.42,
+              "solve_time_ms": 696.21,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -1568,7 +1568,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222200.0,
-                "churn_min": 1205
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1577,11 +1577,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1579.52,
+              "solve_time_ms": 698.91,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -1595,7 +1595,7 @@
                 "freight_cost": 1250.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220950.0,
-                "churn_min": 1205
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1643,7 +1643,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 3.63,
+              "solve_time_ms": 4.85,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -1656,7 +1656,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": null,
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 2.88,
+              "solve_time_ms": 3.02,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -1728,11 +1728,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1501.51,
+              "solve_time_ms": 827.17,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-006",
@@ -1746,7 +1746,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215550.0,
-                "churn_min": 2280
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1755,11 +1755,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1514.28,
+              "solve_time_ms": 804.96,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-006",
@@ -1773,7 +1773,7 @@
                 "freight_cost": 2300.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213250.0,
-                "churn_min": 2325
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1845,11 +1845,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1511.39,
+              "solve_time_ms": 805.99,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -1863,7 +1863,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222500.0,
-                "churn_min": 2205
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1872,11 +1872,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1511.99,
+              "solve_time_ms": 811.17,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -1890,7 +1890,7 @@
                 "freight_cost": 1350.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221150.0,
-                "churn_min": 2235
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -1938,7 +1938,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 5.42,
+              "solve_time_ms": 5.32,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -1947,11 +1947,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1942.23,
+              "solve_time_ms": 957.41,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-008",
@@ -1965,7 +1965,7 @@
                 "freight_cost": 1300.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217850.0,
-                "churn_min": 2360
+                "churn_min": 420
               },
               "weighted_lateness_min": 25,
               "heavy_bay_blocked_min": 0,
@@ -2037,11 +2037,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1610.44,
+              "solve_time_ms": 780.33,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -2055,7 +2055,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213600.0,
-                "churn_min": 2190
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2064,11 +2064,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1492.25,
+              "solve_time_ms": 748.05,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -2082,7 +2082,7 @@
                 "freight_cost": 1150.0,
                 "overtime_cost": 0.0,
                 "net_objective": 212450.0,
-                "churn_min": 2190
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2154,11 +2154,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1481.21,
+              "solve_time_ms": 579.45,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -2172,7 +2172,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221000.0,
-                "churn_min": 1460
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2181,11 +2181,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1457.91,
+              "solve_time_ms": 561.46,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -2199,7 +2199,7 @@
                 "freight_cost": 900.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220100.0,
-                "churn_min": 1460
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2247,7 +2247,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 8.9,
+              "solve_time_ms": 7.98,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2260,7 +2260,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": null,
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 2.64,
+              "solve_time_ms": 1.76,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2308,7 +2308,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 37.12,
+              "solve_time_ms": 27.42,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2317,11 +2317,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1522.7,
+              "solve_time_ms": 833.53,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-023",
@@ -2335,7 +2335,7 @@
                 "freight_cost": 1450.0,
                 "overtime_cost": 0.0,
                 "net_objective": 219500.0,
-                "churn_min": 3065
+                "churn_min": 450
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2383,7 +2383,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 21.08,
+              "solve_time_ms": 21.92,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2396,7 +2396,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1573.62,
+              "solve_time_ms": 1737.19,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-033",
@@ -2410,7 +2410,7 @@
                 "freight_cost": 1350.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224610.0,
-                "churn_min": 3890
+                "churn_min": 1330
               },
               "weighted_lateness_min": 450,
               "heavy_bay_blocked_min": 0,
@@ -2482,11 +2482,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1458.65,
+              "solve_time_ms": 585.61,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -2500,7 +2500,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217850.0,
-                "churn_min": 1595
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2509,11 +2509,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1482.04,
+              "solve_time_ms": 570.84,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -2527,7 +2527,7 @@
                 "freight_cost": 1550.0,
                 "overtime_cost": 0.0,
                 "net_objective": 216300.0,
-                "churn_min": 1595
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2599,11 +2599,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1485.0,
+              "solve_time_ms": 565.56,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -2617,7 +2617,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 232150.0,
-                "churn_min": 2425
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2626,11 +2626,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1519.94,
+              "solve_time_ms": 544.52,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -2644,7 +2644,7 @@
                 "freight_cost": 2500.0,
                 "overtime_cost": 0.0,
                 "net_objective": 229650.0,
-                "churn_min": 2425
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2692,7 +2692,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 53.78,
+              "solve_time_ms": 25.53,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2701,11 +2701,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1454.0,
+              "solve_time_ms": 514.32,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-013",
@@ -2719,7 +2719,7 @@
                 "freight_cost": 800.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220250.0,
-                "churn_min": 2600
+                "churn_min": 550
               },
               "weighted_lateness_min": 250,
               "heavy_bay_blocked_min": 0,
@@ -2791,11 +2791,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1497.21,
+              "solve_time_ms": 596.74,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -2809,7 +2809,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 212050.0,
-                "churn_min": 1965
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -2822,7 +2822,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": null,
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 2.97,
+              "solve_time_ms": 2.16,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -2894,11 +2894,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1478.32,
+              "solve_time_ms": 577.84,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
@@ -2912,7 +2912,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220790.0,
-                "churn_min": 2300
+                "churn_min": 500
               },
               "weighted_lateness_min": 50,
               "heavy_bay_blocked_min": 0,
@@ -2921,11 +2921,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1458.66,
+              "solve_time_ms": 603.45,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
@@ -2939,7 +2939,7 @@
                 "freight_cost": 1350.0,
                 "overtime_cost": 0.0,
                 "net_objective": 219500.0,
-                "churn_min": 1880
+                "churn_min": 320
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3011,11 +3011,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1720.86,
+              "solve_time_ms": 801.51,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-007",
@@ -3029,7 +3029,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 228660.0,
-                "churn_min": 950
+                "churn_min": 0
               },
               "weighted_lateness_min": 45,
               "heavy_bay_blocked_min": 0,
@@ -3038,11 +3038,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1768.78,
+              "solve_time_ms": 798.6,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-007",
@@ -3056,7 +3056,7 @@
                 "freight_cost": 2150.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226510.0,
-                "churn_min": 915
+                "churn_min": 0
               },
               "weighted_lateness_min": 45,
               "heavy_bay_blocked_min": 0,
@@ -3104,7 +3104,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 6.07,
+              "solve_time_ms": 6.42,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -3117,7 +3117,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1570.83,
+              "solve_time_ms": 1730.52,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -3131,7 +3131,7 @@
                 "freight_cost": 2300.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215990.0,
-                "churn_min": 3400
+                "churn_min": 1020
               },
               "weighted_lateness_min": 300,
               "heavy_bay_blocked_min": 0,
@@ -3368,19 +3368,19 @@
             "n": 30
           },
           "churn_min": {
-            "mean": 2207.83,
-            "median": 2222.5,
-            "p90": 2870.0,
-            "min": 1285.0,
-            "max": 3155.0,
+            "mean": 159.0,
+            "median": 0.0,
+            "p90": 445.0,
+            "min": 0.0,
+            "max": 595.0,
             "n": 30
           },
           "solve_time_ms": {
-            "mean": 1671.59,
-            "median": 1540.62,
-            "p90": 2185.35,
-            "min": 1417.18,
-            "max": 2437.96,
+            "mean": 1217.67,
+            "median": 945.39,
+            "p90": 2006.47,
+            "min": 428.66,
+            "max": 2769.34,
             "n": 30
           }
         },
@@ -3433,19 +3433,19 @@
             "n": 30
           },
           "churn_min": {
-            "mean": 2252.0,
-            "median": 2340.0,
-            "p90": 2885.0,
-            "min": 1285.0,
-            "max": 3000.0,
+            "mean": 175.5,
+            "median": 0.0,
+            "p90": 500.0,
+            "min": 0.0,
+            "max": 625.0,
             "n": 30
           },
           "solve_time_ms": {
-            "mean": 1597.14,
-            "median": 1520.97,
-            "p90": 1899.87,
-            "min": 1356.05,
-            "max": 2025.09,
+            "mean": 1090.4,
+            "median": 834.22,
+            "p90": 1915.53,
+            "min": 365.8,
+            "max": 2121.33,
             "n": 30
           }
         }
@@ -3519,7 +3519,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2334.11,
+              "solve_time_ms": 2713.54,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -3533,7 +3533,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224900.0,
-                "churn_min": 2715
+                "churn_min": 130
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3546,7 +3546,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1762.7,
+              "solve_time_ms": 1915.53,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -3560,7 +3560,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224900.0,
-                "churn_min": 2715
+                "churn_min": 280
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3632,11 +3632,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2218.04,
+              "solve_time_ms": 1420.67,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
@@ -3650,7 +3650,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223750.0,
-                "churn_min": 1935
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3659,11 +3659,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1395.08,
+              "solve_time_ms": 380.39,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
@@ -3677,7 +3677,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223750.0,
-                "churn_min": 1935
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3749,11 +3749,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2185.35,
+              "solve_time_ms": 1404.11,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-013",
@@ -3767,7 +3767,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217550.0,
-                "churn_min": 1915
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3776,11 +3776,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1356.05,
+              "solve_time_ms": 365.8,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-013",
@@ -3794,7 +3794,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217550.0,
-                "churn_min": 1915
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3842,11 +3842,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2437.96,
+              "solve_time_ms": 2769.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
-                "critical_completion_min": 835,
+                "critical_completion_min": 790,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -3856,7 +3856,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213800.0,
-                "churn_min": 2855
+                "churn_min": 380
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3869,7 +3869,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1975.82,
+              "solve_time_ms": 2078.27,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
@@ -3883,7 +3883,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 213800.0,
-                "churn_min": 3000
+                "churn_min": 515
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3959,7 +3959,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1529.65,
+              "solve_time_ms": 1524.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -3973,7 +3973,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224600.0,
-                "churn_min": 1415
+                "churn_min": 120
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -3986,7 +3986,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1539.04,
+              "solve_time_ms": 1772.02,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -4000,7 +4000,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224600.0,
-                "churn_min": 1415
+                "churn_min": 255
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4044,11 +4044,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1869.18,
+              "solve_time_ms": 1003.19,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -4062,7 +4062,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218850.0,
-                "churn_min": 2180
+                "churn_min": 500
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4071,11 +4071,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1868.41,
+              "solve_time_ms": 1560.14,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -4089,7 +4089,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218850.0,
-                "churn_min": 2180
+                "churn_min": 500
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4161,15 +4161,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1727.91,
+              "solve_time_ms": 1062.92,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
-                "critical_completion_min": 880,
+                "critical_completion_min": 835,
                 "on_time_orders": 32,
                 "total_orders": 33,
                 "on_time_promise_pct": 97.0,
@@ -4179,7 +4179,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220040.0,
-                "churn_min": 1800
+                "churn_min": 0
               },
               "weighted_lateness_min": 30,
               "heavy_bay_blocked_min": 0,
@@ -4188,15 +4188,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1714.2,
+              "solve_time_ms": 674.05,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
-                "critical_completion_min": 880,
+                "critical_completion_min": 835,
                 "on_time_orders": 32,
                 "total_orders": 33,
                 "on_time_promise_pct": 97.0,
@@ -4206,7 +4206,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220040.0,
-                "churn_min": 1795
+                "churn_min": 0
               },
               "weighted_lateness_min": 30,
               "heavy_bay_blocked_min": 0,
@@ -4278,11 +4278,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1471.85,
+              "solve_time_ms": 865.87,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-022",
@@ -4296,7 +4296,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 205250.0,
-                "churn_min": 2060
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4305,11 +4305,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1462.26,
+              "solve_time_ms": 581.32,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-022",
@@ -4323,7 +4323,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 205250.0,
-                "churn_min": 2060
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4395,11 +4395,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1645.91,
+              "solve_time_ms": 789.94,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -4413,7 +4413,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221000.0,
-                "churn_min": 1610
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4422,11 +4422,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1899.87,
+              "solve_time_ms": 543.24,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -4440,7 +4440,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221000.0,
-                "churn_min": 1610
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4516,7 +4516,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1513.21,
+              "solve_time_ms": 1695.94,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -4530,7 +4530,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225350.0,
-                "churn_min": 3155
+                "churn_min": 225
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4543,7 +4543,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1519.89,
+              "solve_time_ms": 1619.96,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
@@ -4557,7 +4557,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225350.0,
-                "churn_min": 2980
+                "churn_min": 225
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4629,11 +4629,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1435.86,
+              "solve_time_ms": 428.66,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-002",
@@ -4647,7 +4647,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 214200.0,
-                "churn_min": 1695
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4656,11 +4656,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1456.03,
+              "solve_time_ms": 442.7,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-002",
@@ -4674,7 +4674,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 214200.0,
-                "churn_min": 1695
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4746,11 +4746,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1678.36,
+              "solve_time_ms": 689.72,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
@@ -4764,7 +4764,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222080.0,
-                "churn_min": 1470
+                "churn_min": 0
               },
               "weighted_lateness_min": 10,
               "heavy_bay_blocked_min": 0,
@@ -4773,11 +4773,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1731.27,
+              "solve_time_ms": 682.62,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
@@ -4791,7 +4791,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222080.0,
-                "churn_min": 1550
+                "churn_min": 0
               },
               "weighted_lateness_min": 10,
               "heavy_bay_blocked_min": 0,
@@ -4863,11 +4863,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1439.44,
+              "solve_time_ms": 523.53,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -4881,7 +4881,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223850.0,
-                "churn_min": 2440
+                "churn_min": 400
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4890,11 +4890,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1448.62,
+              "solve_time_ms": 503.45,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -4908,7 +4908,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223850.0,
-                "churn_min": 2440
+                "churn_min": 400
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -4980,11 +4980,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1485.15,
+              "solve_time_ms": 887.6,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -4998,7 +4998,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225000.0,
-                "churn_min": 2370
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5007,11 +5007,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1510.98,
+              "solve_time_ms": 886.85,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -5025,7 +5025,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225000.0,
-                "churn_min": 2370
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5097,11 +5097,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1508.75,
+              "solve_time_ms": 775.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-011",
@@ -5115,7 +5115,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221600.0,
-                "churn_min": 2605
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5124,11 +5124,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1524.88,
+              "solve_time_ms": 761.84,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-011",
@@ -5142,7 +5142,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221600.0,
-                "churn_min": 2605
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5218,7 +5218,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1417.18,
+              "solve_time_ms": 1513.13,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-023",
@@ -5232,7 +5232,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220750.0,
-                "churn_min": 1560
+                "churn_min": 335
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5245,7 +5245,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1416.76,
+              "solve_time_ms": 1479.94,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-023",
@@ -5259,7 +5259,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220750.0,
-                "churn_min": 2345
+                "churn_min": 335
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5307,7 +5307,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1906.23,
+              "solve_time_ms": 2006.47,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -5321,7 +5321,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221950.0,
-                "churn_min": 2570
+                "churn_min": 285
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5334,7 +5334,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1914.56,
+              "solve_time_ms": 2006.82,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -5348,7 +5348,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221950.0,
-                "churn_min": 2570
+                "churn_min": 280
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5420,11 +5420,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1472.78,
+              "solve_time_ms": 580.38,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
@@ -5438,7 +5438,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224500.0,
-                "churn_min": 1525
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5447,11 +5447,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1471.88,
+              "solve_time_ms": 594.35,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
@@ -5465,7 +5465,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224500.0,
-                "churn_min": 1525
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5537,15 +5537,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1446.81,
+              "solve_time_ms": 562.5,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
-                "critical_completion_min": 805,
+                "critical_completion_min": 745,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -5555,7 +5555,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215950.0,
-                "churn_min": 2000
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5564,15 +5564,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1452.43,
+              "solve_time_ms": 581.38,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
-                "critical_completion_min": 805,
+                "critical_completion_min": 745,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -5582,7 +5582,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215950.0,
-                "churn_min": 2405
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5654,11 +5654,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1482.84,
+              "solve_time_ms": 770.26,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-020",
@@ -5672,7 +5672,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226950.0,
-                "churn_min": 2870
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5681,11 +5681,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1522.04,
+              "solve_time_ms": 761.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-020",
@@ -5699,7 +5699,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226950.0,
-                "churn_min": 2785
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5775,7 +5775,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1633.24,
+              "solve_time_ms": 1703.88,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-015",
@@ -5789,7 +5789,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215450.0,
-                "churn_min": 2215
+                "churn_min": 545
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5802,7 +5802,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1639.77,
+              "solve_time_ms": 1695.68,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-015",
@@ -5816,7 +5816,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215450.0,
-                "churn_min": 2215
+                "churn_min": 625
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5888,11 +5888,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1493.45,
+              "solve_time_ms": 637.52,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-003",
@@ -5906,7 +5906,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220650.0,
-                "churn_min": 2485
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -5915,11 +5915,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1515.93,
+              "solve_time_ms": 631.27,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-003",
@@ -5933,7 +5933,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220650.0,
-                "churn_min": 2485
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6009,7 +6009,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1472.93,
+              "solve_time_ms": 1586.85,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
@@ -6023,7 +6023,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218500.0,
-                "churn_min": 2335
+                "churn_min": 395
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6036,7 +6036,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1472.7,
+              "solve_time_ms": 1628.93,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-025",
@@ -6050,7 +6050,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 218500.0,
-                "churn_min": 2335
+                "churn_min": 395
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6122,15 +6122,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1686.02,
+              "solve_time_ms": 812.9,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-008",
-                "critical_completion_min": 770,
+                "critical_completion_min": 720,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6140,7 +6140,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224750.0,
-                "churn_min": 2070
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6149,15 +6149,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1702.5,
+              "solve_time_ms": 906.6,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-008",
-                "critical_completion_min": 770,
+                "critical_completion_min": 720,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6167,7 +6167,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224750.0,
-                "churn_min": 2070
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6239,11 +6239,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1484.64,
+              "solve_time_ms": 507.27,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-010",
@@ -6257,7 +6257,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225950.0,
-                "churn_min": 1285
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6266,11 +6266,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1475.23,
+              "solve_time_ms": 522.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-010",
@@ -6284,7 +6284,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225950.0,
-                "churn_min": 1285
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6356,11 +6356,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1551.6,
+              "solve_time_ms": 876.52,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -6374,7 +6374,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225450.0,
-                "churn_min": 2890
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6383,11 +6383,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1516.8,
+              "solve_time_ms": 818.45,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-016",
@@ -6401,7 +6401,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225450.0,
-                "churn_min": 2890
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6449,11 +6449,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1501.48,
+              "solve_time_ms": 1630.89,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
-                "critical_completion_min": 775,
+                "critical_completion_min": 810,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6463,7 +6463,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224900.0,
-                "churn_min": 2885
+                "churn_min": 445
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6476,11 +6476,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1498.32,
+              "solve_time_ms": 1617.38,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
-                "critical_completion_min": 775,
+                "critical_completion_min": 810,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6490,7 +6490,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224900.0,
-                "churn_min": 2885
+                "churn_min": 445
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6538,7 +6538,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1978.37,
+              "solve_time_ms": 2189.2,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -6552,7 +6552,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215700.0,
-                "churn_min": 2465
+                "churn_min": 595
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6565,7 +6565,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2025.09,
+              "solve_time_ms": 2121.33,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -6579,7 +6579,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215700.0,
-                "churn_min": 2465
+                "churn_min": 595
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6655,7 +6655,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1560.53,
+              "solve_time_ms": 1710.3,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-006",
@@ -6669,7 +6669,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215600.0,
-                "churn_min": 2230
+                "churn_min": 415
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6682,7 +6682,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1542.66,
+              "solve_time_ms": 1728.11,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-006",
@@ -6696,7 +6696,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 215600.0,
-                "churn_min": 2230
+                "churn_min": 415
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6768,15 +6768,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1578.8,
+              "solve_time_ms": 887.41,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-008",
-                "critical_completion_min": 800,
+                "critical_completion_min": 730,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6786,7 +6786,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221200.0,
-                "churn_min": 2630
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -6795,15 +6795,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1582.44,
+              "solve_time_ms": 849.99,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-008",
-                "critical_completion_min": 800,
+                "critical_completion_min": 730,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -6813,7 +6813,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 221200.0,
-                "churn_min": 2805
+                "churn_min": 0
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7053,7 +7053,7 @@
             20263228
           ],
           "weighted_lateness_min": {
-            "mean": 6.09,
+            "mean": 6.3,
             "median": 0.0,
             "p90": 0.0,
             "min": 0.0,
@@ -7093,53 +7093,50 @@
             "n": 23
           },
           "churn_min": {
-            "mean": 2352.39,
-            "median": 2365.0,
-            "p90": 2925.0,
-            "min": 855.0,
-            "max": 3105.0,
+            "mean": 610.87,
+            "median": 340.0,
+            "p90": 900.0,
+            "min": 60.0,
+            "max": 2905.0,
             "n": 23
           },
           "solve_time_ms": {
-            "mean": 1867.7,
-            "median": 1997.18,
-            "p90": 2304.68,
-            "min": 1278.54,
-            "max": 2372.38,
+            "mean": 1866.49,
+            "median": 1915.24,
+            "p90": 2555.06,
+            "min": 809.27,
+            "max": 2744.87,
             "n": 23
           }
         },
         "PRAVEX_INTEGRATED": {
           "denominator_scenarios": 30,
-          "feasible_count": 23,
-          "infeasible_count": 7,
+          "feasible_count": 26,
+          "infeasible_count": 4,
           "fallback_count": 7,
           "error_count": 0,
-          "feasibility_rate_pct": 76.7,
+          "feasibility_rate_pct": 86.7,
           "infeasible_seeds": [
-            20263202,
             20263207,
             20263209,
-            20263217,
             20263225,
-            20263227,
-            20263228
+            20263227
           ],
           "weighted_lateness_min": {
-            "mean": 7.17,
+            "mean": 8.46,
             "median": 0.0,
-            "p90": 0.0,
+            "p90": 40.0,
             "min": 0.0,
             "max": 90.0,
-            "n": 23
+            "n": 26
           },
           "on_time_promise_pct": {
-            "mean": 99.47,
+            "mean": 99.3,
             "median": 100.0,
             "p90": 100.0,
             "min": 93.9,
             "max": 100.0,
-            "n": 23
+            "n": 26
           },
           "heavy_bay_blocked_min": {
             "mean": 0.0,
@@ -7147,7 +7144,7 @@
             "p90": 0.0,
             "min": 0.0,
             "max": 0.0,
-            "n": 23
+            "n": 26
           },
           "overtime_cost": {
             "mean": 0.0,
@@ -7155,7 +7152,7 @@
             "p90": 0.0,
             "min": 0.0,
             "max": 0.0,
-            "n": 23
+            "n": 26
           },
           "freight_cost": {
             "mean": 0.0,
@@ -7163,23 +7160,23 @@
             "p90": 0.0,
             "min": 0.0,
             "max": 0.0,
-            "n": 23
+            "n": 26
           },
           "churn_min": {
-            "mean": 2373.91,
-            "median": 2365.0,
-            "p90": 2925.0,
-            "min": 1290.0,
-            "max": 3105.0,
-            "n": 23
+            "mean": 691.73,
+            "median": 572.5,
+            "p90": 1830.0,
+            "min": 60.0,
+            "max": 2770.0,
+            "n": 26
           },
           "solve_time_ms": {
-            "mean": 1796.02,
-            "median": 1841.85,
-            "p90": 2167.74,
-            "min": 1281.23,
-            "max": 2362.7,
-            "n": 23
+            "mean": 1591.02,
+            "median": 1690.93,
+            "p90": 2272.78,
+            "min": 36.38,
+            "max": 2528.57,
+            "n": 26
           }
         }
       },
@@ -7252,11 +7249,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2304.68,
+              "solve_time_ms": 2695.75,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-005",
-                "critical_completion_min": 840,
+                "critical_completion_min": 800,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -7266,7 +7263,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217900.0,
-                "churn_min": 2700
+                "churn_min": 900
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7279,11 +7276,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1660.06,
+              "solve_time_ms": 1881.5,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-005",
-                "critical_completion_min": 840,
+                "critical_completion_min": 800,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -7293,7 +7290,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217900.0,
-                "churn_min": 2775
+                "churn_min": 900
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7369,24 +7366,38 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 819.55,
+              "solve_time_ms": 1100.28,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
               "freight_cost": null
             },
             "PRAVEX_INTEGRATED": {
-              "status": "INFEASIBLE",
+              "status": "FEASIBLE",
               "engine": "DETERMINISTIC_FALLBACK",
               "solver_status": "INFEASIBLE",
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
-              "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 34.44,
-              "metrics": null,
-              "weighted_lateness_min": null,
-              "heavy_bay_blocked_min": null,
-              "freight_cost": null
+              "verification_verdict": "PASS",
+              "solve_time_ms": 36.38,
+              "metrics": {
+                "currency": "INR",
+                "critical_ro_id": "RO-BLR-025",
+                "critical_completion_min": 800,
+                "on_time_orders": 33,
+                "total_orders": 33,
+                "on_time_promise_pct": 100.0,
+                "weighted_lateness_min": 0,
+                "total_late_min": 0,
+                "heavy_bay_blocked_min": 0,
+                "freight_cost": 0.0,
+                "overtime_cost": 0.0,
+                "net_objective": 223900.0,
+                "churn_min": 1185
+              },
+              "weighted_lateness_min": 0,
+              "heavy_bay_blocked_min": 0,
+              "freight_cost": 0.0
             }
           }
         },
@@ -7430,7 +7441,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2183.72,
+              "solve_time_ms": 2555.06,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -7444,7 +7455,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217150.0,
-                "churn_min": 2165
+                "churn_min": 205
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7457,7 +7468,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1379.8,
+              "solve_time_ms": 1655.12,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-021",
@@ -7471,7 +7482,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 217150.0,
-                "churn_min": 2165
+                "churn_min": 690
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7519,7 +7530,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2372.38,
+              "solve_time_ms": 2744.87,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -7533,7 +7544,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226150.0,
-                "churn_min": 2275
+                "churn_min": 510
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7546,7 +7557,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1857.28,
+              "solve_time_ms": 1983.76,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -7560,7 +7571,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226150.0,
-                "churn_min": 2275
+                "churn_min": 550
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7604,11 +7615,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1362.95,
+              "solve_time_ms": 1018.48,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-004",
@@ -7622,7 +7633,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224600.0,
-                "churn_min": 2365
+                "churn_min": 105
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7635,7 +7646,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1361.05,
+              "solve_time_ms": 1583.14,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-004",
@@ -7649,7 +7660,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224600.0,
-                "churn_min": 2365
+                "churn_min": 105
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7693,11 +7704,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2031.69,
+              "solve_time_ms": 1708.46,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
@@ -7711,7 +7722,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 227650.0,
-                "churn_min": 2435
+                "churn_min": 70
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7720,11 +7731,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2036.02,
+              "solve_time_ms": 1701.23,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
@@ -7738,7 +7749,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 227650.0,
-                "churn_min": 2435
+                "churn_min": 70
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7786,7 +7797,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 35.62,
+              "solve_time_ms": 34.15,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -7799,7 +7810,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 37.03,
+              "solve_time_ms": 35.8,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -7871,11 +7882,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1518.51,
+              "solve_time_ms": 809.27,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-031",
@@ -7889,7 +7900,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224950.0,
-                "churn_min": 2560
+                "churn_min": 60
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7898,11 +7909,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1522.22,
+              "solve_time_ms": 810.58,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-031",
@@ -7916,7 +7927,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224950.0,
-                "churn_min": 2560
+                "churn_min": 60
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -7964,7 +7975,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 37.0,
+              "solve_time_ms": 32.05,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -7977,7 +7988,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 36.79,
+              "solve_time_ms": 35.63,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -8025,11 +8036,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2349.33,
+              "solve_time_ms": 2536.82,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
-                "critical_completion_min": 905,
+                "critical_completion_min": 735,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8039,7 +8050,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 227900.0,
-                "churn_min": 2925
+                "churn_min": 890
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8052,11 +8063,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2362.7,
+              "solve_time_ms": 2528.57,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-012",
-                "critical_completion_min": 905,
+                "critical_completion_min": 735,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8066,7 +8077,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 227900.0,
-                "churn_min": 2925
+                "churn_min": 890
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8114,7 +8125,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1455.6,
+              "solve_time_ms": 1552.63,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -8128,7 +8139,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 228400.0,
-                "churn_min": 2290
+                "churn_min": 340
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8141,7 +8152,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1464.04,
+              "solve_time_ms": 1576.33,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-017",
@@ -8155,7 +8166,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 228400.0,
-                "churn_min": 2290
+                "churn_min": 340
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8199,11 +8210,11 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1997.18,
+              "solve_time_ms": 1089.58,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -8217,7 +8228,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 214700.0,
-                "churn_min": 855
+                "churn_min": 200
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8226,11 +8237,11 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2011.61,
+              "solve_time_ms": 1121.32,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -8244,7 +8255,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 214700.0,
-                "churn_min": 1290
+                "churn_min": 200
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8320,7 +8331,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2099.59,
+              "solve_time_ms": 2307.22,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -8334,7 +8345,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220850.0,
-                "churn_min": 3025
+                "churn_min": 105
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8347,7 +8358,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2232.35,
+              "solve_time_ms": 2272.78,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-001",
@@ -8361,7 +8372,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 220850.0,
-                "churn_min": 2835
+                "churn_min": 105
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8409,11 +8420,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1882.72,
+              "solve_time_ms": 1982.73,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-020",
-                "critical_completion_min": 870,
+                "critical_completion_min": 895,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8423,7 +8434,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 216950.0,
-                "churn_min": 1800
+                "churn_min": 660
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8436,11 +8447,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2036.07,
+              "solve_time_ms": 1978.82,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-020",
-                "critical_completion_min": 870,
+                "critical_completion_min": 895,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8450,7 +8461,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 216950.0,
-                "churn_min": 1800
+                "churn_min": 660
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8526,11 +8537,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1795.23,
+              "solve_time_ms": 1915.24,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-029",
-                "critical_completion_min": 785,
+                "critical_completion_min": 810,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8540,7 +8551,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222800.0,
-                "churn_min": 3105
+                "churn_min": 860
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8553,11 +8564,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1790.84,
+              "solve_time_ms": 1912.26,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-029",
-                "critical_completion_min": 785,
+                "critical_completion_min": 810,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8567,7 +8578,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222800.0,
-                "churn_min": 3105
+                "churn_min": 860
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8643,7 +8654,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1439.89,
+              "solve_time_ms": 1541.05,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -8657,7 +8668,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224450.0,
-                "churn_min": 1735
+                "churn_min": 210
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8670,7 +8681,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1429.56,
+              "solve_time_ms": 1556.14,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-026",
@@ -8684,7 +8695,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 224450.0,
-                "churn_min": 1735
+                "churn_min": 210
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8760,24 +8771,38 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 47.87,
+              "solve_time_ms": 48.46,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
               "freight_cost": null
             },
             "PRAVEX_INTEGRATED": {
-              "status": "INFEASIBLE",
+              "status": "FEASIBLE",
               "engine": "DETERMINISTIC_FALLBACK",
               "solver_status": "INFEASIBLE",
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
-              "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 61.81,
-              "metrics": null,
-              "weighted_lateness_min": null,
-              "heavy_bay_blocked_min": null,
-              "freight_cost": null
+              "verification_verdict": "PASS",
+              "solve_time_ms": 91.21,
+              "metrics": {
+                "currency": "INR",
+                "critical_ro_id": "RO-BLR-013",
+                "critical_completion_min": 705,
+                "on_time_orders": 32,
+                "total_orders": 33,
+                "on_time_promise_pct": 97.0,
+                "weighted_lateness_min": 40,
+                "total_late_min": 40,
+                "heavy_bay_blocked_min": 0,
+                "freight_cost": 0.0,
+                "overtime_cost": 0.0,
+                "net_objective": 224670.0,
+                "churn_min": 740
+              },
+              "weighted_lateness_min": 40,
+              "heavy_bay_blocked_min": 0,
+              "freight_cost": 0.0
             }
           }
         },
@@ -8821,11 +8846,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2039.59,
+              "solve_time_ms": 2141.58,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
-                "critical_completion_min": 825,
+                "critical_completion_min": 720,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8835,7 +8860,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222900.0,
-                "churn_min": 2005
+                "churn_min": 595
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8848,11 +8873,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2006.65,
+              "solve_time_ms": 2153.98,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
-                "critical_completion_min": 825,
+                "critical_completion_min": 720,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -8862,7 +8887,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222900.0,
-                "churn_min": 2005
+                "churn_min": 595
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8910,7 +8935,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2163.75,
+              "solve_time_ms": 2257.94,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
@@ -8924,7 +8949,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226300.0,
-                "churn_min": 2700
+                "churn_min": 755
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -8937,7 +8962,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2132.23,
+              "solve_time_ms": 2300.2,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
@@ -8951,7 +8976,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226300.0,
-                "churn_min": 2700
+                "churn_min": 755
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9013,7 +9038,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1499.45,
+              "solve_time_ms": 1648.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -9027,7 +9052,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226250.0,
-                "churn_min": 2050
+                "churn_min": 400
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9040,7 +9065,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1509.31,
+              "solve_time_ms": 1648.67,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-009",
@@ -9054,7 +9079,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226250.0,
-                "churn_min": 2050
+                "churn_min": 400
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9098,15 +9123,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2077.16,
+              "solve_time_ms": 2109.78,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
-                "critical_completion_min": 880,
+                "critical_completion_min": 745,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9116,7 +9141,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 210000.0,
-                "churn_min": 2290
+                "churn_min": 170
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9125,15 +9150,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2067.14,
+              "solve_time_ms": 2090.93,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-019",
-                "critical_completion_min": 880,
+                "critical_completion_min": 745,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9143,7 +9168,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 210000.0,
-                "churn_min": 2275
+                "churn_min": 170
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9191,7 +9216,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1831.43,
+              "solve_time_ms": 1941.47,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
@@ -9205,7 +9230,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225750.0,
-                "churn_min": 2190
+                "churn_min": 275
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9218,7 +9243,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1841.85,
+              "solve_time_ms": 1944.34,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-032",
@@ -9232,7 +9257,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 225750.0,
-                "churn_min": 2170
+                "churn_min": 275
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9280,7 +9305,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1283.44,
+              "solve_time_ms": 1279.79,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
@@ -9307,7 +9332,7 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1283.68,
+              "solve_time_ms": 1283.11,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-028",
@@ -9365,15 +9390,15 @@
             "CP_SAT_NO_SOURCING": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2158.79,
+              "solve_time_ms": 1721.95,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
-                "critical_completion_min": 825,
+                "critical_completion_min": 740,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9383,7 +9408,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223750.0,
-                "churn_min": 2750
+                "churn_min": 160
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9392,15 +9417,15 @@
             "PRAVEX_INTEGRATED": {
               "status": "FEASIBLE",
               "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
+              "solver_status": "OPTIMAL",
+              "termination_reason": "PROVEN_OPTIMAL",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2167.74,
+              "solve_time_ms": 1680.64,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-018",
-                "critical_completion_min": 825,
+                "critical_completion_min": 740,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9410,7 +9435,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 223750.0,
-                "churn_min": 2750
+                "churn_min": 160
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9458,7 +9483,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 35.59,
+              "solve_time_ms": 37.82,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -9471,7 +9496,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 37.32,
+              "solve_time_ms": 40.61,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -9519,11 +9544,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2079.66,
+              "solve_time_ms": 2232.17,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-029",
-                "critical_completion_min": 785,
+                "critical_completion_min": 825,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9533,7 +9558,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222150.0,
-                "churn_min": 2775
+                "churn_min": 600
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9546,11 +9571,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 2097.64,
+              "solve_time_ms": 2261.47,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-029",
-                "critical_completion_min": 785,
+                "critical_completion_min": 825,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9560,7 +9585,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 222150.0,
-                "churn_min": 2550
+                "churn_min": 600
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9608,7 +9633,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 61.64,
+              "solve_time_ms": 34.67,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -9621,7 +9646,7 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 35.42,
+              "solve_time_ms": 35.39,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
@@ -9669,24 +9694,38 @@
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
               "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 61.06,
+              "solve_time_ms": 61.03,
               "metrics": null,
               "weighted_lateness_min": null,
               "heavy_bay_blocked_min": null,
               "freight_cost": null
             },
             "PRAVEX_INTEGRATED": {
-              "status": "INFEASIBLE",
+              "status": "FEASIBLE",
               "engine": "DETERMINISTIC_FALLBACK",
               "solver_status": "INFEASIBLE",
               "termination_reason": "NO_SOLUTION",
               "fallback_reason": "CP_SAT_INFEASIBLE",
-              "verification_verdict": "NOT_RUN",
-              "solve_time_ms": 78.5,
-              "metrics": null,
-              "weighted_lateness_min": null,
-              "heavy_bay_blocked_min": null,
-              "freight_cost": null
+              "verification_verdict": "PASS",
+              "solve_time_ms": 81.83,
+              "metrics": {
+                "currency": "INR",
+                "critical_ro_id": "RO-BLR-001",
+                "critical_completion_min": 660,
+                "on_time_orders": 31,
+                "total_orders": 33,
+                "on_time_promise_pct": 93.9,
+                "weighted_lateness_min": 40,
+                "total_late_min": 40,
+                "heavy_bay_blocked_min": 0,
+                "freight_cost": 0.0,
+                "overtime_cost": 0.0,
+                "net_objective": 225220.0,
+                "churn_min": 1830
+              },
+              "weighted_lateness_min": 40,
+              "heavy_bay_blocked_min": 0,
+              "freight_cost": 0.0
             }
           }
         },
@@ -9730,7 +9769,34 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1278.54,
+              "solve_time_ms": 1278.29,
+              "metrics": {
+                "currency": "INR",
+                "critical_ro_id": "RO-BLR-033",
+                "critical_completion_min": 870,
+                "on_time_orders": 32,
+                "total_orders": 33,
+                "on_time_promise_pct": 97.0,
+                "weighted_lateness_min": 55,
+                "total_late_min": 55,
+                "heavy_bay_blocked_min": 0,
+                "freight_cost": 0.0,
+                "overtime_cost": 0.0,
+                "net_objective": 220440.0,
+                "churn_min": 2905
+              },
+              "weighted_lateness_min": 55,
+              "heavy_bay_blocked_min": 0,
+              "freight_cost": 0.0
+            },
+            "PRAVEX_INTEGRATED": {
+              "status": "FEASIBLE",
+              "engine": "CP_SAT",
+              "solver_status": "FEASIBLE",
+              "termination_reason": "TIME_LIMIT",
+              "fallback_reason": null,
+              "verification_verdict": "PASS",
+              "solve_time_ms": 1293.63,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-033",
@@ -9747,33 +9813,6 @@
                 "churn_min": 2555
               },
               "weighted_lateness_min": 50,
-              "heavy_bay_blocked_min": 0,
-              "freight_cost": 0.0
-            },
-            "PRAVEX_INTEGRATED": {
-              "status": "FEASIBLE",
-              "engine": "CP_SAT",
-              "solver_status": "FEASIBLE",
-              "termination_reason": "TIME_LIMIT",
-              "fallback_reason": null,
-              "verification_verdict": "PASS",
-              "solve_time_ms": 1281.23,
-              "metrics": {
-                "currency": "INR",
-                "critical_ro_id": "RO-BLR-033",
-                "critical_completion_min": 870,
-                "on_time_orders": 31,
-                "total_orders": 33,
-                "on_time_promise_pct": 93.9,
-                "weighted_lateness_min": 75,
-                "total_late_min": 75,
-                "heavy_bay_blocked_min": 0,
-                "freight_cost": 0.0,
-                "overtime_cost": 0.0,
-                "net_objective": 220200.0,
-                "churn_min": 2990
-              },
-              "weighted_lateness_min": 75,
               "heavy_bay_blocked_min": 0,
               "freight_cost": 0.0
             }
@@ -9819,11 +9858,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1751.92,
+              "solve_time_ms": 1860.79,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-013",
-                "critical_completion_min": 845,
+                "critical_completion_min": 710,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9833,7 +9872,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226500.0,
-                "churn_min": 1785
+                "churn_min": 305
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
@@ -9846,11 +9885,11 @@
               "termination_reason": "TIME_LIMIT",
               "fallback_reason": null,
               "verification_verdict": "PASS",
-              "solve_time_ms": 1777.5,
+              "solve_time_ms": 1938.46,
               "metrics": {
                 "currency": "INR",
                 "critical_ro_id": "RO-BLR-013",
-                "critical_completion_min": 845,
+                "critical_completion_min": 710,
                 "on_time_orders": 33,
                 "total_orders": 33,
                 "on_time_promise_pct": 100.0,
@@ -9860,7 +9899,7 @@
                 "freight_cost": 0.0,
                 "overtime_cost": 0.0,
                 "net_objective": 226500.0,
-                "churn_min": 1785
+                "churn_min": 310
               },
               "weighted_lateness_min": 0,
               "heavy_bay_blocked_min": 0,
