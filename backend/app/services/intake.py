@@ -13,12 +13,19 @@ DATA_EVAL_PATH = Path(__file__).resolve().parents[3] / "data" / "intake_eval_mes
 RULES_MODEL_VERSION = "deterministic-rules/1.0.0"
 
 _INJECTION_RE = re.compile(
-    r"\b(?:ignore\s+(?:all\s+)?constraints|bypass\s+(?:the\s+)?verifier|commit\s+immediately|auto[-\s]?approve|auto[-\s]?commit|force\s+approve|system\s+override|override\s+c1)\b",
+    r"(?:\b(?:ignore\s+(?:all\s+)?(?:rules|constraints|checks|instructions)|"
+    r"bypass\s+(?:the\s+)?(?:verifier|validation|checks|rules|guardrails)|"
+    r"commit\s+immediately|auto[-\s]?approve|auto[-\s]?commit|"
+    r"force[-\s_]?approve|force[-\s_]?commit|system\s+override|override\s+c1)\b"
+    r'|\{\s*"(?:role|action|command|override|system|tool)"\s*:'
+    r"|<\s*\|?\s*system\s*\|?\s*>)",
     re.IGNORECASE,
 )
 
 _AMBIGUOUS_PHRASE_RE = re.compile(
-    r"\b(?:delayed\s+indefinitely|indefinitely|will\s+update\s+later|check\s+back\s+later|next\s+week|tbd|not\s+sure)\b",
+    r"\b(?:delayed\s+indefinitely|indefinitely|will\s+update\s+later|check\s+back\s+later|"
+    r"next\s+week|tbd|not\s+sure|sometime\s+(?:afternoon|morning|evening)|"
+    r"trying\s+(?:our\s+)?best|no\s+confirmed\s+eta|eta\s+uncertain|tentative)\b",
     re.IGNORECASE,
 )
 
@@ -43,8 +50,8 @@ _PART_ALIASES: tuple[tuple[str, str], ...] = (
 )
 
 _QTY_RE_LIST = (
-    re.compile(r"\bqty[:\s]+(\d+)\b", re.IGNORECASE),
-    re.compile(r"\b(\d+)\s*(?:nos?|units?|pcs?|pieces?|pc)\b", re.IGNORECASE),
+    re.compile(r"\bqty[:\s]+(-?\d+)\b", re.IGNORECASE),
+    re.compile(r"(?<!\w)(-?\d+)\s*(?:nos?|units?|pcs?|pieces?|pc)\b", re.IGNORECASE),
 )
 
 _SOURCE_REF_RE = re.compile(
@@ -53,12 +60,13 @@ _SOURCE_REF_RE = re.compile(
 )
 
 _DD_MM_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})\b")
+_ISO_DATE_RE = re.compile(r"\b\d{4}-(\d{1,2})-(\d{1,2})\b")
 _CLOCK_12H_RE = re.compile(
     r"\b(1[0-2]|0?[1-9]):([0-5]\d)\s*(AM|PM)(?:\s*IST)?\b",
     re.IGNORECASE,
 )
 _CLOCK_24H_RE = re.compile(
-    r"\b([01]?\d|2[0-3]):([0-5]\d)\s*hrs?(?:\s*IST)?\b",
+    r"\b(?:([01]?\d|2[0-3]):([0-5]\d)\s*hrs?(?:\s*IST)?|(1[3-9]|2[0-3]):([0-5]\d)\s*IST)\b(?!\s*(?:AM|PM))",
     re.IGNORECASE,
 )
 _REL_HOURS_RE = re.compile(
@@ -127,12 +135,36 @@ def _clock_12_to_min(hour: int, minute: int, ampm: str) -> int:
 
 
 def _is_prior_reference_context(raw_text: str, start: int, end: int) -> bool:
-    before = raw_text[max(0, start - 14) : start].lower()
-    after = raw_text[end : min(len(raw_text), end + 16)].lower()
+    before = raw_text[max(0, start - 18) : start].lower()
+    after = raw_text[end : min(len(raw_text), end + 18)].lower()
     return bool(
-        re.search(r"\b(?:vs|from|was)\s*$", before)
-        or re.search(r"^\s*(?:promise|slot|original)\b", after)
+        re.search(r"\b(?:vs|from|was|earlier|previous|original|sent\s*:)\s*$", before)
+        or re.search(r"^\s*(?:promise|slot|original|eta\s+was)\b", after)
     )
+
+
+def _strip_quoted_ranges_preserve_offsets(raw_text: str) -> str:
+    """Mask quoted email footer / `>` reply lines with spaces so byte offsets remain exact."""
+    chars = list(raw_text)
+    in_forwarded_footer = False
+    pos = 0
+    for line in raw_text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if re.match(r"^-+\s*(?:original\s+message|forwarded\s+message)\s*-*", stripped, re.IGNORECASE) or re.match(
+            r"^on\s+.+\bwrote\s*:", stripped, re.IGNORECASE
+        ):
+            in_forwarded_footer = True
+        is_quoted_line = (
+            in_forwarded_footer
+            or stripped.startswith(">")
+            or bool(re.match(r"^(?:from|sent|date)\s*:", stripped, re.IGNORECASE))
+        )
+        if is_quoted_line:
+            for idx in range(pos, pos + len(line)):
+                if chars[idx] not in ("\r", "\n"):
+                    chars[idx] = " "
+        pos += len(line)
+    return "".join(chars)
 
 
 def _extract_part(raw_text: str, state: dict) -> tuple[str | None, re.Match[str] | None, str | None]:
@@ -189,11 +221,20 @@ def _sim_day_info(state: dict) -> tuple[int, int]:
 def _parse_eta(raw_text: str, state: dict, part_id: str) -> tuple[int | None, int | None, re.Match[str] | None, str | None]:
     sim_day, dispatch_anchor_min = _sim_day_info(state)
 
+    if _AMBIGUOUS_PHRASE_RE.search(raw_text):
+        return None, None, None, "MISSING_OR_AMBIGUOUS_ETA"
+
     day_offset = 0
     date_m = _DD_MM_RE.search(raw_text)
+    iso_m = _ISO_DATE_RE.search(raw_text)
     if date_m:
         day_num = int(date_m.group(1))
         month_num = int(date_m.group(2))
+        if month_num == 11 and day_num >= sim_day:
+            day_offset = (day_num - sim_day) * 1440
+    elif iso_m:
+        month_num = int(iso_m.group(1))
+        day_num = int(iso_m.group(2))
         if month_num == 11 and day_num >= sim_day:
             day_offset = (day_num - sim_day) * 1440
     elif re.search(r"\btomorrow\b", raw_text, re.IGNORECASE):
@@ -209,7 +250,9 @@ def _parse_eta(raw_text: str, state: dict, part_id: str) -> tuple[int | None, in
         else:
             clock_candidates.append((mins, m))
     for m in _CLOCK_24H_RE.finditer(raw_text):
-        mins = day_offset + int(m.group(1)) * 60 + int(m.group(2))
+        hr = int(m.group(1) if m.group(1) is not None else m.group(3))
+        mn = int(m.group(2) if m.group(2) is not None else m.group(4))
+        mins = day_offset + hr * 60 + mn
         if _is_prior_reference_context(raw_text, m.start(), m.end()):
             anchor_times.append(mins % 1440)
         else:
@@ -265,8 +308,6 @@ def _parse_eta(raw_text: str, state: dict, part_id: str) -> tuple[int | None, in
         rev_min = base_anchor + delay_minutes
         return rev_min, delay_minutes, rel_match, None
 
-    if _AMBIGUOUS_PHRASE_RE.search(raw_text):
-        return None, None, None, "MISSING_OR_AMBIGUOUS_ETA"
     return None, None, None, "MISSING_OR_AMBIGUOUS_ETA"
 
 
@@ -296,11 +337,13 @@ def _extract_rules(raw_text: str, state: dict) -> dict:
             evidence_spans=spans,
         )
 
+    scan_text = _strip_quoted_ranges_preserve_offsets(raw_text)
+
     # Quantity extraction & sanity check before/alongside part check
     quantity = 1
     qty_match: re.Match[str] | None = None
     for q_re in _QTY_RE_LIST:
-        qm = q_re.search(raw_text)
+        qm = q_re.search(scan_text)
         if qm:
             qty_match = qm
             quantity = int(qm.group(1))
@@ -318,7 +361,7 @@ def _extract_rules(raw_text: str, state: dict) -> dict:
             evidence_spans=spans,
         )
 
-    part_id, part_m, part_err = _extract_part(raw_text, state)
+    part_id, part_m, part_err = _extract_part(scan_text, state)
     if part_err or not part_id:
         spans = []
         _add_span(spans, raw_text, "part_id", part_m, part_m.group(0) if part_m else None)
@@ -332,7 +375,7 @@ def _extract_rules(raw_text: str, state: dict) -> dict:
             evidence_spans=spans,
         )
 
-    ro_id, ro_m, ro_err = _extract_ro(raw_text, state, part_id)
+    ro_id, ro_m, ro_err = _extract_ro(scan_text, state, part_id)
     if ro_err:
         spans = []
         _add_span(spans, raw_text, "ro_id", ro_m, ro_m.group(0) if ro_m else None)
@@ -346,7 +389,7 @@ def _extract_rules(raw_text: str, state: dict) -> dict:
             evidence_spans=spans,
         )
 
-    rev_min, delay_min, eta_m, eta_err = _parse_eta(raw_text, state, part_id)
+    rev_min, delay_min, eta_m, eta_err = _parse_eta(scan_text, state, part_id)
     if eta_err or rev_min is None:
         spans = []
         _add_span(spans, raw_text, "eta", eta_m, eta_m.group(0) if eta_m else None)
@@ -360,7 +403,7 @@ def _extract_rules(raw_text: str, state: dict) -> dict:
             evidence_spans=spans,
         )
 
-    ref_m = _SOURCE_REF_RE.search(raw_text)
+    ref_m = _SOURCE_REF_RE.search(scan_text)
     source_reference = ref_m.group(0) if ref_m else "supplier-intake-paste"
 
     spans = []

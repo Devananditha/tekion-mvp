@@ -55,7 +55,7 @@ export default function ClaimBoundaryModal({
             </h3>
             <ul>
               <li>BLR-HERO-01 (Whitefield, INR, 31 multi-op ROs) + S-MATH-01 (USD)</li>
-              <li>28 synthetic supplier intake samples (<code>pravex-intake-eval-v1</code>)</li>
+              <li>120 synthetic supplier intake samples (<code>pravex-intake-eval-v2</code>: 30 dev / 90 held-out)</li>
               <li>120 paired synthetic benchmark days &amp; 30-day carryover trace (<code>benchmark_results.json</code>, <code>carryover_results.json</code>)</li>
               <li>300 working-day generator distribution calibration (~9,900 synthetic ROs)</li>
               <li>Simulated SQLite outbox (<code>SIMULATED_PENDING</code> only — no SMS/POs sent)</li>

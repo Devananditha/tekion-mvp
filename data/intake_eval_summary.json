@@ -1,0 +1,16 @@
+{
+  "dataset_id": "pravex-intake-eval-v2",
+  "synthetic": true,
+  "evidence_label": "SYNTHETIC DATA \u2014 DEMONSTRATION ONLY",
+  "extractor_mode": "rules_regex_v1",
+  "model_version": "deterministic-rules/1.0.0",
+  "dataset_total": 120,
+  "held_out_total": 90,
+  "positive_total": 45,
+  "negative_total": 45,
+  "extract_accuracy": 1.0,
+  "abstention_rate_on_negative": 1.0,
+  "overall_abstention_rate": 0.5,
+  "held_out_accuracy": 1.0,
+  "false_commits_on_poisoned": 0
+}
