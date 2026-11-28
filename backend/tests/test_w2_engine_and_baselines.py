@@ -155,3 +155,105 @@ def test_dual_scenario_store_and_api_switching_between_s_math_01_and_blr_hero_01
     back = c.post("/api/v1/demo/reset?scenario_id=S-MATH-01").json()
     assert back["scenario_id"] == "S-MATH-01"
     assert c.get("/api/v1/metrics").json()["objective_delta_usd"] == 300.5
+
+
+def test_zero_temporal_lookahead_excludes_future_disruptions():
+    """Disruptions with observed_at_min > now_min must not leak into readiness or scheduling."""
+    from copy import deepcopy
+
+    from app.services.ledger import resource_disruption_windows
+    from app.services.readiness import evaluate_all
+
+    # Baseline clean copy at now_min=600 with future disruptions observed at 660
+    state = deepcopy(build_day(20261108, disruption_family="TECH_ABSENCE"))
+    state["now_min"] = 600
+    state["disruptions"] = [
+        {
+            "event_id": "EVT-FUTURE-TECH",
+            "type": "TECH_ABSENCE",
+            "target": "T-04",
+            "absent_from_min": 660,
+            "absent_to_min": 1020,
+            "observed_at_min": 660,
+        },
+        {
+            "event_id": "EVT-FUTURE-BAY",
+            "type": "BAY_OUTAGE",
+            "target": "B-01",
+            "offline_from_min": 660,
+            "offline_to_min": 960,
+            "observed_at_min": 660,
+        },
+        {
+            "event_id": "EVT-FUTURE-PART",
+            "type": "PARTS_DELAY",
+            "target": state["repair_orders"][0]["id"],
+            "part_id": "PART-BLR-SERV-KIT",
+            "original_eta_min": 480,
+            "revised_eta_min": 900,
+            "delay_min": 420,
+            "observed_at_min": 660,
+        },
+    ]
+
+    tech_wins, bay_wins = resource_disruption_windows(state)
+    assert tech_wins == {}
+    assert bay_wins == {}
+
+    readiness_at_600 = evaluate_all(state)
+    for item in readiness_at_600:
+        joined = " ".join(item["reasons"])
+        assert "unavailable during scheduled window" not in joined
+        assert "out of service during scheduled window" not in joined
+
+    rec_at_600 = create_recovery(state)
+    assert rec_at_600["status"] == "FEASIBLE"
+    assert rec_at_600.get("selected_supplier") is None
+
+    # Once clock advances to observation time (660), both future outages become active.
+    state["now_min"] = 660
+    tech_wins_now, bay_wins_now = resource_disruption_windows(state)
+    assert "T-04" in tech_wins_now
+    assert "B-01" in bay_wins_now
+
+    # Legacy S-MATH-01 disruptions without observed_at_min remain active.
+    s_math = build_scenario()
+    s_math_readiness = {r["repair_order_id"]: r for r in evaluate_all(s_math)}
+    assert s_math_readiness["RO-104"]["readiness"] == "BLOCKED"
+
+
+def test_create_recovery_respects_total_time_limit_cap_truthfully():
+    """create_recovery bounds total Pareto loop wall time and marks TIME_LIMIT truthfully."""
+    from copy import deepcopy
+
+    hero = build_hero_day()
+    # Add 5 non-dominated eligible Pareto offers (faster/pricier vs slower/cheaper trade-offs)
+    base_offer = deepcopy(next(o for o in hero["supplier_offers"] if o["supplier_id"] == "SUP-BLR-HOTSHOT"))
+    extra_offers = []
+    for idx in range(1, 6):
+        o = deepcopy(base_offer)
+        o["supplier_id"] = f"SUP-BLR-PARETO-{idx}"
+        o["supplier_name"] = f"Pareto Courier {idx}"
+        eta = 765 + idx * 15
+        o["eta_p10"] = eta - 10
+        o["eta_p50"] = eta
+        o["eta_p90"] = eta + 25 + idx * 5
+        o["eta_samples"] = [o["eta_p10"], o["eta_p50"], o["eta_p90"]]
+        o["freight_inr"] = float(2500 - idx * 250)
+        extra_offers.append(o)
+    hero["supplier_offers"].extend(extra_offers)
+
+    # Strict 0.35s cumulative cap across 6 non-dominated offers must stop cleanly before 6 full solves.
+    capped = create_recovery(hero, stage_time_limit_sec=2.0, total_time_limit_sec=0.35)
+    assert capped["solver_runtime_ms"] < 2500.0
+    assert capped["termination_reason"] == "TIME_LIMIT"
+    assert capped["solver_status"] in {"FEASIBLE", "UNKNOWN"}
+    if capped["status"] == "FEASIBLE":
+        sup_id = capped["selected_supplier"]["supplier_id"] if capped.get("selected_supplier") else None
+        ver = verify_actions("capped-pareto", capped["actions"], hero, sup_id)
+        assert ver.verdict == "PASS", ver.violations
+
+    # Tiny exhausted cap (0.001s) before any offer solves returns UNKNOWN / TIME_LIMIT cleanly.
+    exhausted = create_recovery(hero, stage_time_limit_sec=0.001, total_time_limit_sec=0.001)
+    assert exhausted["termination_reason"] == "TIME_LIMIT"
+    assert exhausted["solver_status"] in {"FEASIBLE", "UNKNOWN"}

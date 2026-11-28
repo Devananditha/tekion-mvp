@@ -185,6 +185,7 @@ def run_baseline_comparison(
         state,
         baseline_state=comparator_baseline,
         stage_time_limit_sec=stage_time_limit_sec,
+        total_time_limit_sec=max(float(stage_time_limit_sec) * 2.0, 6.0),
     )
     pravex = _evaluate_planner_result(
         "PRAVEX_INTEGRATED",

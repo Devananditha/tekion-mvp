@@ -30,10 +30,10 @@ test('W7 Analytics: 90-seed benchmark, zero-backfill INR 0 impact rule, distribu
   await expect(benchView).toBeVisible();
   await expect(benchView).toContainText('90 SCENARIOS');
   await expect(benchView).toContainText('PRAVEX_INTEGRATED');
-  await expect(benchView).toContainText('30/30');
+  await expect(benchView).toContainText('25/30');
   await expect(benchView).toContainText('python scripts/run_benchmark.py');
   await benchView.getByRole('button', { name: /TECH_ABSENCE/i }).click();
-  await expect(benchView).toContainText('28/30');
+  await expect(benchView).toContainText('30/30');
   await expect(page.locator('body')).not.toContainText('$');
 
   // 2. Impact & Reconciliation sub-view -> zero backfill sets capacity value to ₹0

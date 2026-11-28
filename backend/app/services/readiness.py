@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from app.domain.models import Readiness
-from app.services.ledger import resource_disruption_windows
+from app.services.ledger import (
+    active_disruptions,
+    future_parts_delay_overrides,
+    resource_disruption_windows,
+)
 from app.services.recovery import eligible_supplier_offers
 
 
@@ -58,6 +62,7 @@ def classify_order(order: dict, state: dict) -> dict:
                 if part_id not in checked_parts:
                     checked_parts.append(part_id)
 
+    future_part_ready = future_parts_delay_overrides(state)
     for part_id in checked_parts:
         part = parts_map.get(part_id)
         if (
@@ -69,6 +74,8 @@ def classify_order(order: dict, state: dict) -> dict:
             or part.get("telemetry_fresh") is False
         ):
             unknown_part_reasons.append(f"Fitment or source state for {part_id} is unknown or unverified")
+            continue
+        if part_id in future_part_ready:
             continue
         needed_qty = int(req_quantities.get(part_id, 1))
         if part.get("status") not in {"READY", "IN_STOCK"} or int(part.get("quantity", 0)) < needed_qty:
@@ -166,6 +173,8 @@ def classify_order(order: dict, state: dict) -> dict:
 
     duration_min = int(order["duration_min"])
     for part_id in order.get("required_parts", []):
+        if part_id in future_part_ready:
+            continue
         accepted, _ = eligible_supplier_offers(state, part_id)
         if accepted:
             p90_eta = int(accepted[0].get("eta_p90", accepted[0].get("eta_p50", 0)))
@@ -208,7 +217,7 @@ def build_blast_radius_graph(state: dict) -> dict:
     readiness_by_ro = {r["repair_order_id"]: r for r in evaluate_all(state)}
     orders = state.get("repair_orders", [])
     ops = state.get("operations", [])
-    disruptions = state.get("disruptions", [])
+    disruptions = active_disruptions(state)
     parts = state.get("parts", {})
     bays = {b["id"]: b for b in state.get("bays", [])}
     techs = {t["id"]: t for t in state.get("technicians", [])}

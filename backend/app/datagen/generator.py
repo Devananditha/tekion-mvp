@@ -278,6 +278,7 @@ def _build_supplier_offers(
     hotshot_freight_inr: float,
     rng: random.Random,
     tick_minutes: int = 5,
+    hotshot_available: bool = True,
 ) -> list[dict]:
     lanes = config["supply_lanes"]
     hotshot_p50 = dispatch_min + hotshot_p50_lead
@@ -306,7 +307,7 @@ def _build_supplier_offers(
             "part_id": part_id,
             "fitment": fitment,
             "quantity": 2,
-            "stock_status": "IN_STOCK",
+            "stock_status": "IN_STOCK" if hotshot_available else "OUT_OF_STOCK",
             "stock_version": 4,
             "lead_time_p10_min": max(60, hotshot_p50_lead - 15),
             "lead_time_p50_min": hotshot_p50_lead,
@@ -314,13 +315,13 @@ def _build_supplier_offers(
             "eta_samples": hotshot_samples,
             "freight_inr": float(hotshot_freight_inr),
             "currency": "INR",
-            "quote_valid": True,
+            "quote_valid": bool(hotshot_available),
             "expires_at": "2026-11-25T13:30:00+05:30",
             "fresh": True,
             "staleness_tagged": False,
             "geographically_feasible": True,
             "receiving_feasible": True,
-            "rejection_reasons": [],
+            "rejection_reasons": [] if hotshot_available else ["OUT_OF_STOCK", "SAME_DAY_HOTSHOT_UNAVAILABLE"],
             "evidence_tag": "ASSUMPTION",
             "version": 1,
         },
@@ -706,7 +707,11 @@ def build_day(
             primary_op = ro_ops[1]
             bay_occ_since = ro_ops[0]["start_min"]
         else:
-            if total_dur <= 240:
+            if not hero_mode and total_dur <= 75:
+                midday_slot = rng.choice([690, 720, 750, 780, 810, 840, 870])
+                promise_min = min(1020, _round_tick(max(ro_end + 30, midday_slot), tick_minutes, 690))
+                promise_window_type = "MIDDAY_EXPRESS_1130_1430"
+            elif total_dur <= 240:
                 promise_min = max(1020, ro_end) if ro_end <= 1020 else 1080
                 promise_window_type = "SAME_DAY_1700_UNDER_4H"
             else:
@@ -829,16 +834,44 @@ def build_day(
     hotshot_p50_lead = int(cfg["supply_lanes"]["HOTSHOT_COURIER"]["p50_lead_min"]) if hero_mode else _round_tick(rng.randint(90, 150), tick_minutes, 90)
     hotshot_p90_lead = max(hotshot_p50_lead + 30, int(cfg["supply_lanes"]["HOTSHOT_COURIER"]["p90_lead_min"]))
     hotshot_freight = float(cfg["supply_lanes"]["HOTSHOT_COURIER"]["freight_inr"]) if hero_mode else float(round(rng.randint(800, 2500) / 50.0) * 50.0)
+    hotshot_dispatch_min = 675
+    hotshot_available = True
+    if not hero_mode and disruption_family == "PARTS_DELAY" and seed != 20261108:
+        regime_roll = seed % 30
+        if regime_roll in {1, 7, 13, 19, 25}:
+            # 5/30 (16.7%) realistic tail where no same-day hotshot inventory is available.
+            hotshot_available = False
+        elif regime_roll in {3, 6, 10, 16, 21, 24, 29}:
+            # 7/30 (23.3%) tight courier dispatch creating 0 or negative promise slack.
+            overtime_close = int(cfg["operating_calendar"]["overtime_close_min"]["value"])
+            tail_ops = [op for op in operations if op["repair_order_id"] == target_ro["id"] and op["sequence"] >= 2]
+            part_op_tail_dur = sum(int(op["duration_min"]) for op in tail_ops) or int(target_ro["duration_min"])
+            slack_overrun = _round_tick(rng.randint(0, 60), tick_minutes, 0)
+            target_eta_min = min(
+                overtime_close - part_op_tail_dur - 15,
+                max(780, int(target_ro["promise_min"]) - part_op_tail_dur + slack_overrun),
+            )
+            hotshot_p50_lead = _round_tick(rng.randint(120, 180), tick_minutes, 120)
+            hotshot_p90_lead = max(hotshot_p50_lead + 45, int(cfg["supply_lanes"]["HOTSHOT_COURIER"]["p90_lead_min"]))
+            hotshot_dispatch_min = max(675, _round_tick(target_eta_min - hotshot_p50_lead, tick_minutes, 675))
+            if parts[critical_part_id]["status"] == "DELAYED":
+                parts[critical_part_id]["ready_at"] = max(int(parts[critical_part_id]["ready_at"]), target_eta_min + 45)
+                for d in disruptions:
+                    if d.get("type") == "PARTS_DELAY" and d.get("part_id") == critical_part_id:
+                        d["revised_eta_min"] = int(parts[critical_part_id]["ready_at"])
+                        d["delay_min"] = max(int(d["delay_min"]), d["revised_eta_min"] - int(d["original_eta_min"]))
+
     offers = _build_supplier_offers(
         cfg,
         part_id=critical_part_id,
         fitment=critical_fitment,
-        dispatch_min=675,
+        dispatch_min=hotshot_dispatch_min,
         hotshot_p50_lead=hotshot_p50_lead,
         hotshot_p90_lead=hotshot_p90_lead,
         hotshot_freight_inr=hotshot_freight,
         rng=rng,
         tick_minutes=tick_minutes,
+        hotshot_available=hotshot_available,
     )
 
     holiday_dates = deepcopy(cfg["operating_calendar"]["holidays"]["value"])

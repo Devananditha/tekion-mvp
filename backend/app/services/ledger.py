@@ -40,13 +40,62 @@ def scenario_currency(state: dict) -> str:
     return "USD"
 
 
+def scenario_now_min(state: dict) -> int:
+    """Return authoritative planning clock minute for causal lookahead gating."""
+    explicit = state.get("now_min")
+    if explicit is not None:
+        return int(explicit)
+    meta_now = state.get("metadata", {}).get("now_min")
+    if meta_now is not None:
+        return int(meta_now)
+    return 675 if scenario_currency(state) == "INR" else 795
+
+
+def is_disruption_active_at_now(item: dict, now_min: int) -> bool:
+    """Return True if disruption was observed by now_min (omitted observed_at_min counts as active)."""
+    obs = item.get("observed_at_min")
+    if obs is None:
+        return True
+    return int(obs) <= int(now_min)
+
+
+def active_disruptions(state: dict) -> list[dict]:
+    """Return only disruptions observed at or before scenario_now_min(state)."""
+    now_min = scenario_now_min(state)
+    return [item for item in state.get("disruptions", []) if is_disruption_active_at_now(item, now_min)]
+
+
+def future_parts_delay_overrides(state: dict) -> dict[str, int]:
+    """Return pre-observation ready times for parts affected solely by future PARTS_DELAY events."""
+    now_min = scenario_now_min(state)
+    all_disruptions = state.get("disruptions", [])
+    active_part_ids = {
+        str(item["part_id"])
+        for item in all_disruptions
+        if item.get("type") == "PARTS_DELAY" and item.get("part_id") and is_disruption_active_at_now(item, now_min)
+    }
+    open_min = int(state.get("operating_calendar", {}).get("open_min", 480))
+    overrides: dict[str, int] = {}
+    for item in all_disruptions:
+        if item.get("type") != "PARTS_DELAY" or not item.get("part_id"):
+            continue
+        if is_disruption_active_at_now(item, now_min):
+            continue
+        pid = str(item["part_id"])
+        if pid in active_part_ids:
+            continue
+        orig_eta = item.get("original_eta_min")
+        overrides[pid] = int(orig_eta) if orig_eta is not None else open_min
+    return overrides
+
+
 def resource_disruption_windows(
     state: dict,
 ) -> tuple[dict[str, list[tuple[int, int]]], dict[str, list[tuple[int, int]]]]:
-    """Extract technician absence and bay outage [from_min, to_min) intervals from disruptions."""
+    """Extract active technician absence and bay outage [from_min, to_min) intervals from disruptions."""
     tech_outages: dict[str, list[tuple[int, int]]] = {}
     bay_outages: dict[str, list[tuple[int, int]]] = {}
-    for item in state.get("disruptions", []):
+    for item in active_disruptions(state):
         dtype = item.get("type")
         target = item.get("target")
         if not target:

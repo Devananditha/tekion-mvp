@@ -10,6 +10,8 @@ from app.services.ledger import (
     DEFAULT_OVERTIME_INR_PER_MIN,
     DEFAULT_OVERTIME_USD_PER_MIN,
     TICK_MINUTES,
+    active_disruptions,
+    future_parts_delay_overrides,
     iter_schedulable_units,
     orders_to_baseline_actions,
     priority_weight,
@@ -133,6 +135,7 @@ def branch_and_bound_supplier_search(
 def _part_ready_map(state: dict, part_ready_overrides: dict[str, int]) -> dict[str, int]:
     """Compute earliest part-ready minute per schedulable operation."""
     parts = state.get("parts", {})
+    future_overrides = future_parts_delay_overrides(state)
     ready_by_op: dict[str, int] = {}
     for unit in iter_schedulable_units(state):
         op_id = unit["operation_id"]
@@ -140,6 +143,8 @@ def _part_ready_map(state: dict, part_ready_overrides: dict[str, int]) -> dict[s
         for part_id in unit.get("required_parts", []):
             if part_id in part_ready_overrides:
                 ready = max(ready, int(part_ready_overrides[part_id]))
+            elif part_id in future_overrides:
+                ready = max(ready, int(future_overrides[part_id]))
             else:
                 part = parts.get(part_id, {})
                 ready = max(ready, int(part.get("ready_at", 0)))
@@ -400,6 +405,7 @@ def _cp_sat_plan(
     part_ready_by_op: dict[str, int],
     supplier_freight_cost: float = 0.0,
     stage_time_limit_sec: float = 3.0,
+    deadline: float | None = None,
 ) -> dict:
     """Solve single-op or multi-op whole-shop scheduling in discrete ticks via OR-Tools CP-SAT."""
     started_at = time.perf_counter()
@@ -674,7 +680,13 @@ def _cp_sat_plan(
 
     def _solve_stage() -> tuple[cp_model.CpSolver, int]:
         s = cp_model.CpSolver()
-        s.parameters.max_time_in_seconds = float(stage_time_limit_sec)
+        stage_cap = float(stage_time_limit_sec)
+        if deadline is not None:
+            rem = deadline - time.perf_counter()
+            if rem <= 0.002:
+                return s, cp_model.UNKNOWN
+            stage_cap = min(stage_cap, rem)
+        s.parameters.max_time_in_seconds = max(0.001, stage_cap)
         s.parameters.num_search_workers = 1
         s.parameters.random_seed = 42
         return s, s.solve(model)
@@ -746,6 +758,15 @@ def _cp_sat_plan(
                             if status4 == cp_model.FEASIBLE:
                                 solver_status = SolverStatus.FEASIBLE
                                 termination_reason = TerminationReason.TIME_LIMIT
+                        elif status4 == cp_model.UNKNOWN:
+                            solver_status = SolverStatus.FEASIBLE
+                            termination_reason = TerminationReason.TIME_LIMIT
+                elif status3 == cp_model.UNKNOWN:
+                    solver_status = SolverStatus.FEASIBLE
+                    termination_reason = TerminationReason.TIME_LIMIT
+        elif status2 == cp_model.UNKNOWN:
+            solver_status = SolverStatus.FEASIBLE
+            termination_reason = TerminationReason.TIME_LIMIT
 
     plan: list[dict] = []
     for unit in units:
@@ -787,18 +808,23 @@ def _cp_sat_plan(
 
 
 def _find_disrupted_part_id(state: dict) -> str | None:
-    """Return disrupted/delayed required part ID, or None if all active required parts are in stock."""
+    """Return active disrupted/delayed required part ID, or None if all active required parts are ready."""
     parts = state.get("parts", {})
+    future_overrides = future_parts_delay_overrides(state)
     for order in state.get("repair_orders", []):
         if order.get("status") == "WAITING_PARTS" and order.get("required_parts"):
-            return order["required_parts"][0]
+            pid = str(order["required_parts"][0])
+            if pid not in future_overrides:
+                return pid
     for unit in iter_schedulable_units(state):
         if unit.get("status") == "WAITING_PARTS" and unit.get("required_parts"):
-            return unit["required_parts"][0]
-        for pid in unit.get("required_parts", []):
-            if parts.get(pid, {}).get("status") not in {"READY", "IN_STOCK"}:
+            pid = str(unit["required_parts"][0])
+            if pid not in future_overrides:
                 return pid
-    for disruption in state.get("disruptions", []):
+        for pid in unit.get("required_parts", []):
+            if str(pid) not in future_overrides and parts.get(pid, {}).get("status") not in {"READY", "IN_STOCK"}:
+                return str(pid)
+    for disruption in active_disruptions(state):
         if disruption.get("type") == "PARTS_DELAY" and disruption.get("part_id"):
             return str(disruption["part_id"])
     return None
@@ -820,9 +846,11 @@ def create_recovery(
     *,
     baseline_state: dict | None = None,
     stage_time_limit_sec: float = 3.0,
+    total_time_limit_sec: float = 6.0,
 ) -> dict:
     """Generate whole-shop recovery options across all 3 disruption families with truthful status."""
     started_at = time.perf_counter()
+    deadline = started_at + max(0.001, float(total_time_limit_sec))
     currency = scenario_currency(state)
     comparator_baseline = baseline_state or state
     baseline_actions = orders_to_baseline_actions(comparator_baseline)
@@ -864,7 +892,21 @@ def create_recovery(
         "no_recovery_reason": "NO_FEASIBLE_SCHEDULE",
     }
 
-    for offer in candidate_offers:
+    pareto_truncated = False
+    for idx, offer in enumerate(candidate_offers):
+        remaining_sec = deadline - time.perf_counter()
+        if remaining_sec <= 0.005:
+            pareto_truncated = True
+            if not feasible_candidates:
+                last_failure = {
+                    "engine": SolverEngine.CP_SAT.value,
+                    "solver_status": SolverStatus.UNKNOWN.value,
+                    "termination_reason": TerminationReason.TIME_LIMIT.value,
+                    "fallback_reason": FallbackReason.CP_SAT_TIME_LIMIT.value,
+                    "no_recovery_reason": "NO_FEASIBLE_SCHEDULE",
+                }
+            break
+
         overrides = {part_id: int(offer["eta_p50"])} if (offer is not None and part_id is not None) else {}
         ready_map = _part_ready_map(state, overrides)
         freight = _offer_freight(offer) if offer is not None else 0.0
@@ -872,7 +914,8 @@ def create_recovery(
             state,
             ready_map,
             supplier_freight_cost=freight,
-            stage_time_limit_sec=stage_time_limit_sec,
+            stage_time_limit_sec=min(float(stage_time_limit_sec), remaining_sec),
+            deadline=deadline,
         )
 
         if solved["actions"] is not None:
@@ -943,6 +986,9 @@ def create_recovery(
             offer["supplier_id"] if offer is not None else "",
         )
         feasible_candidates.append((rank_key, offer, actions, solver_meta, ledger))
+        if time.perf_counter() >= deadline and idx < len(candidate_offers) - 1:
+            pareto_truncated = True
+            break
 
     rejected.extend(infeasible_offers)
 
@@ -967,6 +1013,11 @@ def create_recovery(
 
     feasible_candidates.sort(key=lambda item: item[0])
     best_rank, selected, actions, solver_meta, ledger = feasible_candidates[0]
+    if pareto_truncated:
+        solver_meta = dict(solver_meta)
+        if solver_meta.get("solver_status") == SolverStatus.OPTIMAL.value:
+            solver_meta["solver_status"] = SolverStatus.FEASIBLE.value
+        solver_meta["termination_reason"] = TerminationReason.TIME_LIMIT.value
 
     for rank_key, loser_offer, _, _, _ in feasible_candidates[1:]:
         if loser_offer is None:

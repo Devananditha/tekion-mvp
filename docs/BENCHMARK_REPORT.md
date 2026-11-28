@@ -12,7 +12,7 @@
 - **Python / Platform:** `3.11.4` on `Windows-10-10.0.26300-SP0`
 - **OR-Tools Version:** `9.15.6755`
 - **CP-SAT Solver Time Limit:** `5.0 s`
-- **Measured Total Wall Runtime:** `69.18 s`
+- **Measured Total Wall Runtime:** `69.02 s`
 - **Exact Rerun Command:** `python scripts/run_benchmark.py`
 
 ## Per-Family Results (Mean / Median / P90 across Feasible Denominators; Infeasible & Fallback Counts Included)
@@ -21,26 +21,34 @@
 
 | Planner | Feasible / Denom | Infeasible | Fallback | Errors | Weighted Late Min (Mean / Med / P90) | On-Time % (Mean / Med / P90) | Blocked Bay Min (Mean / Med / P90) | Freight INR (Mean / Med / P90) |
 |---|---:|---:|---:|---:|---|---|---|---|
-| `FIFO` | `20/30` (66.7%) | 10 | 0 | 0 | 135.0 / 7.5 / 450.0 (n=20) | 98.03 / 98.5 / 100.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) |
-| `EDD` | `20/30` (66.7%) | 10 | 0 | 0 | 128.25 / 7.5 / 450.0 (n=20) | 98.34 / 98.5 / 100.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) |
-| `CP_SAT_NO_SOURCING` | `20/30` (66.7%) | 10 | 0 | 0 | 112.5 / 0.0 / 450.0 (n=20) | 98.95 / 100.0 / 100.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) | 0.0 / 0.0 / 0.0 (n=20) |
-| `PRAVEX_INTEGRATED` | `30/30` (100.0%) | 0 | 0 | 0 | 0.0 / 0.0 / 0.0 (n=30) | 100.0 / 100.0 / 100.0 (n=30) | 0.0 / 0.0 / 0.0 (n=30) | 1665.0 / 1800.0 / 2250.0 (n=30) |
+| `FIFO` | `14/30` (46.7%) | 16 | 0 | 0 | 49.64 / 5.0 / 155.0 (n=14) | 97.84 / 98.5 / 100.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) |
+| `EDD` | `14/30` (46.7%) | 16 | 0 | 0 | 50.36 / 0.0 / 105.0 (n=14) | 98.27 / 100.0 / 100.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) |
+| `CP_SAT_NO_SOURCING` | `14/30` (46.7%) | 16 | 0 | 0 | 24.64 / 0.0 / 50.0 (n=14) | 99.36 / 100.0 / 100.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) | 0.0 / 0.0 / 0.0 (n=14) |
+| `PRAVEX_INTEGRATED` | `25/30` (83.3%) | 5 | 0 | 0 | 60.8 / 0.0 / 300.0 (n=25) | 99.28 / 100.0 / 100.0 (n=25) | 0.0 / 0.0 / 0.0 (n=25) | 1524.0 / 1350.0 / 2300.0 (n=25) |
 
 ### Disruption Family: `TECH_ABSENCE` (`n=30` seeds: `20262201..20262230`)
 
 | Planner | Feasible / Denom | Infeasible | Fallback | Errors | Weighted Late Min (Mean / Med / P90) | On-Time % (Mean / Med / P90) | Blocked Bay Min (Mean / Med / P90) | Freight INR (Mean / Med / P90) |
 |---|---:|---:|---:|---:|---|---|---|---|
-| `FIFO` | `24/30` (80.0%) | 6 | 0 | 0 | 34.17 / 0.0 / 150.0 (n=24) | 98.74 / 100.0 / 100.0 (n=24) | 0.0 / 0.0 / 0.0 (n=24) | 0.0 / 0.0 / 0.0 (n=24) |
-| `EDD` | `24/30` (80.0%) | 6 | 0 | 0 | 34.17 / 0.0 / 150.0 (n=24) | 98.74 / 100.0 / 100.0 (n=24) | 0.0 / 0.0 / 0.0 (n=24) | 0.0 / 0.0 / 0.0 (n=24) |
-| `CP_SAT_NO_SOURCING` | `28/30` (93.3%) | 2 | 0 | 0 | 0.0 / 0.0 / 0.0 (n=28) | 100.0 / 100.0 / 100.0 (n=28) | 0.0 / 0.0 / 0.0 (n=28) | 0.0 / 0.0 / 0.0 (n=28) |
-| `PRAVEX_INTEGRATED` | `28/30` (93.3%) | 2 | 2 | 0 | 0.0 / 0.0 / 0.0 (n=28) | 100.0 / 100.0 / 100.0 (n=28) | 0.0 / 0.0 / 0.0 (n=28) | 0.0 / 0.0 / 0.0 (n=28) |
+| `FIFO` | `25/30` (83.3%) | 5 | 0 | 0 | 27.8 / 0.0 / 105.0 (n=25) | 98.55 / 100.0 / 100.0 (n=25) | 0.0 / 0.0 / 0.0 (n=25) | 0.0 / 0.0 / 0.0 (n=25) |
+| `EDD` | `25/30` (83.3%) | 5 | 0 | 0 | 27.8 / 0.0 / 90.0 (n=25) | 98.55 / 100.0 / 100.0 (n=25) | 0.0 / 0.0 / 0.0 (n=25) | 0.0 / 0.0 / 0.0 (n=25) |
+| `CP_SAT_NO_SOURCING` | `30/30` (100.0%) | 0 | 0 | 0 | 1.33 / 0.0 / 0.0 (n=30) | 99.8 / 100.0 / 100.0 (n=30) | 0.0 / 0.0 / 0.0 (n=30) | 0.0 / 0.0 / 0.0 (n=30) |
+| `PRAVEX_INTEGRATED` | `30/30` (100.0%) | 0 | 0 | 0 | 1.33 / 0.0 / 0.0 (n=30) | 99.8 / 100.0 / 100.0 (n=30) | 0.0 / 0.0 / 0.0 (n=30) | 0.0 / 0.0 / 0.0 (n=30) |
 
 ### Disruption Family: `BAY_OUTAGE` (`n=30` seeds: `20263201..20263230`)
 
 | Planner | Feasible / Denom | Infeasible | Fallback | Errors | Weighted Late Min (Mean / Med / P90) | On-Time % (Mean / Med / P90) | Blocked Bay Min (Mean / Med / P90) | Freight INR (Mean / Med / P90) |
 |---|---:|---:|---:|---:|---|---|---|---|
-| `FIFO` | `7/30` (23.3%) | 23 | 0 | 0 | 53.57 / 60.0 / 105.0 (n=7) | 98.29 / 97.0 / 100.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) |
-| `EDD` | `7/30` (23.3%) | 23 | 0 | 0 | 42.86 / 30.0 / 105.0 (n=7) | 98.29 / 97.0 / 100.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) |
-| `CP_SAT_NO_SOURCING` | `23/30` (76.7%) | 7 | 0 | 0 | 3.26 / 0.0 / 0.0 (n=23) | 99.73 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
-| `PRAVEX_INTEGRATED` | `23/30` (76.7%) | 7 | 7 | 0 | 6.52 / 0.0 / 0.0 (n=23) | 99.6 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
+| `FIFO` | `7/30` (23.3%) | 23 | 0 | 0 | 92.14 / 55.0 / 295.0 (n=7) | 95.67 / 97.0 / 100.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) | 0.0 / 0.0 / 0.0 (n=7) |
+| `EDD` | `8/30` (26.7%) | 22 | 0 | 0 | 76.88 / 30.0 / 270.0 (n=8) | 97.74 / 97.0 / 100.0 (n=8) | 0.0 / 0.0 / 0.0 (n=8) | 0.0 / 0.0 / 0.0 (n=8) |
+| `CP_SAT_NO_SOURCING` | `23/30` (76.7%) | 7 | 0 | 0 | 6.09 / 0.0 / 0.0 (n=23) | 99.6 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
+| `PRAVEX_INTEGRATED` | `23/30` (76.7%) | 7 | 7 | 0 | 7.17 / 0.0 / 0.0 (n=23) | 99.47 / 100.0 / 100.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) | 0.0 / 0.0 / 0.0 (n=23) |
+
+## Measured Solver Load Knee (10-Bay / 16-Tech Bengaluru Shop)
+
+- **Hero Reference (`BLR-HERO-01`, `n=31` ROs, `67` operations, default `stage_time_limit_sec=3.0s` / `total_time_limit_sec=6.0s`):** solves `CP_SAT` `OPTIMAL` (`PROVEN_OPTIMAL`) and passes independent `C1–C7` verification in ~`270–634 ms`.
+- **Stressed Tight-Budget Scaling (`stage_time_limit_sec=1.25s`, single-seed load sweep on 10 bays / 16 techs):**
+  - `n=31..32` ROs (~`56–57%` bay util): `CP_SAT` `PASS` (`2.26s` at `n=31`; up to `13.26s` unconstrained multi-offer Pareto tail at `n=32`, now bounded cleanly by `total_time_limit_sec`).
+  - `n=36..42` ROs (~`61–73%` bay util): `CP_SAT` reaches `FEASIBLE` (`TIME_LIMIT`) in `1.31–2.26s` and passes `C1–C7` verification.
+  - `n=45` ROs (~`78%` bay util): saturates within `1.25s` stage budget into `DETERMINISTIC_FALLBACK` (`UNKNOWN / TIME_LIMIT`, `NO_REC(FALLBACK_VERIFICATION_FAILED)` in `1.40s` when single Express Bay `B-10` is overloaded).
 
