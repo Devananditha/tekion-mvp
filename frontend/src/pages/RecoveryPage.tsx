@@ -12,7 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import SectionTitle from '../components/SectionTitle';
-import { BaselineComparison, CommitResult, CurrencyCode, Proposal, State } from '../types';
+import { BaselineComparison, CommitResult, CurrencyCode, DecisionExplanation, Proposal, State } from '../types';
 import { formatMoney, formatSignedMoney, formatTime } from '../lib/format';
 
 export default function RecoveryPage({
@@ -22,6 +22,7 @@ export default function RecoveryPage({
   commitResult,
   replay,
   baselineCompare,
+  explanation,
   currency,
   busy,
   onRunRecovery,
@@ -34,6 +35,7 @@ export default function RecoveryPage({
   commitResult: CommitResult | null;
   replay: any;
   baselineCompare: BaselineComparison | null;
+  explanation?: DecisionExplanation | null;
   currency: CurrencyCode;
   busy: string;
   onRunRecovery: (navigateToRecovery?: boolean) => void;
@@ -346,6 +348,31 @@ export default function RecoveryPage({
               </p>
             </section>
           </div>
+
+          {explanation && explanation.sentences.length > 0 && (
+            <section className="panel plan-panel" data-testid="explain-decision-panel">
+              <SectionTitle
+                eyebrow={`TEMPLATE EXPLAINER · ZERO FREE-FORM LLM (${explanation.template_version})`}
+                title="Explain this decision"
+              >
+                <span className="status-pill neutral">llm_used: {String(explanation.llm_used)}</span>
+              </SectionTitle>
+              <ul className="explain-list">
+                {explanation.sentences.map((sent) => (
+                  <li key={sent.id} className="explain-item">
+                    <div className="explain-main">
+                      <strong>{sent.label}</strong>
+                      <p>{sent.text}</p>
+                    </div>
+                    <div className="explain-cite">
+                      <code title="Traceable API/ledger field reference">{sent.field_ref}</code>
+                      <span>{sent.source_value}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="panel plan-panel">
             <SectionTitle

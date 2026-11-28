@@ -295,3 +295,85 @@ export type CustomerTrackerProjection = {
     };
   };
 };
+
+export type IntakeEvidenceSpan = {
+  field: string;
+  start: number;
+  end: number;
+  text: string;
+  value: unknown;
+};
+
+export type IntakeExtractionResult = {
+  status: 'EXTRACTED' | 'ABSTAINED';
+  abstention_reason: string | null;
+  abstention_detail: string | null;
+  extractor_mode: string;
+  model_version: string;
+  confidence: number;
+  content_hash: string;
+  scenario_id: string;
+  candidate_event: {
+    event_type: string;
+    part_id: string;
+    ro_id: string | null;
+    revised_eta_min: number;
+    delay_minutes: number;
+    quantity: number;
+    source_reference: string;
+    timezone: string;
+    fitment_verified?: boolean;
+  } | null;
+  evidence_spans: IntakeEvidenceSpan[];
+  validation_checks: { check: string; passed: boolean; detail: string }[];
+  requires_human_confirmation: boolean;
+  commit_authority: boolean;
+  synthetic: boolean;
+};
+
+export type IntakeSampleMessage = {
+  id: string;
+  split: string;
+  scenario_id: string;
+  channel: string;
+  raw_text: string;
+  expected_status: string;
+  category: string;
+};
+
+export type IntakeSamplesResponse = {
+  dataset_id: string;
+  synthetic: boolean;
+  evidence_label: string;
+  samples: IntakeSampleMessage[];
+  held_out_evaluation: {
+    dataset_total: number;
+    held_out_total: number;
+    positive_total: number;
+    negative_total: number;
+    extract_accuracy: number;
+    abstention_rate_on_negative: number;
+    held_out_accuracy: number;
+    false_commits_on_poisoned: number;
+  };
+};
+
+export type DecisionExplanationSentence = {
+  id: string;
+  label: string;
+  text: string;
+  field_ref: string;
+  source_value: string;
+};
+
+export type DecisionExplanation = {
+  scenario_id: string;
+  currency: CurrencyCode;
+  state_version: number;
+  proposal_id: string | null;
+  proposal_status: string | null;
+  template_version: string;
+  llm_used: boolean;
+  summary: string;
+  sentences: DecisionExplanationSentence[];
+};

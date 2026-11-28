@@ -62,9 +62,18 @@ export default function App() {
     setApprovalReason,
     showApprove,
     setShowApprove,
+    aiIntakeEnabled,
+    setAiIntakeEnabled,
+    intakeSamples,
+    intakeExtraction,
+    setIntakeExtraction,
+    intakeConfirmResult,
+    explanation,
     load,
     refreshReplay,
     refreshBlastRadius,
+    runIntakeExtract,
+    confirmIntakeEvent,
     verifyHashChain,
     switchScenario,
     resetDemo,
@@ -128,6 +137,8 @@ export default function App() {
           onRefresh={() => void load()}
           persona={persona}
           onSwitchPersona={switchPersona}
+          aiIntakeEnabled={aiIntakeEnabled}
+          onToggleAiIntake={() => setAiIntakeEnabled((prev) => !prev)}
         />
 
         <div className="content-wrap">
@@ -183,9 +194,16 @@ export default function App() {
               state={state}
               metrics={metrics}
               blastRadius={blastRadius}
+              aiIntakeEnabled={aiIntakeEnabled}
+              intakeSamples={intakeSamples}
+              intakeExtraction={intakeExtraction}
+              intakeConfirmResult={intakeConfirmResult}
               busy={busy}
               onSimulateEvent={() => void simulateEvent()}
               onRefreshBlastRadius={() => void refreshBlastRadius()}
+              onExtractIntake={(txt) => void runIntakeExtract(txt)}
+              onConfirmIntake={(txt, ext) => void confirmIntakeEvent(txt, ext)}
+              onClearIntake={() => setIntakeExtraction(null)}
             />
           )}
 
@@ -197,6 +215,7 @@ export default function App() {
               commitResult={commitResult}
               replay={replay}
               baselineCompare={baselineCompare}
+              explanation={explanation}
               currency={currency}
               busy={busy}
               onRunRecovery={(nav) => void runRecovery(nav)}

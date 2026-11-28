@@ -6,7 +6,10 @@ import {
   ChainVerification,
   CommitResult,
   CurrencyCode,
+  DecisionExplanation,
   DisruptionTrend,
+  IntakeExtractionResult,
+  IntakeSamplesResponse,
   Metrics,
   Proposal,
   ScenariosPayload,
@@ -37,6 +40,11 @@ export function usePravexConsole() {
     'Reviewed the recovered schedule and verified constraints.'
   );
   const [showApprove, setShowApprove] = useState(false);
+  const [aiIntakeEnabled, setAiIntakeEnabled] = useState(true);
+  const [intakeSamples, setIntakeSamples] = useState<IntakeSamplesResponse | null>(null);
+  const [intakeExtraction, setIntakeExtraction] = useState<IntakeExtractionResult | null>(null);
+  const [intakeConfirmResult, setIntakeConfirmResult] = useState<any>(null);
+  const [explanation, setExplanation] = useState<DecisionExplanation | null>(null);
 
   const load = useCallback(async () => {
     setError('');
@@ -87,6 +95,22 @@ export function usePravexConsole() {
     }
   }, []);
 
+  const refreshIntakeSamples = useCallback(async () => {
+    try {
+      setIntakeSamples(await api<IntakeSamplesResponse>('/api/v1/intake/samples'));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  const refreshExplanation = useCallback(async () => {
+    try {
+      setExplanation(await api<DecisionExplanation>('/api/v1/explain/latest'));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
   const verifyHashChain = useCallback(async () => {
     setBusy('chain');
     setError('');
@@ -118,13 +142,34 @@ export function usePravexConsole() {
     if (tab === 'Disruptions' && !blastRadius) {
       void refreshBlastRadius();
     }
+    if (tab === 'Disruptions' && !intakeSamples) {
+      void refreshIntakeSamples();
+    }
     if (tab === 'Recovery' && !baselineCompare) {
       void refreshBaselines();
+    }
+    if (tab === 'Recovery' && proposal && !explanation) {
+      void refreshExplanation();
     }
     if ((tab === 'History & audit' || tab === 'Recovery' || tab === 'Agent Arena') && !replay) {
       void refreshReplay(state.scenario_id);
     }
-  }, [busy, tab, state, blastRadius, baselineCompare, replay, refreshBlastRadius, refreshBaselines, refreshReplay]);
+  }, [
+    busy,
+    tab,
+    state,
+    blastRadius,
+    intakeSamples,
+    baselineCompare,
+    proposal,
+    explanation,
+    replay,
+    refreshBlastRadius,
+    refreshIntakeSamples,
+    refreshBaselines,
+    refreshExplanation,
+    refreshReplay,
+  ]);
 
   const switchScenario = async (targetScenarioId: string) => {
     setBusy('reset');
@@ -144,6 +189,9 @@ export function usePravexConsole() {
       setBlastRadius(null);
       setBaselineCompare(null);
       setReplay(null);
+      setIntakeExtraction(null);
+      setIntakeConfirmResult(null);
+      setExplanation(null);
       setShowApprove(false);
       await load();
       if (tab === 'Disruptions') await refreshBlastRadius();
@@ -175,6 +223,7 @@ export function usePravexConsole() {
       setNotice('Recovery plan generated and independently checked against C1–C7.');
       if (navigateToRecovery) setTab('Recovery');
       void refreshBaselines();
+      void refreshExplanation();
     } catch (e: any) {
       if (e?.detail?.code === 'RECOVERY_INFEASIBLE') {
         setInfeasibleDetail(e.detail);
@@ -208,6 +257,7 @@ export function usePravexConsole() {
       setShowApprove(false);
       await load();
       await refreshReplay();
+      await refreshExplanation();
     } catch (e) {
       const msg = (e as Error).message;
       setError(msg);
@@ -217,6 +267,7 @@ export function usePravexConsole() {
       }
       await load();
       await refreshReplay();
+      await refreshExplanation();
     } finally {
       setBusy('');
     }
@@ -258,6 +309,7 @@ export function usePravexConsole() {
       setNotice('Synthetic disruption event ingested. State version advanced; existing proposals will now be stale.');
       await load();
       await refreshReplay();
+      await refreshExplanation();
       if (tab === 'Disruptions') await refreshBlastRadius();
     } catch (e) {
       setError((e as Error).message);
@@ -275,6 +327,51 @@ export function usePravexConsole() {
       setArena(res);
       setNotice('Agent Arena completed: first writer committed; stale contender rejected with zero side effects.');
       setTab(targetTab);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const runIntakeExtract = async (rawText: string) => {
+    setBusy('intake-extract');
+    setError('');
+    setIntakeConfirmResult(null);
+    try {
+      const res = await api<IntakeExtractionResult>('/api/v1/intake/extract', {
+        method: 'POST',
+        body: JSON.stringify({ raw_text: rawText }),
+      });
+      setIntakeExtraction(res);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const confirmIntakeEvent = async (rawText: string, extraction: IntakeExtractionResult) => {
+    if (extraction.status !== 'EXTRACTED' || !extraction.candidate_event) return;
+    setBusy('intake-confirm');
+    setError('');
+    try {
+      const res = await api<any>('/api/v1/intake/confirm', {
+        method: 'POST',
+        body: JSON.stringify({
+          raw_text: rawText,
+          idempotency_key: `intake-${crypto.randomUUID()}`,
+          candidate_event: extraction.candidate_event,
+          human_edits: {},
+        }),
+      });
+      setIntakeConfirmResult(res);
+      setNotice(
+        `Supplier intake confirmed and ingested via Promise Kernel (state v${res.state_version}). Existing un-committed proposals are now stale.`
+      );
+      await load();
+      await refreshReplay();
+      if (tab === 'Disruptions') await refreshBlastRadius();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -322,10 +419,21 @@ export function usePravexConsole() {
     setApprovalReason,
     showApprove,
     setShowApprove,
+    aiIntakeEnabled,
+    setAiIntakeEnabled,
+    intakeSamples,
+    intakeExtraction,
+    setIntakeExtraction,
+    intakeConfirmResult,
+    explanation,
     load,
     refreshReplay,
     refreshBlastRadius,
     refreshBaselines,
+    refreshIntakeSamples,
+    refreshExplanation,
+    runIntakeExtract,
+    confirmIntakeEvent,
     verifyHashChain,
     switchScenario,
     resetDemo,

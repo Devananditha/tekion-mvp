@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 from app.domain.models import (
     ALLOWED_ACTION_TYPES,
@@ -20,6 +21,8 @@ from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
 from app.services.baselines import run_baseline_comparison
 from app.services.customer_tracker import build_customer_tracker, list_customer_vehicles
+from app.services.explainer import explain_proposal
+from app.services.intake import evaluate_intake_dataset, extract_supplier_event, load_intake_dataset
 from app.services.ledger import (
     compute_india_rooftop_model,
     objective_components_summary,
@@ -42,6 +45,17 @@ ROLE_FREIGHT_LIMITS_INR: dict[str, float] = {
     "service_manager": 12000.0,
     "fixed_ops_director": 50000.0,
 }
+
+
+class IntakeExtractRequest(BaseModel):
+    raw_text: str
+
+
+class IntakeConfirmRequest(BaseModel):
+    raw_text: str
+    idempotency_key: str = Field(min_length=8, max_length=128)
+    candidate_event: dict
+    human_edits: dict = Field(default_factory=dict)
 
 
 def actor_context(
@@ -763,6 +777,101 @@ def create_app(store: Store | None = None) -> FastAPI:
                 404,
                 detail={"code": "VEHICLE_TOKEN_NOT_FOUND", "message": str(exc)},
             ) from exc
+
+    @app.get("/api/v1/intake/samples")
+    def intake_samples(actor: Actor = Depends(actor_context)):
+        dataset = load_intake_dataset()
+        held_out = evaluate_intake_dataset()
+        return {
+            "dataset_id": dataset.get("dataset_id"),
+            "synthetic": True,
+            "evidence_label": dataset.get("evidence_label", "SYNTHETIC DATA — DEMONSTRATION ONLY"),
+            "samples": dataset.get("messages", []),
+            "held_out_evaluation": held_out,
+        }
+
+    @app.post("/api/v1/intake/extract")
+    def intake_extract(body: IntakeExtractRequest, actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        return extract_supplier_event(body.raw_text, state)
+
+    @app.post("/api/v1/intake/confirm")
+    def intake_confirm(body: IntakeConfirmRequest, actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        extracted = extract_supplier_event(body.raw_text, state)
+        if extracted["status"] == "ABSTAINED":
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "INTAKE_CONFIRMATION_REJECTED",
+                    "reason": extracted.get("abstention_reason"),
+                    "message": extracted.get("abstention_detail") or "Abstained intake cannot be confirmed.",
+                },
+            )
+        cand = dict(body.candidate_event or {})
+        part_id = cand.get("part_id")
+        rev_eta = cand.get("revised_eta_min")
+        qty = int(cand.get("quantity") or 0)
+        if (
+            not part_id
+            or part_id not in state.get("parts", {})
+            or rev_eta is None
+            or int(rev_eta) <= 0
+            or qty <= 0
+            or qty > 20
+        ):
+            raise HTTPException(
+                422,
+                detail={
+                    "code": "INTAKE_CONFIRMATION_REJECTED",
+                    "message": "Candidate event fields failed rooftop state validation.",
+                },
+            )
+
+        ingest_payload = {
+            "event_type": str(cand.get("event_type") or "SUPPLIER_ETA_UPDATE"),
+            "target": str(cand.get("ro_id") or part_id),
+            "source": f"intake:{extracted['extractor_mode']}",
+            "idempotency_key": body.idempotency_key,
+            "payload": {
+                **cand,
+                "content_hash": extracted["content_hash"],
+                "extractor_mode": extracted["extractor_mode"],
+                "model_version": extracted["model_version"],
+                "human_edits": body.human_edits,
+            },
+        }
+        ingested = store.ingest_event(actor.tenant_id, ingest_payload)
+        if not ingested.get("duplicate"):
+            store.add_audit(
+                actor.tenant_id,
+                None,
+                "INTAKE_CONFIRMED",
+                actor.model_dump(),
+                {
+                    "event_id": ingested["event"]["event_id"],
+                    "part_id": part_id,
+                    "ro_id": cand.get("ro_id"),
+                    "revised_eta_min": int(rev_eta),
+                    "quantity": qty,
+                    "content_hash": extracted["content_hash"],
+                    "extractor_mode": extracted["extractor_mode"],
+                    "model_version": extracted["model_version"],
+                    "human_edits": body.human_edits,
+                },
+            )
+        return {
+            **ingested,
+            "extractor_mode": extracted["extractor_mode"],
+            "model_version": extracted["model_version"],
+            "content_hash": extracted["content_hash"],
+        }
+
+    @app.get("/api/v1/explain/latest")
+    def explain_latest(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        proposal = store.get_latest_proposal(actor.tenant_id)
+        return explain_proposal(proposal, state)
 
     @app.post("/api/v1/demo/reset")
     def reset_demo(scenario_id: str = SCENARIO_ID, actor: Actor = Depends(actor_context)):

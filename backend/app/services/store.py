@@ -408,6 +408,14 @@ class Store:
             ).fetchone()
             return json.loads(row[0]) if row else None
 
+    def get_latest_proposal(self, tenant: str = "tenant-demo") -> dict | None:
+        with self.connection() as c:
+            row = c.execute(
+                "SELECT payload_json FROM proposals WHERE tenant_id=? ORDER BY rowid DESC LIMIT 1",
+                (tenant,),
+            ).fetchone()
+            return json.loads(row[0]) if row else None
+
     def update_proposal(self, payload: dict):
         with self.connection() as c:
             c.execute(

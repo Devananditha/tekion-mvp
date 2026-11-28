@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronDown, RefreshCw, RotateCcw, Smartphone } from 'lucide-react';
+import { CalendarClock, ChevronDown, RefreshCw, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
 import { CurrencyCode, Tab } from '../types';
 
 export default function Topbar({
@@ -11,6 +11,8 @@ export default function Topbar({
   onRefresh,
   persona = 'manager',
   onSwitchPersona,
+  aiIntakeEnabled = true,
+  onToggleAiIntake,
 }: {
   tab: Tab;
   scenarioId: string;
@@ -21,6 +23,8 @@ export default function Topbar({
   onRefresh: () => void;
   persona?: 'manager' | 'customer';
   onSwitchPersona?: (persona: 'manager' | 'customer') => void;
+  aiIntakeEnabled?: boolean;
+  onToggleAiIntake?: () => void;
 }) {
   const simClock =
     scenarioId === 'BLR-HERO-01' ? 'Wed, Nov 25, 2026 · 11:15 AM IST' : 'Wed, Nov 18, 2026 · 1:15 PM';
@@ -43,6 +47,18 @@ export default function Topbar({
         <span className={`currency-chip ${currency.toLowerCase()}`}>
           {currency === 'INR' ? 'INR ₹' : 'USD $'}
         </span>
+        {onToggleAiIntake && (
+          <button
+            className="btn btn-quiet btn-compact"
+            aria-label="Toggle AI Intake"
+            aria-pressed={aiIntakeEnabled}
+            title="Toggle optional W6 AI Intake Assistant ON/OFF"
+            onClick={onToggleAiIntake}
+          >
+            <Sparkles size={13} />
+            AI Intake: {aiIntakeEnabled ? 'ON' : 'OFF'}
+          </button>
+        )}
         {onSwitchPersona && (
           <button
             className="btn btn-quiet btn-compact"

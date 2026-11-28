@@ -1,23 +1,44 @@
 import { AlertTriangle, RefreshCw, Zap } from 'lucide-react';
-import SectionTitle from '../components/SectionTitle';
+import AiIntakePanel from '../components/AiIntakePanel';
 import BlastRadiusGraphView from '../components/BlastRadiusGraph';
-import { BlastRadiusGraph, Metrics, State } from '../types';
+import SectionTitle from '../components/SectionTitle';
+import {
+  BlastRadiusGraph,
+  IntakeExtractionResult,
+  IntakeSamplesResponse,
+  Metrics,
+  State,
+} from '../types';
 import { formatTime } from '../lib/format';
 
 export default function DisruptionsPage({
   state,
   metrics,
   blastRadius,
+  aiIntakeEnabled,
+  intakeSamples,
+  intakeExtraction,
+  intakeConfirmResult,
   busy,
   onSimulateEvent,
   onRefreshBlastRadius,
+  onExtractIntake,
+  onConfirmIntake,
+  onClearIntake,
 }: {
   state: State | null;
   metrics: Metrics | null;
   blastRadius: BlastRadiusGraph | null;
+  aiIntakeEnabled: boolean;
+  intakeSamples: IntakeSamplesResponse | null;
+  intakeExtraction: IntakeExtractionResult | null;
+  intakeConfirmResult: any;
   busy: string;
   onSimulateEvent: () => void;
   onRefreshBlastRadius: () => void;
+  onExtractIntake: (rawText: string) => void;
+  onConfirmIntake: (rawText: string, extraction: IntakeExtractionResult) => void;
+  onClearIntake: () => void;
 }) {
   const disruptions = state?.disruptions || [];
   const primary = disruptions[0];
@@ -101,6 +122,18 @@ export default function DisruptionsPage({
           <p className="fine-print">Loading live dependency graph from authoritative rooftop state…</p>
         )}
       </section>
+
+      <AiIntakePanel
+        enabled={aiIntakeEnabled}
+        scenarioId={state?.scenario_id || 'S-MATH-01'}
+        samplesPayload={intakeSamples}
+        extraction={intakeExtraction}
+        confirmResult={intakeConfirmResult}
+        busy={busy}
+        onExtract={onExtractIntake}
+        onConfirm={onConfirmIntake}
+        onClearExtraction={onClearIntake}
+      />
     </>
   );
 }
