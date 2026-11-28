@@ -223,3 +223,75 @@ export type DisruptionTrend = {
     source: string;
   }[];
 };
+
+export type CustomerVehicleSummary = {
+  vehicle_token: string;
+  ro_id: string;
+  archetype: string;
+  priority: string;
+  status: string;
+  readiness: string;
+  is_hero: boolean;
+};
+
+export type CustomerVehiclesResponse = {
+  scenario_id: string;
+  currency: CurrencyCode;
+  state_version: number;
+  read_only: boolean;
+  commit_authority: boolean;
+  synthetic: boolean;
+  pii_present: boolean;
+  vehicles: CustomerVehicleSummary[];
+};
+
+export type CustomerStage = {
+  stage_id: 'checked_in' | 'in_bay' | 'parts_awaited' | 'in_progress' | 'quality_check' | 'ready';
+  label: string;
+  state: 'DONE' | 'CURRENT' | 'PENDING';
+  detail: string;
+};
+
+export type CustomerTrackerProjection = {
+  scenario_id: string;
+  currency: CurrencyCode;
+  state_version: number;
+  read_only: boolean;
+  commit_authority: boolean;
+  synthetic: boolean;
+  pii_present: boolean;
+  vehicle_token: string;
+  ro_id: string;
+  archetype: string;
+  concern?: string;
+  stage_timeline: CustomerStage[];
+  promise_card: {
+    original_promise_min: number;
+    unmitigated_forecast_min: number;
+    current_forecast_min: number;
+    eta_window: {
+      p10: number;
+      p50: number;
+      p90: number;
+      source: string;
+      supplier_id: string | null;
+    };
+    revised_promise_status: 'ON_ORIGINAL_PROMISE' | 'PENDING_ADVISOR_APPROVAL' | 'APPROVED_SIMULATED' | 'DELAY_ALERT';
+    status_label: string;
+    movement_reason: string;
+    simulated_only: boolean;
+  };
+  handover: {
+    pickup_window_start_min: number;
+    pickup_window_end_min: number;
+    bay_id: string | null;
+    readiness_summary: string;
+    handover_target: {
+      target_handover_min: number;
+      csi_inflection_note: string;
+      source_id: string;
+      source_title: string;
+      classification: string;
+    };
+  };
+};

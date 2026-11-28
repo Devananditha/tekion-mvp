@@ -166,15 +166,20 @@ def _build_outbox_intents(payload: dict, state: dict) -> list[dict]:
         actions[0] if actions else None,
     )
     if crit_action:
-        crit_order = orders_by_id.get(crit_action["repair_order_id"], {})
+        crit_ro_id = crit_action["repair_order_id"]
+        crit_order = orders_by_id.get(crit_ro_id, {})
+        crit_ro_end = max(
+            (int(a["end_min"]) for a in actions if a["repair_order_id"] == crit_ro_id),
+            default=int(crit_action["end_min"]),
+        )
         intents.append(
             {
                 "action_type": "UPDATE_PROMISE_DRAFT",
                 "idempotency_key": f"commit:{pid}:UPDATE_PROMISE_DRAFT",
                 "payload": {
-                    "repair_order_id": crit_action["repair_order_id"],
+                    "repair_order_id": crit_ro_id,
                     "original_promise_min": crit_order.get("promise_min"),
-                    "revised_forecast_min": crit_action["end_min"],
+                    "revised_forecast_min": crit_ro_end,
                     "requires_human_send_approval": True,
                     "note": "Draft customer promise update only; no customer message sent",
                 },
@@ -299,6 +304,38 @@ class Store:
             ).fetchone()
             committed = json.loads(p_row[0]) if p_row else None
             return state, baseline, committed
+
+    def get_customer_projection_inputs(self, tenant: str = "tenant-demo") -> dict:
+        """Read authoritative state, immutable baseline, proposals, and outbox in one transaction."""
+        with self.connection() as c:
+            row = c.execute("SELECT state_json FROM rooftop_state WHERE tenant_id=?", (tenant,)).fetchone()
+            if not row:
+                raise KeyError("Tenant state not found")
+            state = json.loads(row[0])
+            b_row = c.execute("SELECT baseline_json FROM scenario_baselines WHERE tenant_id=?", (tenant,)).fetchone()
+            baseline = json.loads(b_row[0]) if b_row else state
+            proposals = [
+                json.loads(x[0])
+                for x in c.execute(
+                    "SELECT payload_json FROM proposals WHERE tenant_id=? ORDER BY created_at DESC",
+                    (tenant,),
+                )
+            ]
+            outbox = [
+                {
+                    "outbox_id": x[0],
+                    "proposal_id": x[1],
+                    "action_type": x[2],
+                    "status": x[3],
+                    "payload": json.loads(x[4]),
+                    "created_at": x[5],
+                }
+                for x in c.execute(
+                    "SELECT outbox_id,proposal_id,action_type,status,payload_json,created_at FROM outbox WHERE tenant_id=? ORDER BY created_at DESC",
+                    (tenant,),
+                )
+            ]
+            return {"state": state, "baseline": baseline, "proposals": proposals, "outbox": outbox}
 
     def list_scenarios(self, tenant: str = "tenant-demo") -> dict:
         """Return available synthetic demo scenarios and whichever scenario is currently loaded."""

@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronDown, RefreshCw, RotateCcw } from 'lucide-react';
+import { CalendarClock, ChevronDown, RefreshCw, RotateCcw, Smartphone } from 'lucide-react';
 import { CurrencyCode, Tab } from '../types';
 
 export default function Topbar({
@@ -9,6 +9,8 @@ export default function Topbar({
   busy,
   onReset,
   onRefresh,
+  persona = 'manager',
+  onSwitchPersona,
 }: {
   tab: Tab;
   scenarioId: string;
@@ -17,6 +19,8 @@ export default function Topbar({
   busy: string;
   onReset: () => void;
   onRefresh: () => void;
+  persona?: 'manager' | 'customer';
+  onSwitchPersona?: (persona: 'manager' | 'customer') => void;
 }) {
   const simClock =
     scenarioId === 'BLR-HERO-01' ? 'Wed, Nov 25, 2026 · 11:15 AM IST' : 'Wed, Nov 18, 2026 · 1:15 PM';
@@ -39,6 +43,17 @@ export default function Topbar({
         <span className={`currency-chip ${currency.toLowerCase()}`}>
           {currency === 'INR' ? 'INR ₹' : 'USD $'}
         </span>
+        {onSwitchPersona && (
+          <button
+            className="btn btn-quiet btn-compact"
+            aria-label="Switch to Customer View"
+            title="Open thin read-only mobile Customer Promise Tracker"
+            onClick={() => onSwitchPersona(persona === 'manager' ? 'customer' : 'manager')}
+          >
+            <Smartphone size={13} />
+            Customer View
+          </button>
+        )}
         <button
           className="btn btn-quiet btn-compact"
           title="Reset active scenario back to clean v42 baseline"

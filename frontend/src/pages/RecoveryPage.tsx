@@ -85,7 +85,7 @@ export default function RecoveryPage({
           <h1>Recovery options</h1>
           <p>Supplier eligibility, P²/Welford ETA uncertainty and baseline planner trade-offs in one decision.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => onRunRecovery(true)} disabled={!!busy}>
+        <button className="btn btn-primary" onClick={() => onRunRecovery(false)} disabled={!!busy}>
           <RefreshCw size={15} /> Recompute
         </button>
       </div>
@@ -425,7 +425,7 @@ export default function RecoveryPage({
             Generate a whole-shop recovery plan to compare suppliers, inspect baseline planners, and run independent
             C1–C7 verification.
           </p>
-          <button className="btn btn-primary" onClick={() => onRunRecovery(true)} disabled={!!busy}>
+          <button className="btn btn-primary" onClick={() => onRunRecovery(false)} disabled={!!busy}>
             <Workflow size={16} /> Generate recovery plan
           </button>
         </div>

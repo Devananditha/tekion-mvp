@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import ApprovalModal from './components/ApprovalModal';
 import OrderDrawer from './components/OrderDrawer';
@@ -9,6 +9,7 @@ import { usePravexConsole } from './hooks/usePravexConsole';
 import { detectCurrency } from './lib/format';
 import AgentArenaPage from './pages/AgentArenaPage';
 import AnalyticsPage from './pages/AnalyticsPage';
+import CustomerTrackerApp from './pages/CustomerTrackerApp';
 import DisruptionsPage from './pages/DisruptionsPage';
 import HistoryAuditPage from './pages/HistoryAuditPage';
 import OverviewPage from './pages/OverviewPage';
@@ -18,9 +19,22 @@ import VerificationPage from './pages/VerificationPage';
 import WorkshopPage from './pages/WorkshopPage';
 import { Order } from './types';
 
+function readInitialPersona(): 'manager' | 'customer' {
+  if (typeof window === 'undefined') return 'manager';
+  const params = new URLSearchParams(window.location.search);
+  return params.get('persona') === 'customer' ? 'customer' : 'manager';
+}
+
 export default function App() {
   const consoleState = usePravexConsole();
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [persona, setPersona] = useState<'manager' | 'customer'>(readInitialPersona);
+
+  useEffect(() => {
+    const onPopState = () => setPersona(readInitialPersona());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const {
     tab,
@@ -69,6 +83,28 @@ export default function App() {
       (x) => x.readiness === 'AT_RISK' || x.readiness === 'BLOCKED' || x.readiness === 'UNKNOWN'
     ).length ?? 0;
 
+  const switchPersona = (nextPersona: 'manager' | 'customer') => {
+    setPersona(nextPersona);
+    const url = new URL(window.location.href);
+    if (nextPersona === 'customer') {
+      url.searchParams.set('persona', 'customer');
+    } else {
+      url.searchParams.delete('persona');
+      void load();
+    }
+    window.history.pushState({}, '', `${url.pathname}${url.search}`);
+  };
+
+  if (persona === 'customer') {
+    return (
+      <CustomerTrackerApp
+        scenarioId={activeScenarioId}
+        currency={currency}
+        onBackToManager={() => switchPersona('manager')}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -90,6 +126,8 @@ export default function App() {
           busy={busy}
           onReset={() => void resetDemo()}
           onRefresh={() => void load()}
+          persona={persona}
+          onSwitchPersona={switchPersona}
         />
 
         <div className="content-wrap">

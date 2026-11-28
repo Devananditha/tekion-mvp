@@ -19,6 +19,7 @@ from app.domain.models import (
 from app.domain.scenario import SCENARIO_ID, snapshot_hash
 from app.services.arena import build_read_set, run_agent_arena
 from app.services.baselines import run_baseline_comparison
+from app.services.customer_tracker import build_customer_tracker, list_customer_vehicles
 from app.services.ledger import (
     compute_india_rooftop_model,
     objective_components_summary,
@@ -746,6 +747,22 @@ def create_app(store: Store | None = None) -> FastAPI:
             return run_agent_arena(store, actor.model_dump(), actor.tenant_id, actor.rooftop_id)
         except ValueError as exc:
             raise HTTPException(422, detail={"code": "ARENA_SETUP_FAILED", "message": str(exc)}) from exc
+
+    @app.get("/api/v1/customer/vehicles")
+    def customer_vehicles(actor: Actor = Depends(actor_context)):
+        state = store.get_state(actor.tenant_id)
+        return list_customer_vehicles(state)
+
+    @app.get("/api/v1/customer/tracker/{vehicle_token}")
+    def customer_tracker(vehicle_token: str, actor: Actor = Depends(actor_context)):
+        inputs = store.get_customer_projection_inputs(actor.tenant_id)
+        try:
+            return build_customer_tracker(inputs, vehicle_token)
+        except KeyError as exc:
+            raise HTTPException(
+                404,
+                detail={"code": "VEHICLE_TOKEN_NOT_FOUND", "message": str(exc)},
+            ) from exc
 
     @app.post("/api/v1/demo/reset")
     def reset_demo(scenario_id: str = SCENARIO_ID, actor: Actor = Depends(actor_context)):
