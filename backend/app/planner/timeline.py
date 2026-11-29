@@ -42,6 +42,10 @@ class Timeline:
             if i < len(s) and s[i] < t + d:
                 t = e[i]
                 continue
+            hits = self.overlapping(t, t + d)
+            if hits:
+                t = max(end_hit for _, end_hit, _ in hits)
+                continue
             return t
 
     def book(self, a: int, b: int, jid: int = 0):
@@ -54,16 +58,9 @@ class Timeline:
 
     def overlapping(self, a: int, b: int):
         """Busy intervals intersecting [a,b) as (start, end, jidx); jidx == -1 marks an absence/outage block."""
-        s, e = self.s, self.e
-        i = bisect_right(s, a)
-        if i and e[i - 1] > a:
-            i -= 1
-        out = []
-        while i < len(s) and s[i] < b:
-            if e[i] > a:
-                out.append((s[i], e[i], self.ids[i]))
-            i += 1
-        return out
+        s, e, ids = self.s, self.e, self.ids
+        hi = bisect_left(s, b)
+        return [(s[idx], e[idx], ids[idx]) for idx in range(hi) if e[idx] > a]
 
     def in_hours(self, a: int, d: int) -> bool:
         m = a % DAY
