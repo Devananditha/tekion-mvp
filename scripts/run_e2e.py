@@ -7,9 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
-VENV_PY = ROOT / ".venv" / "Scripts" / "python.exe"
-if not VENV_PY.exists():
-    VENV_PY = ROOT.parent / "tekion-mvp_new" / ".venv" / "Scripts" / "python.exe"
+VENV_PY = Path(sys.executable)
 
 def wait_for_url(url, timeout=30):
     start = time.time()
