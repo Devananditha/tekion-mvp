@@ -1,0 +1,3967 @@
+{
+  "curve": [
+    {
+      "archetype": "small",
+      "seed": 4000,
+      "jobs": 31,
+      "pending_jobs": 20,
+      "repair_orders": 20,
+      "budget_s": null,
+      "plan_s": 2.156,
+      "path_s": 2.16,
+      "verify_ms": 0.7,
+      "broken_advisor": 4,
+      "broken_pravex": 3,
+      "expected_kept_advisor": 12.0,
+      "expected_kept_pravex": 11.0,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "FEASIBLE"
+    },
+    {
+      "archetype": "small",
+      "seed": 4001,
+      "jobs": 36,
+      "pending_jobs": 29,
+      "repair_orders": 20,
+      "budget_s": null,
+      "plan_s": 1.79,
+      "path_s": 1.794,
+      "verify_ms": 0.7,
+      "broken_advisor": 2,
+      "broken_pravex": 2,
+      "expected_kept_advisor": 12.2,
+      "expected_kept_pravex": 12.1,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "FEASIBLE"
+    },
+    {
+      "archetype": "small",
+      "seed": 4002,
+      "jobs": 31,
+      "pending_jobs": 23,
+      "repair_orders": 20,
+      "budget_s": null,
+      "plan_s": 0.251,
+      "path_s": 0.254,
+      "verify_ms": 0.7,
+      "broken_advisor": 11,
+      "broken_pravex": 6,
+      "expected_kept_advisor": 4.3,
+      "expected_kept_pravex": 7.0,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "OPTIMAL"
+    },
+    {
+      "archetype": "metro",
+      "seed": 4000,
+      "jobs": 71,
+      "pending_jobs": 49,
+      "repair_orders": 42,
+      "budget_s": null,
+      "plan_s": 4.393,
+      "path_s": 4.404,
+      "verify_ms": 2.1,
+      "broken_advisor": 18,
+      "broken_pravex": 12,
+      "expected_kept_advisor": 17.9,
+      "expected_kept_pravex": 20.9,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "FEASIBLE|LNS_30"
+    },
+    {
+      "archetype": "metro",
+      "seed": 4001,
+      "jobs": 67,
+      "pending_jobs": 51,
+      "repair_orders": 42,
+      "budget_s": null,
+      "plan_s": 4.41,
+      "path_s": 4.418,
+      "verify_ms": 1.0,
+      "broken_advisor": 7,
+      "broken_pravex": 3,
+      "expected_kept_advisor": 23.6,
+      "expected_kept_pravex": 26.3,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "FEASIBLE|LNS_29"
+    },
+    {
+      "archetype": "metro",
+      "seed": 4002,
+      "jobs": 63,
+      "pending_jobs": 41,
+      "repair_orders": 42,
+      "budget_s": null,
+      "plan_s": 4.39,
+      "path_s": 4.397,
+      "verify_ms": 1.2,
+      "broken_advisor": 18,
+      "broken_pravex": 8,
+      "expected_kept_advisor": 15.4,
+      "expected_kept_pravex": 20.6,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "FEASIBLE|LNS_37"
+    },
+    {
+      "archetype": "high_volume",
+      "seed": 4000,
+      "jobs": 117,
+      "pending_jobs": 84,
+      "repair_orders": 72,
+      "budget_s": null,
+      "plan_s": 4.362,
+      "path_s": 4.375,
+      "verify_ms": 1.7,
+      "broken_advisor": 9,
+      "broken_pravex": 6,
+      "expected_kept_advisor": 47.6,
+      "expected_kept_pravex": 44.3,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_28+30"
+    },
+    {
+      "archetype": "high_volume",
+      "seed": 4001,
+      "jobs": 107,
+      "pending_jobs": 77,
+      "repair_orders": 72,
+      "budget_s": null,
+      "plan_s": 4.361,
+      "path_s": 4.378,
+      "verify_ms": 1.7,
+      "broken_advisor": 15,
+      "broken_pravex": 7,
+      "expected_kept_advisor": 44.0,
+      "expected_kept_pravex": 47.6,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_25+27"
+    },
+    {
+      "archetype": "high_volume",
+      "seed": 4002,
+      "jobs": 111,
+      "pending_jobs": 65,
+      "repair_orders": 72,
+      "budget_s": null,
+      "plan_s": 4.367,
+      "path_s": 4.385,
+      "verify_ms": 2.3,
+      "broken_advisor": 20,
+      "broken_pravex": 8,
+      "expected_kept_advisor": 27.0,
+      "expected_kept_pravex": 33.4,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_25+26"
+    },
+    {
+      "archetype": "scale_250",
+      "seed": 4000,
+      "jobs": 269,
+      "pending_jobs": 191,
+      "repair_orders": 160,
+      "budget_s": null,
+      "plan_s": 4.376,
+      "path_s": 4.404,
+      "verify_ms": 4.3,
+      "broken_advisor": 42,
+      "broken_pravex": 34,
+      "expected_kept_advisor": 92.6,
+      "expected_kept_pravex": 92.5,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_28+26"
+    },
+    {
+      "archetype": "scale_250",
+      "seed": 4001,
+      "jobs": 242,
+      "pending_jobs": 177,
+      "repair_orders": 160,
+      "budget_s": null,
+      "plan_s": 4.365,
+      "path_s": 4.392,
+      "verify_ms": 5.7,
+      "broken_advisor": 29,
+      "broken_pravex": 25,
+      "expected_kept_advisor": 100.5,
+      "expected_kept_pravex": 103.8,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_28+25"
+    },
+    {
+      "archetype": "scale_500",
+      "seed": 4000,
+      "jobs": 519,
+      "pending_jobs": 363,
+      "repair_orders": 320,
+      "budget_s": null,
+      "plan_s": 4.378,
+      "path_s": 4.436,
+      "verify_ms": 8.6,
+      "broken_advisor": 70,
+      "broken_pravex": 68,
+      "expected_kept_advisor": 191.1,
+      "expected_kept_pravex": 191.8,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_19+20"
+    },
+    {
+      "archetype": "scale_500",
+      "seed": 4001,
+      "jobs": 482,
+      "pending_jobs": 351,
+      "repair_orders": 320,
+      "budget_s": null,
+      "plan_s": 4.364,
+      "path_s": 4.423,
+      "verify_ms": 7.3,
+      "broken_advisor": 55,
+      "broken_pravex": 51,
+      "expected_kept_advisor": 207.7,
+      "expected_kept_pravex": 209.5,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_20+20"
+    },
+    {
+      "archetype": "scale_1000",
+      "seed": 4000,
+      "jobs": 993,
+      "pending_jobs": 684,
+      "repair_orders": 640,
+      "budget_s": null,
+      "plan_s": 4.382,
+      "path_s": 4.495,
+      "verify_ms": 14.8,
+      "broken_advisor": 152,
+      "broken_pravex": 143,
+      "expected_kept_advisor": 384.1,
+      "expected_kept_pravex": 385.4,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_17+16"
+    },
+    {
+      "archetype": "scale_1000",
+      "seed": 4001,
+      "jobs": 991,
+      "pending_jobs": 737,
+      "repair_orders": 640,
+      "budget_s": null,
+      "plan_s": 4.384,
+      "path_s": 4.518,
+      "verify_ms": 32.5,
+      "broken_advisor": 145,
+      "broken_pravex": 142,
+      "expected_kept_advisor": 393.0,
+      "expected_kept_pravex": 390.6,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_16+16"
+    },
+    {
+      "archetype": "scale_2000",
+      "seed": 4000,
+      "jobs": 1985,
+      "pending_jobs": 1573,
+      "repair_orders": 1280,
+      "budget_s": null,
+      "plan_s": 4.389,
+      "path_s": 4.655,
+      "verify_ms": 33.7,
+      "broken_advisor": 525,
+      "broken_pravex": 491,
+      "expected_kept_advisor": 463.4,
+      "expected_kept_pravex": 488.4,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_3+3"
+    }
+  ],
+  "budget_scale_1000": [
+    {
+      "archetype": "scale_1000",
+      "seed": 4100,
+      "jobs": 1014,
+      "pending_jobs": 647,
+      "repair_orders": 640,
+      "budget_s": 4.4,
+      "plan_s": 4.554,
+      "path_s": 4.668,
+      "verify_ms": 23.8,
+      "broken_advisor": 153,
+      "broken_pravex": 151,
+      "expected_kept_advisor": 348.9,
+      "expected_kept_pravex": 350.9,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_16+15"
+    },
+    {
+      "archetype": "scale_1000",
+      "seed": 4100,
+      "jobs": 1014,
+      "pending_jobs": 647,
+      "repair_orders": 640,
+      "budget_s": 15.0,
+      "plan_s": 14.977,
+      "path_s": 15.101,
+      "verify_ms": 16.0,
+      "broken_advisor": 153,
+      "broken_pravex": 138,
+      "expected_kept_advisor": 348.9,
+      "expected_kept_pravex": 357.5,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_66+64"
+    },
+    {
+      "archetype": "scale_1000",
+      "seed": 4100,
+      "jobs": 1014,
+      "pending_jobs": 647,
+      "repair_orders": 640,
+      "budget_s": 30.0,
+      "plan_s": 29.966,
+      "path_s": 30.074,
+      "verify_ms": 26.0,
+      "broken_advisor": 153,
+      "broken_pravex": 134,
+      "expected_kept_advisor": 348.9,
+      "expected_kept_pravex": 356.1,
+      "oracle_ok": true,
+      "verified": true,
+      "status": "LNS2x_138+136"
+    }
+  ],
+  "fleet": {
+    "rooftops": 400,
+    "jobs": 200821,
+    "workers": 2,
+    "cpu_cores": 2,
+    "wall_s": 989.8,
+    "jobs_per_s": 202.9,
+    "rooftop_recoveries_per_hour": 1455,
+    "latency_p50_s": 4.432,
+    "latency_p95_s": 4.491,
+    "verified_pct": 100.0,
+    "oracle_ok_pct": 100.0,
+    "no_more_broken_than_advisor_pct": 100.0,
+    "broken_advisor": 30061,
+    "broken_pravex": 27417,
+    "breaks_prevented_pct": 8.8
+  },
+  "fleet_rows": [
+    {
+      "seed": 5000,
+      "jobs": 499,
+      "path_s": 4.659,
+      "broken_advisor": 74,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5001,
+      "jobs": 515,
+      "path_s": 4.648,
+      "broken_advisor": 72,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5002,
+      "jobs": 493,
+      "path_s": 4.429,
+      "broken_advisor": 76,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5003,
+      "jobs": 538,
+      "path_s": 4.446,
+      "broken_advisor": 85,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5004,
+      "jobs": 498,
+      "path_s": 4.434,
+      "broken_advisor": 83,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5005,
+      "jobs": 501,
+      "path_s": 4.42,
+      "broken_advisor": 64,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5006,
+      "jobs": 501,
+      "path_s": 4.435,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5007,
+      "jobs": 491,
+      "path_s": 4.419,
+      "broken_advisor": 85,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5008,
+      "jobs": 507,
+      "path_s": 4.436,
+      "broken_advisor": 69,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5009,
+      "jobs": 496,
+      "path_s": 4.422,
+      "broken_advisor": 67,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5010,
+      "jobs": 500,
+      "path_s": 4.432,
+      "broken_advisor": 67,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5011,
+      "jobs": 502,
+      "path_s": 4.443,
+      "broken_advisor": 71,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5012,
+      "jobs": 509,
+      "path_s": 4.419,
+      "broken_advisor": 67,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5013,
+      "jobs": 492,
+      "path_s": 4.461,
+      "broken_advisor": 75,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5014,
+      "jobs": 514,
+      "path_s": 4.434,
+      "broken_advisor": 69,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5015,
+      "jobs": 522,
+      "path_s": 4.442,
+      "broken_advisor": 72,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5016,
+      "jobs": 486,
+      "path_s": 4.436,
+      "broken_advisor": 68,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5017,
+      "jobs": 536,
+      "path_s": 4.428,
+      "broken_advisor": 89,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5018,
+      "jobs": 497,
+      "path_s": 4.443,
+      "broken_advisor": 66,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5019,
+      "jobs": 495,
+      "path_s": 4.411,
+      "broken_advisor": 78,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5020,
+      "jobs": 490,
+      "path_s": 4.447,
+      "broken_advisor": 74,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5021,
+      "jobs": 520,
+      "path_s": 4.422,
+      "broken_advisor": 80,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5022,
+      "jobs": 476,
+      "path_s": 4.466,
+      "broken_advisor": 70,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5023,
+      "jobs": 508,
+      "path_s": 4.437,
+      "broken_advisor": 68,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5024,
+      "jobs": 504,
+      "path_s": 4.456,
+      "broken_advisor": 79,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5025,
+      "jobs": 497,
+      "path_s": 4.423,
+      "broken_advisor": 72,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5026,
+      "jobs": 495,
+      "path_s": 4.424,
+      "broken_advisor": 64,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5027,
+      "jobs": 505,
+      "path_s": 4.41,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5028,
+      "jobs": 502,
+      "path_s": 4.459,
+      "broken_advisor": 65,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5029,
+      "jobs": 507,
+      "path_s": 4.423,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5030,
+      "jobs": 490,
+      "path_s": 4.44,
+      "broken_advisor": 64,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5031,
+      "jobs": 515,
+      "path_s": 4.42,
+      "broken_advisor": 80,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5032,
+      "jobs": 505,
+      "path_s": 4.466,
+      "broken_advisor": 66,
+      "broken_pravex": 56,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5033,
+      "jobs": 493,
+      "path_s": 4.423,
+      "broken_advisor": 74,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5034,
+      "jobs": 517,
+      "path_s": 4.423,
+      "broken_advisor": 63,
+      "broken_pravex": 56,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5035,
+      "jobs": 507,
+      "path_s": 4.395,
+      "broken_advisor": 86,
+      "broken_pravex": 80,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5036,
+      "jobs": 486,
+      "path_s": 4.425,
+      "broken_advisor": 78,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5037,
+      "jobs": 504,
+      "path_s": 4.412,
+      "broken_advisor": 76,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5038,
+      "jobs": 495,
+      "path_s": 4.436,
+      "broken_advisor": 71,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5039,
+      "jobs": 509,
+      "path_s": 4.418,
+      "broken_advisor": 80,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5040,
+      "jobs": 495,
+      "path_s": 4.433,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5041,
+      "jobs": 511,
+      "path_s": 4.431,
+      "broken_advisor": 88,
+      "broken_pravex": 80,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5042,
+      "jobs": 513,
+      "path_s": 4.508,
+      "broken_advisor": 73,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5043,
+      "jobs": 486,
+      "path_s": 4.434,
+      "broken_advisor": 73,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5044,
+      "jobs": 509,
+      "path_s": 4.382,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5045,
+      "jobs": 478,
+      "path_s": 4.41,
+      "broken_advisor": 72,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5046,
+      "jobs": 474,
+      "path_s": 4.382,
+      "broken_advisor": 63,
+      "broken_pravex": 52,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5047,
+      "jobs": 496,
+      "path_s": 4.404,
+      "broken_advisor": 63,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5048,
+      "jobs": 511,
+      "path_s": 4.444,
+      "broken_advisor": 83,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5049,
+      "jobs": 508,
+      "path_s": 4.458,
+      "broken_advisor": 75,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5050,
+      "jobs": 521,
+      "path_s": 4.445,
+      "broken_advisor": 89,
+      "broken_pravex": 80,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5051,
+      "jobs": 513,
+      "path_s": 4.466,
+      "broken_advisor": 77,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5052,
+      "jobs": 500,
+      "path_s": 4.406,
+      "broken_advisor": 78,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5053,
+      "jobs": 517,
+      "path_s": 4.388,
+      "broken_advisor": 76,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5054,
+      "jobs": 520,
+      "path_s": 4.42,
+      "broken_advisor": 75,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5055,
+      "jobs": 515,
+      "path_s": 4.436,
+      "broken_advisor": 77,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5056,
+      "jobs": 509,
+      "path_s": 4.505,
+      "broken_advisor": 67,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5057,
+      "jobs": 507,
+      "path_s": 4.466,
+      "broken_advisor": 62,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5058,
+      "jobs": 521,
+      "path_s": 4.409,
+      "broken_advisor": 82,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5059,
+      "jobs": 476,
+      "path_s": 4.446,
+      "broken_advisor": 87,
+      "broken_pravex": 84,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5060,
+      "jobs": 495,
+      "path_s": 4.489,
+      "broken_advisor": 65,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5061,
+      "jobs": 515,
+      "path_s": 4.421,
+      "broken_advisor": 80,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5062,
+      "jobs": 498,
+      "path_s": 4.468,
+      "broken_advisor": 73,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5063,
+      "jobs": 509,
+      "path_s": 4.422,
+      "broken_advisor": 73,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5064,
+      "jobs": 520,
+      "path_s": 4.424,
+      "broken_advisor": 77,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5065,
+      "jobs": 493,
+      "path_s": 4.431,
+      "broken_advisor": 86,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5066,
+      "jobs": 494,
+      "path_s": 4.441,
+      "broken_advisor": 69,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5067,
+      "jobs": 494,
+      "path_s": 4.468,
+      "broken_advisor": 63,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5068,
+      "jobs": 499,
+      "path_s": 4.51,
+      "broken_advisor": 87,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5069,
+      "jobs": 525,
+      "path_s": 4.443,
+      "broken_advisor": 86,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5070,
+      "jobs": 499,
+      "path_s": 4.457,
+      "broken_advisor": 73,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5071,
+      "jobs": 524,
+      "path_s": 4.461,
+      "broken_advisor": 88,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5072,
+      "jobs": 536,
+      "path_s": 4.531,
+      "broken_advisor": 77,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5073,
+      "jobs": 488,
+      "path_s": 4.491,
+      "broken_advisor": 59,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5074,
+      "jobs": 487,
+      "path_s": 4.431,
+      "broken_advisor": 85,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5075,
+      "jobs": 499,
+      "path_s": 4.45,
+      "broken_advisor": 73,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5076,
+      "jobs": 496,
+      "path_s": 4.379,
+      "broken_advisor": 80,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5077,
+      "jobs": 509,
+      "path_s": 4.385,
+      "broken_advisor": 71,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5078,
+      "jobs": 502,
+      "path_s": 4.463,
+      "broken_advisor": 64,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5079,
+      "jobs": 512,
+      "path_s": 4.413,
+      "broken_advisor": 70,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5080,
+      "jobs": 508,
+      "path_s": 4.436,
+      "broken_advisor": 64,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5081,
+      "jobs": 523,
+      "path_s": 4.454,
+      "broken_advisor": 83,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5082,
+      "jobs": 511,
+      "path_s": 4.421,
+      "broken_advisor": 76,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5083,
+      "jobs": 498,
+      "path_s": 4.434,
+      "broken_advisor": 77,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5084,
+      "jobs": 521,
+      "path_s": 4.441,
+      "broken_advisor": 90,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5085,
+      "jobs": 519,
+      "path_s": 4.42,
+      "broken_advisor": 75,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5086,
+      "jobs": 502,
+      "path_s": 4.426,
+      "broken_advisor": 77,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5087,
+      "jobs": 510,
+      "path_s": 4.458,
+      "broken_advisor": 82,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5088,
+      "jobs": 482,
+      "path_s": 4.409,
+      "broken_advisor": 75,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5089,
+      "jobs": 509,
+      "path_s": 4.427,
+      "broken_advisor": 81,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5090,
+      "jobs": 486,
+      "path_s": 4.453,
+      "broken_advisor": 81,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5091,
+      "jobs": 503,
+      "path_s": 4.438,
+      "broken_advisor": 65,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5092,
+      "jobs": 506,
+      "path_s": 4.543,
+      "broken_advisor": 74,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5093,
+      "jobs": 514,
+      "path_s": 4.472,
+      "broken_advisor": 74,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5094,
+      "jobs": 497,
+      "path_s": 4.464,
+      "broken_advisor": 71,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5095,
+      "jobs": 484,
+      "path_s": 4.443,
+      "broken_advisor": 88,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5096,
+      "jobs": 518,
+      "path_s": 4.426,
+      "broken_advisor": 90,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5097,
+      "jobs": 489,
+      "path_s": 4.456,
+      "broken_advisor": 63,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5098,
+      "jobs": 483,
+      "path_s": 4.436,
+      "broken_advisor": 66,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5099,
+      "jobs": 502,
+      "path_s": 4.417,
+      "broken_advisor": 79,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5100,
+      "jobs": 521,
+      "path_s": 4.5,
+      "broken_advisor": 77,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5101,
+      "jobs": 497,
+      "path_s": 4.421,
+      "broken_advisor": 77,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5102,
+      "jobs": 509,
+      "path_s": 4.433,
+      "broken_advisor": 57,
+      "broken_pravex": 49,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5103,
+      "jobs": 503,
+      "path_s": 4.434,
+      "broken_advisor": 77,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5104,
+      "jobs": 476,
+      "path_s": 4.39,
+      "broken_advisor": 62,
+      "broken_pravex": 54,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5105,
+      "jobs": 495,
+      "path_s": 4.413,
+      "broken_advisor": 77,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5106,
+      "jobs": 499,
+      "path_s": 4.555,
+      "broken_advisor": 65,
+      "broken_pravex": 53,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5107,
+      "jobs": 522,
+      "path_s": 4.458,
+      "broken_advisor": 81,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5108,
+      "jobs": 508,
+      "path_s": 4.488,
+      "broken_advisor": 85,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5109,
+      "jobs": 509,
+      "path_s": 4.454,
+      "broken_advisor": 76,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5110,
+      "jobs": 510,
+      "path_s": 4.584,
+      "broken_advisor": 71,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5111,
+      "jobs": 495,
+      "path_s": 4.46,
+      "broken_advisor": 69,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5112,
+      "jobs": 493,
+      "path_s": 4.454,
+      "broken_advisor": 73,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5113,
+      "jobs": 508,
+      "path_s": 4.469,
+      "broken_advisor": 91,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5114,
+      "jobs": 509,
+      "path_s": 4.425,
+      "broken_advisor": 68,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5115,
+      "jobs": 517,
+      "path_s": 4.486,
+      "broken_advisor": 80,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5116,
+      "jobs": 481,
+      "path_s": 4.478,
+      "broken_advisor": 78,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5117,
+      "jobs": 498,
+      "path_s": 4.425,
+      "broken_advisor": 73,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5118,
+      "jobs": 510,
+      "path_s": 4.432,
+      "broken_advisor": 82,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5119,
+      "jobs": 493,
+      "path_s": 4.458,
+      "broken_advisor": 82,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5120,
+      "jobs": 497,
+      "path_s": 4.409,
+      "broken_advisor": 77,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5121,
+      "jobs": 507,
+      "path_s": 4.446,
+      "broken_advisor": 74,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5122,
+      "jobs": 507,
+      "path_s": 4.496,
+      "broken_advisor": 78,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5123,
+      "jobs": 481,
+      "path_s": 4.427,
+      "broken_advisor": 66,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5124,
+      "jobs": 512,
+      "path_s": 4.425,
+      "broken_advisor": 81,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5125,
+      "jobs": 524,
+      "path_s": 4.424,
+      "broken_advisor": 87,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5126,
+      "jobs": 486,
+      "path_s": 4.414,
+      "broken_advisor": 61,
+      "broken_pravex": 56,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5127,
+      "jobs": 488,
+      "path_s": 4.425,
+      "broken_advisor": 85,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5128,
+      "jobs": 483,
+      "path_s": 4.452,
+      "broken_advisor": 59,
+      "broken_pravex": 54,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5129,
+      "jobs": 510,
+      "path_s": 4.447,
+      "broken_advisor": 73,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5130,
+      "jobs": 507,
+      "path_s": 4.485,
+      "broken_advisor": 69,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5131,
+      "jobs": 486,
+      "path_s": 4.416,
+      "broken_advisor": 55,
+      "broken_pravex": 50,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5132,
+      "jobs": 512,
+      "path_s": 4.434,
+      "broken_advisor": 74,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5133,
+      "jobs": 503,
+      "path_s": 4.452,
+      "broken_advisor": 75,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5134,
+      "jobs": 492,
+      "path_s": 4.415,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5135,
+      "jobs": 488,
+      "path_s": 4.468,
+      "broken_advisor": 83,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5136,
+      "jobs": 505,
+      "path_s": 4.436,
+      "broken_advisor": 78,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5137,
+      "jobs": 503,
+      "path_s": 4.453,
+      "broken_advisor": 84,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5138,
+      "jobs": 489,
+      "path_s": 4.53,
+      "broken_advisor": 69,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5139,
+      "jobs": 522,
+      "path_s": 4.435,
+      "broken_advisor": 70,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5140,
+      "jobs": 509,
+      "path_s": 4.432,
+      "broken_advisor": 73,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5141,
+      "jobs": 486,
+      "path_s": 4.387,
+      "broken_advisor": 84,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5142,
+      "jobs": 511,
+      "path_s": 4.394,
+      "broken_advisor": 79,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5143,
+      "jobs": 469,
+      "path_s": 4.417,
+      "broken_advisor": 71,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5144,
+      "jobs": 497,
+      "path_s": 4.411,
+      "broken_advisor": 70,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5145,
+      "jobs": 502,
+      "path_s": 4.469,
+      "broken_advisor": 74,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5146,
+      "jobs": 502,
+      "path_s": 4.409,
+      "broken_advisor": 73,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5147,
+      "jobs": 497,
+      "path_s": 4.417,
+      "broken_advisor": 77,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5148,
+      "jobs": 490,
+      "path_s": 4.451,
+      "broken_advisor": 67,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5149,
+      "jobs": 485,
+      "path_s": 4.415,
+      "broken_advisor": 71,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5150,
+      "jobs": 494,
+      "path_s": 4.417,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5151,
+      "jobs": 508,
+      "path_s": 4.429,
+      "broken_advisor": 87,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5152,
+      "jobs": 494,
+      "path_s": 4.415,
+      "broken_advisor": 72,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5153,
+      "jobs": 493,
+      "path_s": 4.434,
+      "broken_advisor": 65,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5154,
+      "jobs": 504,
+      "path_s": 4.403,
+      "broken_advisor": 75,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5155,
+      "jobs": 509,
+      "path_s": 4.449,
+      "broken_advisor": 96,
+      "broken_pravex": 87,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5156,
+      "jobs": 518,
+      "path_s": 4.444,
+      "broken_advisor": 88,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5157,
+      "jobs": 523,
+      "path_s": 4.43,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5158,
+      "jobs": 498,
+      "path_s": 4.423,
+      "broken_advisor": 83,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5159,
+      "jobs": 508,
+      "path_s": 4.437,
+      "broken_advisor": 84,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5160,
+      "jobs": 503,
+      "path_s": 4.443,
+      "broken_advisor": 78,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5161,
+      "jobs": 508,
+      "path_s": 4.385,
+      "broken_advisor": 82,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5162,
+      "jobs": 491,
+      "path_s": 4.416,
+      "broken_advisor": 72,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5163,
+      "jobs": 511,
+      "path_s": 4.475,
+      "broken_advisor": 82,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5164,
+      "jobs": 507,
+      "path_s": 4.42,
+      "broken_advisor": 81,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5165,
+      "jobs": 496,
+      "path_s": 4.42,
+      "broken_advisor": 64,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5166,
+      "jobs": 512,
+      "path_s": 4.429,
+      "broken_advisor": 67,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5167,
+      "jobs": 471,
+      "path_s": 4.431,
+      "broken_advisor": 71,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5168,
+      "jobs": 506,
+      "path_s": 4.44,
+      "broken_advisor": 72,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5169,
+      "jobs": 507,
+      "path_s": 4.43,
+      "broken_advisor": 73,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5170,
+      "jobs": 525,
+      "path_s": 4.417,
+      "broken_advisor": 85,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5171,
+      "jobs": 497,
+      "path_s": 4.473,
+      "broken_advisor": 64,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5172,
+      "jobs": 487,
+      "path_s": 4.425,
+      "broken_advisor": 82,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5173,
+      "jobs": 475,
+      "path_s": 4.387,
+      "broken_advisor": 75,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5174,
+      "jobs": 530,
+      "path_s": 4.442,
+      "broken_advisor": 99,
+      "broken_pravex": 90,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5175,
+      "jobs": 496,
+      "path_s": 4.421,
+      "broken_advisor": 91,
+      "broken_pravex": 86,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5176,
+      "jobs": 505,
+      "path_s": 4.419,
+      "broken_advisor": 75,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5177,
+      "jobs": 512,
+      "path_s": 4.449,
+      "broken_advisor": 75,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5178,
+      "jobs": 498,
+      "path_s": 4.477,
+      "broken_advisor": 76,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5179,
+      "jobs": 497,
+      "path_s": 4.448,
+      "broken_advisor": 71,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5180,
+      "jobs": 525,
+      "path_s": 4.435,
+      "broken_advisor": 66,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5181,
+      "jobs": 508,
+      "path_s": 4.418,
+      "broken_advisor": 76,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5182,
+      "jobs": 517,
+      "path_s": 4.418,
+      "broken_advisor": 76,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5183,
+      "jobs": 516,
+      "path_s": 4.423,
+      "broken_advisor": 90,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5184,
+      "jobs": 514,
+      "path_s": 4.441,
+      "broken_advisor": 78,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5185,
+      "jobs": 492,
+      "path_s": 4.433,
+      "broken_advisor": 60,
+      "broken_pravex": 51,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5186,
+      "jobs": 489,
+      "path_s": 4.457,
+      "broken_advisor": 72,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5187,
+      "jobs": 511,
+      "path_s": 4.478,
+      "broken_advisor": 90,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5188,
+      "jobs": 487,
+      "path_s": 4.433,
+      "broken_advisor": 59,
+      "broken_pravex": 52,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5189,
+      "jobs": 498,
+      "path_s": 4.435,
+      "broken_advisor": 70,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5190,
+      "jobs": 482,
+      "path_s": 4.435,
+      "broken_advisor": 77,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5191,
+      "jobs": 497,
+      "path_s": 4.41,
+      "broken_advisor": 82,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5192,
+      "jobs": 495,
+      "path_s": 4.435,
+      "broken_advisor": 65,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5193,
+      "jobs": 499,
+      "path_s": 4.451,
+      "broken_advisor": 76,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5194,
+      "jobs": 507,
+      "path_s": 4.423,
+      "broken_advisor": 88,
+      "broken_pravex": 84,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5195,
+      "jobs": 515,
+      "path_s": 4.423,
+      "broken_advisor": 76,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5196,
+      "jobs": 511,
+      "path_s": 4.414,
+      "broken_advisor": 82,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5197,
+      "jobs": 477,
+      "path_s": 4.434,
+      "broken_advisor": 71,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5198,
+      "jobs": 506,
+      "path_s": 4.422,
+      "broken_advisor": 76,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5199,
+      "jobs": 498,
+      "path_s": 4.433,
+      "broken_advisor": 87,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5200,
+      "jobs": 490,
+      "path_s": 4.416,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5201,
+      "jobs": 489,
+      "path_s": 4.406,
+      "broken_advisor": 75,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5202,
+      "jobs": 511,
+      "path_s": 4.403,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5203,
+      "jobs": 487,
+      "path_s": 4.425,
+      "broken_advisor": 57,
+      "broken_pravex": 50,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5204,
+      "jobs": 529,
+      "path_s": 4.434,
+      "broken_advisor": 81,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5205,
+      "jobs": 503,
+      "path_s": 4.461,
+      "broken_advisor": 78,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5206,
+      "jobs": 488,
+      "path_s": 4.417,
+      "broken_advisor": 81,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5207,
+      "jobs": 520,
+      "path_s": 4.412,
+      "broken_advisor": 86,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5208,
+      "jobs": 489,
+      "path_s": 4.42,
+      "broken_advisor": 76,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5209,
+      "jobs": 494,
+      "path_s": 4.441,
+      "broken_advisor": 89,
+      "broken_pravex": 84,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5210,
+      "jobs": 503,
+      "path_s": 4.418,
+      "broken_advisor": 74,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5211,
+      "jobs": 501,
+      "path_s": 4.41,
+      "broken_advisor": 82,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5212,
+      "jobs": 500,
+      "path_s": 4.418,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5213,
+      "jobs": 485,
+      "path_s": 4.465,
+      "broken_advisor": 72,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5214,
+      "jobs": 519,
+      "path_s": 4.422,
+      "broken_advisor": 72,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5215,
+      "jobs": 513,
+      "path_s": 4.43,
+      "broken_advisor": 78,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5216,
+      "jobs": 514,
+      "path_s": 4.429,
+      "broken_advisor": 73,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5217,
+      "jobs": 497,
+      "path_s": 4.417,
+      "broken_advisor": 85,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5218,
+      "jobs": 502,
+      "path_s": 4.438,
+      "broken_advisor": 79,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5219,
+      "jobs": 488,
+      "path_s": 4.433,
+      "broken_advisor": 86,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5220,
+      "jobs": 495,
+      "path_s": 4.461,
+      "broken_advisor": 61,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5221,
+      "jobs": 513,
+      "path_s": 4.437,
+      "broken_advisor": 73,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5222,
+      "jobs": 492,
+      "path_s": 4.433,
+      "broken_advisor": 59,
+      "broken_pravex": 52,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5223,
+      "jobs": 496,
+      "path_s": 4.44,
+      "broken_advisor": 73,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5224,
+      "jobs": 510,
+      "path_s": 4.455,
+      "broken_advisor": 94,
+      "broken_pravex": 88,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5225,
+      "jobs": 499,
+      "path_s": 4.461,
+      "broken_advisor": 67,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5226,
+      "jobs": 487,
+      "path_s": 4.395,
+      "broken_advisor": 75,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5227,
+      "jobs": 503,
+      "path_s": 4.414,
+      "broken_advisor": 63,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5228,
+      "jobs": 499,
+      "path_s": 4.438,
+      "broken_advisor": 71,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5229,
+      "jobs": 503,
+      "path_s": 4.443,
+      "broken_advisor": 63,
+      "broken_pravex": 55,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5230,
+      "jobs": 498,
+      "path_s": 4.437,
+      "broken_advisor": 79,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5231,
+      "jobs": 518,
+      "path_s": 4.422,
+      "broken_advisor": 72,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5232,
+      "jobs": 514,
+      "path_s": 4.399,
+      "broken_advisor": 79,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5233,
+      "jobs": 496,
+      "path_s": 4.449,
+      "broken_advisor": 80,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5234,
+      "jobs": 503,
+      "path_s": 4.432,
+      "broken_advisor": 71,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5235,
+      "jobs": 493,
+      "path_s": 4.411,
+      "broken_advisor": 64,
+      "broken_pravex": 56,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5236,
+      "jobs": 481,
+      "path_s": 4.438,
+      "broken_advisor": 75,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5237,
+      "jobs": 519,
+      "path_s": 4.436,
+      "broken_advisor": 83,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5238,
+      "jobs": 486,
+      "path_s": 4.446,
+      "broken_advisor": 74,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5239,
+      "jobs": 493,
+      "path_s": 4.443,
+      "broken_advisor": 72,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5240,
+      "jobs": 497,
+      "path_s": 4.426,
+      "broken_advisor": 75,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5241,
+      "jobs": 482,
+      "path_s": 4.425,
+      "broken_advisor": 66,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5242,
+      "jobs": 504,
+      "path_s": 4.441,
+      "broken_advisor": 78,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5243,
+      "jobs": 488,
+      "path_s": 4.444,
+      "broken_advisor": 76,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5244,
+      "jobs": 496,
+      "path_s": 4.42,
+      "broken_advisor": 61,
+      "broken_pravex": 51,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5245,
+      "jobs": 495,
+      "path_s": 4.423,
+      "broken_advisor": 79,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5246,
+      "jobs": 516,
+      "path_s": 4.465,
+      "broken_advisor": 71,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5247,
+      "jobs": 504,
+      "path_s": 4.412,
+      "broken_advisor": 76,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5248,
+      "jobs": 501,
+      "path_s": 4.424,
+      "broken_advisor": 78,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5249,
+      "jobs": 496,
+      "path_s": 4.421,
+      "broken_advisor": 82,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5250,
+      "jobs": 489,
+      "path_s": 4.417,
+      "broken_advisor": 68,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5251,
+      "jobs": 523,
+      "path_s": 4.417,
+      "broken_advisor": 85,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5252,
+      "jobs": 491,
+      "path_s": 4.509,
+      "broken_advisor": 80,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5253,
+      "jobs": 516,
+      "path_s": 4.454,
+      "broken_advisor": 84,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5254,
+      "jobs": 509,
+      "path_s": 4.495,
+      "broken_advisor": 65,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5255,
+      "jobs": 508,
+      "path_s": 4.422,
+      "broken_advisor": 70,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5256,
+      "jobs": 512,
+      "path_s": 4.409,
+      "broken_advisor": 81,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5257,
+      "jobs": 503,
+      "path_s": 4.448,
+      "broken_advisor": 76,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5258,
+      "jobs": 494,
+      "path_s": 4.401,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5259,
+      "jobs": 507,
+      "path_s": 4.431,
+      "broken_advisor": 72,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5260,
+      "jobs": 482,
+      "path_s": 4.478,
+      "broken_advisor": 66,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5261,
+      "jobs": 492,
+      "path_s": 4.451,
+      "broken_advisor": 75,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5262,
+      "jobs": 500,
+      "path_s": 4.455,
+      "broken_advisor": 62,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5263,
+      "jobs": 485,
+      "path_s": 4.422,
+      "broken_advisor": 81,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5264,
+      "jobs": 509,
+      "path_s": 4.428,
+      "broken_advisor": 86,
+      "broken_pravex": 80,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5265,
+      "jobs": 520,
+      "path_s": 4.416,
+      "broken_advisor": 75,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5266,
+      "jobs": 515,
+      "path_s": 4.434,
+      "broken_advisor": 67,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5267,
+      "jobs": 513,
+      "path_s": 4.419,
+      "broken_advisor": 75,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5268,
+      "jobs": 502,
+      "path_s": 4.492,
+      "broken_advisor": 77,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5269,
+      "jobs": 512,
+      "path_s": 4.415,
+      "broken_advisor": 75,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5270,
+      "jobs": 487,
+      "path_s": 4.446,
+      "broken_advisor": 72,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5271,
+      "jobs": 508,
+      "path_s": 4.426,
+      "broken_advisor": 60,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5272,
+      "jobs": 493,
+      "path_s": 4.419,
+      "broken_advisor": 80,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5273,
+      "jobs": 502,
+      "path_s": 4.418,
+      "broken_advisor": 66,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5274,
+      "jobs": 497,
+      "path_s": 4.43,
+      "broken_advisor": 84,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5275,
+      "jobs": 485,
+      "path_s": 4.446,
+      "broken_advisor": 85,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5276,
+      "jobs": 494,
+      "path_s": 4.459,
+      "broken_advisor": 75,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5277,
+      "jobs": 506,
+      "path_s": 4.427,
+      "broken_advisor": 75,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5278,
+      "jobs": 507,
+      "path_s": 4.419,
+      "broken_advisor": 78,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5279,
+      "jobs": 496,
+      "path_s": 4.432,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5280,
+      "jobs": 488,
+      "path_s": 4.426,
+      "broken_advisor": 67,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5281,
+      "jobs": 486,
+      "path_s": 4.431,
+      "broken_advisor": 63,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5282,
+      "jobs": 486,
+      "path_s": 4.423,
+      "broken_advisor": 83,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5283,
+      "jobs": 511,
+      "path_s": 4.431,
+      "broken_advisor": 70,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5284,
+      "jobs": 478,
+      "path_s": 4.445,
+      "broken_advisor": 65,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5285,
+      "jobs": 496,
+      "path_s": 4.433,
+      "broken_advisor": 77,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5286,
+      "jobs": 521,
+      "path_s": 4.444,
+      "broken_advisor": 76,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5287,
+      "jobs": 487,
+      "path_s": 4.418,
+      "broken_advisor": 71,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5288,
+      "jobs": 499,
+      "path_s": 4.431,
+      "broken_advisor": 76,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5289,
+      "jobs": 537,
+      "path_s": 4.444,
+      "broken_advisor": 86,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5290,
+      "jobs": 518,
+      "path_s": 4.423,
+      "broken_advisor": 79,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5291,
+      "jobs": 506,
+      "path_s": 4.44,
+      "broken_advisor": 83,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5292,
+      "jobs": 513,
+      "path_s": 4.424,
+      "broken_advisor": 78,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5293,
+      "jobs": 517,
+      "path_s": 4.417,
+      "broken_advisor": 82,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5294,
+      "jobs": 506,
+      "path_s": 4.493,
+      "broken_advisor": 61,
+      "broken_pravex": 54,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5295,
+      "jobs": 516,
+      "path_s": 4.47,
+      "broken_advisor": 81,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5296,
+      "jobs": 509,
+      "path_s": 4.449,
+      "broken_advisor": 81,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5297,
+      "jobs": 501,
+      "path_s": 4.454,
+      "broken_advisor": 71,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5298,
+      "jobs": 510,
+      "path_s": 4.441,
+      "broken_advisor": 98,
+      "broken_pravex": 94,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5299,
+      "jobs": 500,
+      "path_s": 4.442,
+      "broken_advisor": 82,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5300,
+      "jobs": 515,
+      "path_s": 4.448,
+      "broken_advisor": 84,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5301,
+      "jobs": 522,
+      "path_s": 4.411,
+      "broken_advisor": 84,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5302,
+      "jobs": 512,
+      "path_s": 4.429,
+      "broken_advisor": 83,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5303,
+      "jobs": 492,
+      "path_s": 4.419,
+      "broken_advisor": 78,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5304,
+      "jobs": 508,
+      "path_s": 4.447,
+      "broken_advisor": 65,
+      "broken_pravex": 65,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5305,
+      "jobs": 487,
+      "path_s": 4.434,
+      "broken_advisor": 70,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5306,
+      "jobs": 496,
+      "path_s": 4.465,
+      "broken_advisor": 79,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5307,
+      "jobs": 521,
+      "path_s": 4.381,
+      "broken_advisor": 87,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5308,
+      "jobs": 497,
+      "path_s": 4.471,
+      "broken_advisor": 72,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5309,
+      "jobs": 511,
+      "path_s": 4.415,
+      "broken_advisor": 72,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5310,
+      "jobs": 513,
+      "path_s": 4.441,
+      "broken_advisor": 74,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5311,
+      "jobs": 494,
+      "path_s": 4.453,
+      "broken_advisor": 80,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5312,
+      "jobs": 490,
+      "path_s": 4.433,
+      "broken_advisor": 79,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5313,
+      "jobs": 510,
+      "path_s": 4.435,
+      "broken_advisor": 79,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5314,
+      "jobs": 480,
+      "path_s": 4.522,
+      "broken_advisor": 74,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5315,
+      "jobs": 508,
+      "path_s": 4.389,
+      "broken_advisor": 77,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5316,
+      "jobs": 487,
+      "path_s": 4.418,
+      "broken_advisor": 78,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5317,
+      "jobs": 501,
+      "path_s": 4.423,
+      "broken_advisor": 65,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5318,
+      "jobs": 497,
+      "path_s": 4.482,
+      "broken_advisor": 77,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5319,
+      "jobs": 509,
+      "path_s": 4.475,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5320,
+      "jobs": 496,
+      "path_s": 4.388,
+      "broken_advisor": 71,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5321,
+      "jobs": 516,
+      "path_s": 4.416,
+      "broken_advisor": 84,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5322,
+      "jobs": 477,
+      "path_s": 4.42,
+      "broken_advisor": 61,
+      "broken_pravex": 53,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5323,
+      "jobs": 495,
+      "path_s": 4.418,
+      "broken_advisor": 80,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5324,
+      "jobs": 486,
+      "path_s": 4.439,
+      "broken_advisor": 81,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5325,
+      "jobs": 487,
+      "path_s": 4.437,
+      "broken_advisor": 63,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5326,
+      "jobs": 495,
+      "path_s": 4.512,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5327,
+      "jobs": 489,
+      "path_s": 4.454,
+      "broken_advisor": 70,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5328,
+      "jobs": 518,
+      "path_s": 4.419,
+      "broken_advisor": 73,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5329,
+      "jobs": 493,
+      "path_s": 4.396,
+      "broken_advisor": 79,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5330,
+      "jobs": 495,
+      "path_s": 4.427,
+      "broken_advisor": 70,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5331,
+      "jobs": 492,
+      "path_s": 4.446,
+      "broken_advisor": 69,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5332,
+      "jobs": 531,
+      "path_s": 4.451,
+      "broken_advisor": 82,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5333,
+      "jobs": 490,
+      "path_s": 4.391,
+      "broken_advisor": 73,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5334,
+      "jobs": 534,
+      "path_s": 4.418,
+      "broken_advisor": 82,
+      "broken_pravex": 81,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5335,
+      "jobs": 524,
+      "path_s": 4.424,
+      "broken_advisor": 90,
+      "broken_pravex": 82,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5336,
+      "jobs": 513,
+      "path_s": 4.464,
+      "broken_advisor": 75,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5337,
+      "jobs": 483,
+      "path_s": 4.466,
+      "broken_advisor": 74,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5338,
+      "jobs": 493,
+      "path_s": 4.414,
+      "broken_advisor": 68,
+      "broken_pravex": 55,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5339,
+      "jobs": 501,
+      "path_s": 4.416,
+      "broken_advisor": 88,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5340,
+      "jobs": 509,
+      "path_s": 4.389,
+      "broken_advisor": 68,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5341,
+      "jobs": 499,
+      "path_s": 4.435,
+      "broken_advisor": 83,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5342,
+      "jobs": 509,
+      "path_s": 4.417,
+      "broken_advisor": 86,
+      "broken_pravex": 84,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5343,
+      "jobs": 509,
+      "path_s": 4.425,
+      "broken_advisor": 78,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5344,
+      "jobs": 517,
+      "path_s": 4.423,
+      "broken_advisor": 80,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5345,
+      "jobs": 519,
+      "path_s": 4.417,
+      "broken_advisor": 65,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5346,
+      "jobs": 499,
+      "path_s": 4.465,
+      "broken_advisor": 83,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5347,
+      "jobs": 517,
+      "path_s": 4.436,
+      "broken_advisor": 86,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5348,
+      "jobs": 499,
+      "path_s": 4.421,
+      "broken_advisor": 74,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5349,
+      "jobs": 499,
+      "path_s": 4.435,
+      "broken_advisor": 69,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5350,
+      "jobs": 489,
+      "path_s": 4.392,
+      "broken_advisor": 67,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5351,
+      "jobs": 530,
+      "path_s": 4.421,
+      "broken_advisor": 83,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5352,
+      "jobs": 485,
+      "path_s": 4.426,
+      "broken_advisor": 62,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5353,
+      "jobs": 489,
+      "path_s": 4.427,
+      "broken_advisor": 70,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5354,
+      "jobs": 511,
+      "path_s": 4.418,
+      "broken_advisor": 64,
+      "broken_pravex": 56,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5355,
+      "jobs": 508,
+      "path_s": 4.406,
+      "broken_advisor": 81,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5356,
+      "jobs": 510,
+      "path_s": 4.445,
+      "broken_advisor": 77,
+      "broken_pravex": 68,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5357,
+      "jobs": 514,
+      "path_s": 4.405,
+      "broken_advisor": 72,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5358,
+      "jobs": 498,
+      "path_s": 4.423,
+      "broken_advisor": 71,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5359,
+      "jobs": 486,
+      "path_s": 4.431,
+      "broken_advisor": 63,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5360,
+      "jobs": 485,
+      "path_s": 4.41,
+      "broken_advisor": 63,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5361,
+      "jobs": 505,
+      "path_s": 4.415,
+      "broken_advisor": 93,
+      "broken_pravex": 88,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5362,
+      "jobs": 517,
+      "path_s": 4.456,
+      "broken_advisor": 72,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5363,
+      "jobs": 481,
+      "path_s": 4.412,
+      "broken_advisor": 72,
+      "broken_pravex": 67,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5364,
+      "jobs": 501,
+      "path_s": 4.431,
+      "broken_advisor": 60,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5365,
+      "jobs": 507,
+      "path_s": 4.423,
+      "broken_advisor": 81,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5366,
+      "jobs": 503,
+      "path_s": 4.451,
+      "broken_advisor": 87,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5367,
+      "jobs": 482,
+      "path_s": 4.425,
+      "broken_advisor": 70,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5368,
+      "jobs": 507,
+      "path_s": 4.577,
+      "broken_advisor": 62,
+      "broken_pravex": 55,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5369,
+      "jobs": 496,
+      "path_s": 4.431,
+      "broken_advisor": 80,
+      "broken_pravex": 74,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5370,
+      "jobs": 508,
+      "path_s": 4.49,
+      "broken_advisor": 78,
+      "broken_pravex": 76,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5371,
+      "jobs": 509,
+      "path_s": 4.416,
+      "broken_advisor": 84,
+      "broken_pravex": 79,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5372,
+      "jobs": 511,
+      "path_s": 4.435,
+      "broken_advisor": 79,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5373,
+      "jobs": 509,
+      "path_s": 4.42,
+      "broken_advisor": 69,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5374,
+      "jobs": 501,
+      "path_s": 4.432,
+      "broken_advisor": 77,
+      "broken_pravex": 62,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5375,
+      "jobs": 475,
+      "path_s": 4.44,
+      "broken_advisor": 69,
+      "broken_pravex": 60,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5376,
+      "jobs": 484,
+      "path_s": 4.419,
+      "broken_advisor": 59,
+      "broken_pravex": 51,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5377,
+      "jobs": 480,
+      "path_s": 4.419,
+      "broken_advisor": 67,
+      "broken_pravex": 66,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5378,
+      "jobs": 505,
+      "path_s": 4.471,
+      "broken_advisor": 65,
+      "broken_pravex": 54,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5379,
+      "jobs": 500,
+      "path_s": 4.432,
+      "broken_advisor": 73,
+      "broken_pravex": 64,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5380,
+      "jobs": 504,
+      "path_s": 4.431,
+      "broken_advisor": 83,
+      "broken_pravex": 77,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5381,
+      "jobs": 490,
+      "path_s": 4.431,
+      "broken_advisor": 80,
+      "broken_pravex": 75,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5382,
+      "jobs": 492,
+      "path_s": 4.473,
+      "broken_advisor": 69,
+      "broken_pravex": 59,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5383,
+      "jobs": 511,
+      "path_s": 4.392,
+      "broken_advisor": 72,
+      "broken_pravex": 63,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5384,
+      "jobs": 494,
+      "path_s": 4.445,
+      "broken_advisor": 68,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5385,
+      "jobs": 520,
+      "path_s": 4.423,
+      "broken_advisor": 89,
+      "broken_pravex": 83,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5386,
+      "jobs": 500,
+      "path_s": 4.426,
+      "broken_advisor": 76,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5387,
+      "jobs": 495,
+      "path_s": 4.416,
+      "broken_advisor": 81,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5388,
+      "jobs": 510,
+      "path_s": 4.413,
+      "broken_advisor": 79,
+      "broken_pravex": 73,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5389,
+      "jobs": 483,
+      "path_s": 4.42,
+      "broken_advisor": 79,
+      "broken_pravex": 72,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5390,
+      "jobs": 515,
+      "path_s": 4.425,
+      "broken_advisor": 80,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5391,
+      "jobs": 477,
+      "path_s": 4.397,
+      "broken_advisor": 66,
+      "broken_pravex": 61,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5392,
+      "jobs": 510,
+      "path_s": 4.426,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5393,
+      "jobs": 495,
+      "path_s": 4.437,
+      "broken_advisor": 63,
+      "broken_pravex": 57,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5394,
+      "jobs": 499,
+      "path_s": 4.485,
+      "broken_advisor": 94,
+      "broken_pravex": 91,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5395,
+      "jobs": 510,
+      "path_s": 4.421,
+      "broken_advisor": 75,
+      "broken_pravex": 69,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5396,
+      "jobs": 503,
+      "path_s": 4.435,
+      "broken_advisor": 74,
+      "broken_pravex": 70,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5397,
+      "jobs": 547,
+      "path_s": 4.453,
+      "broken_advisor": 83,
+      "broken_pravex": 78,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5398,
+      "jobs": 528,
+      "path_s": 4.47,
+      "broken_advisor": 76,
+      "broken_pravex": 71,
+      "verified": true,
+      "oracle_ok": true
+    },
+    {
+      "seed": 5399,
+      "jobs": 491,
+      "path_s": 4.424,
+      "broken_advisor": 65,
+      "broken_pravex": 58,
+      "verified": true,
+      "oracle_ok": true
+    }
+  ]
+}

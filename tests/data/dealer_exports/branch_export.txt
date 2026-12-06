@@ -1,0 +1,8 @@
+Café Motors – open work 04-Dec-2026
+RO Nbr|Make/Model|Op Description|Skill Code|Flat Rate|Promise Date|Cust Waiting
+55012|VW Polo|Timing belt replacement|MECH|3.2|04-Dec-2026 17:00|N
+55013|Skoda Octavia|DSG clutch fault|TRANS|2.0|04-Dec-2026 16:30|N
+55014|VW Taigun|Infotainment reset|ELEC|0.4|04-Dec-2026 11:00|Y
+55015|VW Virtus|Brake fluid change|MECH|0.6|04-Dec-2026 12:00|Y
+55015|VW Virtus|Brake fluid change|MECH|0.6|04-Dec-2026 12:00|Y
+Total ROs: 4

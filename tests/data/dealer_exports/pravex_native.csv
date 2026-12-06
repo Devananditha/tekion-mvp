@@ -1,0 +1,6 @@
+ro_id,vin,promise_min,priority,duration_min,skill
+RO-1,V1,720,3,60,brakes
+RO-2,V2,900,1,45,general
+RO-3,V3,1020,2,sixty,general
+RO-4,V4,,1,30,general
+RO-5,V5,1080,1,90,electrical

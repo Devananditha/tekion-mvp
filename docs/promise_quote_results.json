@@ -1,0 +1,677 @@
+{
+  "summary": {
+    "days": 40,
+    "vehicles": 3444,
+    "like_for_like_both_same_day": {
+      "vehicles": 2376,
+      "kept_habit_pct": 82.1,
+      "kept_quote90_pct": 96.7,
+      "kept_quote80_pct": 94.3,
+      "kept_quote95_pct": 98.1,
+      "quote90_minus_habit_minutes_median": 0.0,
+      "quote90_earlier_than_habit_pct": 47.2,
+      "kept_quote90_ci95": [
+        96.5,
+        96.9
+      ],
+      "kept_habit_ci95": [
+        77.2,
+        87.1
+      ]
+    },
+    "habit_promised_today_but_no_room": 204,
+    "quote_sold_same_day_that_habit_sent_to_tomorrow": {
+      "vehicles": 37,
+      "kept_pct": 90.1
+    },
+    "next_day_under_both": 827,
+    "promises_kept_gain_per_100_habit_promises": {
+      "like_for_like": 14.6,
+      "including_no_room": 21.3
+    },
+    "dealer_value_inr_per_100_vehicles_like_for_like": 15097,
+    "reality_model": "confidence_eval.reality_samplers (not the model that made the quote); quote model calibrated on separate history"
+  },
+  "days": [
+    {
+      "day": "2005-01-29",
+      "vehicles": 36,
+      "habit_kept": 0.801,
+      "quote90_kept": 0.979,
+      "habit_only": 4,
+      "quote_only": 0,
+      "_q90": [
+        30.35333333333333,
+        31
+      ],
+      "_habit": [
+        24.830000000000002,
+        31
+      ]
+    },
+    {
+      "day": "2005-03-31",
+      "vehicles": 108,
+      "habit_kept": 0.635,
+      "quote90_kept": 0.966,
+      "habit_only": 13,
+      "quote_only": 0,
+      "_q90": [
+        83.10333333333334,
+        86
+      ],
+      "_habit": [
+        54.60666666666667,
+        86
+      ]
+    },
+    {
+      "day": "2005-07-01",
+      "vehicles": 156,
+      "habit_kept": 0.951,
+      "quote90_kept": 0.966,
+      "habit_only": 1,
+      "quote_only": 1,
+      "_q90": [
+        107.26333333333334,
+        111
+      ],
+      "_habit": [
+        105.57,
+        111
+      ]
+    },
+    {
+      "day": "2005-08-01",
+      "vehicles": 71,
+      "habit_kept": 0.553,
+      "quote90_kept": 0.953,
+      "habit_only": 5,
+      "quote_only": 1,
+      "_q90": [
+        59.11,
+        62
+      ],
+      "_habit": [
+        34.29,
+        62
+      ]
+    },
+    {
+      "day": "2005-09-03",
+      "vehicles": 34,
+      "habit_kept": 0.68,
+      "quote90_kept": 0.976,
+      "habit_only": 2,
+      "quote_only": 0,
+      "_q90": [
+        28.316666666666666,
+        29
+      ],
+      "_habit": [
+        19.71666666666667,
+        29
+      ]
+    },
+    {
+      "day": "2005-12-08",
+      "vehicles": 72,
+      "habit_kept": 0.791,
+      "quote90_kept": 0.976,
+      "habit_only": 4,
+      "quote_only": 1,
+      "_q90": [
+        56.60666666666667,
+        58
+      ],
+      "_habit": [
+        45.87,
+        58
+      ]
+    },
+    {
+      "day": "2005-12-31",
+      "vehicles": 62,
+      "habit_kept": 0.974,
+      "quote90_kept": 0.968,
+      "habit_only": 1,
+      "quote_only": 0,
+      "_q90": [
+        36.8,
+        38
+      ],
+      "_habit": [
+        37.02,
+        38
+      ]
+    },
+    {
+      "day": "2006-05-17",
+      "vehicles": 149,
+      "habit_kept": 0.741,
+      "quote90_kept": 0.966,
+      "habit_only": 13,
+      "quote_only": 0,
+      "_q90": [
+        117.82,
+        122
+      ],
+      "_habit": [
+        90.38333333333333,
+        122
+      ]
+    },
+    {
+      "day": "2006-06-24",
+      "vehicles": 40,
+      "habit_kept": 0.753,
+      "quote90_kept": 0.984,
+      "habit_only": 1,
+      "quote_only": 0,
+      "_q90": [
+        34.443333333333335,
+        35
+      ],
+      "_habit": [
+        26.37,
+        35
+      ]
+    },
+    {
+      "day": "2006-07-14",
+      "vehicles": 96,
+      "habit_kept": 0.968,
+      "quote90_kept": 0.954,
+      "habit_only": 3,
+      "quote_only": 1,
+      "_q90": [
+        54.38666666666667,
+        57
+      ],
+      "_habit": [
+        55.160000000000004,
+        57
+      ]
+    },
+    {
+      "day": "2007-04-09",
+      "vehicles": 100,
+      "habit_kept": 0.556,
+      "quote90_kept": 0.967,
+      "habit_only": 8,
+      "quote_only": 1,
+      "_q90": [
+        81.21333333333334,
+        84
+      ],
+      "_habit": [
+        46.74333333333333,
+        84
+      ]
+    },
+    {
+      "day": "2007-07-05",
+      "vehicles": 79,
+      "habit_kept": 0.858,
+      "quote90_kept": 0.977,
+      "habit_only": 4,
+      "quote_only": 1,
+      "_q90": [
+        62.55,
+        64
+      ],
+      "_habit": [
+        54.92666666666667,
+        64
+      ]
+    },
+    {
+      "day": "2007-11-21",
+      "vehicles": 132,
+      "habit_kept": 0.946,
+      "quote90_kept": 0.963,
+      "habit_only": 5,
+      "quote_only": 1,
+      "_q90": [
+        84.73666666666666,
+        88
+      ],
+      "_habit": [
+        83.23,
+        88
+      ]
+    },
+    {
+      "day": "2007-11-28",
+      "vehicles": 108,
+      "habit_kept": 0.877,
+      "quote90_kept": 0.97,
+      "habit_only": 4,
+      "quote_only": 0,
+      "_q90": [
+        81.47,
+        84
+      ],
+      "_habit": [
+        73.7,
+        84
+      ]
+    },
+    {
+      "day": "2007-12-15",
+      "vehicles": 91,
+      "habit_kept": 0.93,
+      "quote90_kept": 0.977,
+      "habit_only": 4,
+      "quote_only": 1,
+      "_q90": [
+        68.38666666666667,
+        70
+      ],
+      "_habit": [
+        65.09333333333333,
+        70
+      ]
+    },
+    {
+      "day": "2007-12-18",
+      "vehicles": 139,
+      "habit_kept": 0.804,
+      "quote90_kept": 0.967,
+      "habit_only": 7,
+      "quote_only": 0,
+      "_q90": [
+        107.38,
+        111
+      ],
+      "_habit": [
+        89.22333333333333,
+        111
+      ]
+    },
+    {
+      "day": "2008-01-16",
+      "vehicles": 87,
+      "habit_kept": 0.626,
+      "quote90_kept": 0.967,
+      "habit_only": 9,
+      "quote_only": 1,
+      "_q90": [
+        69.6,
+        72
+      ],
+      "_habit": [
+        45.10333333333333,
+        72
+      ]
+    },
+    {
+      "day": "2008-07-24",
+      "vehicles": 84,
+      "habit_kept": 0.69,
+      "quote90_kept": 0.978,
+      "habit_only": 1,
+      "quote_only": 1,
+      "_q90": [
+        71.38666666666667,
+        73
+      ],
+      "_habit": [
+        50.403333333333336,
+        73
+      ]
+    },
+    {
+      "day": "2008-09-06",
+      "vehicles": 28,
+      "habit_kept": 0.638,
+      "quote90_kept": 0.975,
+      "habit_only": 4,
+      "quote_only": 0,
+      "_q90": [
+        20.483333333333334,
+        21
+      ],
+      "_habit": [
+        13.403333333333334,
+        21
+      ]
+    },
+    {
+      "day": "2009-03-20",
+      "vehicles": 120,
+      "habit_kept": 0.775,
+      "quote90_kept": 0.968,
+      "habit_only": 6,
+      "quote_only": 1,
+      "_q90": [
+        91.01666666666667,
+        94
+      ],
+      "_habit": [
+        72.83666666666667,
+        94
+      ]
+    },
+    {
+      "day": "2009-06-15",
+      "vehicles": 57,
+      "habit_kept": 0.922,
+      "quote90_kept": 0.966,
+      "habit_only": 9,
+      "quote_only": 0,
+      "_q90": [
+        37.68666666666667,
+        39
+      ],
+      "_habit": [
+        35.95,
+        39
+      ]
+    },
+    {
+      "day": "2009-07-31",
+      "vehicles": 157,
+      "habit_kept": 0.954,
+      "quote90_kept": 0.962,
+      "habit_only": 17,
+      "quote_only": 2,
+      "_q90": [
+        89.42666666666666,
+        93
+      ],
+      "_habit": [
+        88.69,
+        93
+      ]
+    },
+    {
+      "day": "2009-11-30",
+      "vehicles": 74,
+      "habit_kept": 0.983,
+      "quote90_kept": 0.946,
+      "habit_only": 2,
+      "quote_only": 1,
+      "_q90": [
+        17.973333333333333,
+        19
+      ],
+      "_habit": [
+        18.683333333333334,
+        19
+      ]
+    },
+    {
+      "day": "2010-12-20",
+      "vehicles": 112,
+      "habit_kept": 0.933,
+      "quote90_kept": 0.971,
+      "habit_only": 1,
+      "quote_only": 2,
+      "_q90": [
+        80.58,
+        83
+      ],
+      "_habit": [
+        77.45666666666666,
+        83
+      ]
+    },
+    {
+      "day": "2011-08-18",
+      "vehicles": 85,
+      "habit_kept": 0.954,
+      "quote90_kept": 0.963,
+      "habit_only": 5,
+      "quote_only": 1,
+      "_q90": [
+        48.13,
+        50
+      ],
+      "_habit": [
+        47.71333333333333,
+        50
+      ]
+    },
+    {
+      "day": "2011-09-23",
+      "vehicles": 45,
+      "habit_kept": 0.896,
+      "quote90_kept": 0.961,
+      "habit_only": 2,
+      "quote_only": 0,
+      "_q90": [
+        32.663333333333334,
+        34
+      ],
+      "_habit": [
+        30.463333333333335,
+        34
+      ]
+    },
+    {
+      "day": "2011-10-21",
+      "vehicles": 64,
+      "habit_kept": 0.947,
+      "quote90_kept": 0.957,
+      "habit_only": 3,
+      "quote_only": 1,
+      "_q90": [
+        34.46666666666667,
+        36
+      ],
+      "_habit": [
+        34.086666666666666,
+        36
+      ]
+    },
+    {
+      "day": "2011-10-25",
+      "vehicles": 158,
+      "habit_kept": 0.927,
+      "quote90_kept": 0.938,
+      "habit_only": 3,
+      "quote_only": 2,
+      "_q90": [
+        33.75666666666667,
+        36
+      ],
+      "_habit": [
+        33.39,
+        36
+      ]
+    },
+    {
+      "day": "2011-10-28",
+      "vehicles": 63,
+      "habit_kept": 0.9,
+      "quote90_kept": 0.968,
+      "habit_only": 6,
+      "quote_only": 1,
+      "_q90": [
+        42.596666666666664,
+        44
+      ],
+      "_habit": [
+        39.6,
+        44
+      ]
+    },
+    {
+      "day": "2011-11-26",
+      "vehicles": 99,
+      "habit_kept": 0.494,
+      "quote90_kept": 0.969,
+      "habit_only": 22,
+      "quote_only": 1,
+      "_q90": [
+        71.7,
+        74
+      ],
+      "_habit": [
+        36.56333333333333,
+        74
+      ]
+    },
+    {
+      "day": "2012-01-05",
+      "vehicles": 48,
+      "habit_kept": 0.867,
+      "quote90_kept": 0.971,
+      "habit_only": 3,
+      "quote_only": 1,
+      "_q90": [
+        32.053333333333335,
+        33
+      ],
+      "_habit": [
+        28.62,
+        33
+      ]
+    },
+    {
+      "day": "2012-01-13",
+      "vehicles": 160,
+      "habit_kept": 0.965,
+      "quote90_kept": 0.971,
+      "habit_only": 2,
+      "quote_only": 2,
+      "_q90": [
+        105.87,
+        109
+      ],
+      "_habit": [
+        105.14333333333333,
+        109
+      ]
+    },
+    {
+      "day": "2012-03-12",
+      "vehicles": 88,
+      "habit_kept": 0.988,
+      "quote90_kept": 0.961,
+      "habit_only": 4,
+      "quote_only": 1,
+      "_q90": [
+        49.97666666666667,
+        52
+      ],
+      "_habit": [
+        51.39333333333333,
+        52
+      ]
+    },
+    {
+      "day": "2012-07-25",
+      "vehicles": 63,
+      "habit_kept": 0.846,
+      "quote90_kept": 0.974,
+      "habit_only": 0,
+      "quote_only": 1,
+      "_q90": [
+        44.81333333333333,
+        46
+      ],
+      "_habit": [
+        38.92666666666667,
+        46
+      ]
+    },
+    {
+      "day": "2012-09-13",
+      "vehicles": 80,
+      "habit_kept": 0.588,
+      "quote90_kept": 0.969,
+      "habit_only": 5,
+      "quote_only": 2,
+      "_q90": [
+        64.94333333333333,
+        67
+      ],
+      "_habit": [
+        39.38333333333333,
+        67
+      ]
+    },
+    {
+      "day": "2012-10-05",
+      "vehicles": 48,
+      "habit_kept": 0.783,
+      "quote90_kept": 0.961,
+      "habit_only": 8,
+      "quote_only": 2,
+      "_q90": [
+        29.786666666666665,
+        31
+      ],
+      "_habit": [
+        24.263333333333332,
+        31
+      ]
+    },
+    {
+      "day": "2012-11-19",
+      "vehicles": 113,
+      "habit_kept": 0.989,
+      "quote90_kept": 0.966,
+      "habit_only": 2,
+      "quote_only": 2,
+      "_q90": [
+        47.346666666666664,
+        49
+      ],
+      "_habit": [
+        48.45666666666666,
+        49
+      ]
+    },
+    {
+      "day": "2013-01-09",
+      "vehicles": 40,
+      "habit_kept": 0.925,
+      "quote90_kept": 0.966,
+      "habit_only": 3,
+      "quote_only": 1,
+      "_q90": [
+        26.083333333333332,
+        27
+      ],
+      "_habit": [
+        24.986666666666668,
+        27
+      ]
+    },
+    {
+      "day": "2013-03-12",
+      "vehicles": 70,
+      "habit_kept": 0.919,
+      "quote90_kept": 0.971,
+      "habit_only": 5,
+      "quote_only": 2,
+      "_q90": [
+        44.67333333333333,
+        46
+      ],
+      "_habit": [
+        42.276666666666664,
+        46
+      ]
+    },
+    {
+      "day": "2013-07-11",
+      "vehicles": 28,
+      "habit_kept": 0.955,
+      "quote90_kept": 0.966,
+      "habit_only": 3,
+      "quote_only": 1,
+      "_q90": [
+        17.383333333333333,
+        18
+      ],
+      "_habit": [
+        17.186666666666667,
+        18
+      ]
+    }
+  ]
+}

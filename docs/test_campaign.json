@@ -1,0 +1,222 @@
+{
+  "sqlite": {
+    "unit": {
+      "suite": "unit",
+      "tests": 135,
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 16.6,
+      "exit": 0
+    },
+    "property (hypothesis)": {
+      "suite": "property (hypothesis)",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.5,
+      "exit": 0
+    },
+    "integration (API + kernel + DB)": {
+      "suite": "integration (API + kernel + DB)",
+      "tests": 52,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 1,
+      "wall_s": 27.5,
+      "exit": 0
+    },
+    "concurrency": {
+      "suite": "concurrency",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.7,
+      "exit": 0
+    },
+    "adversarial (security + AI intake)": {
+      "suite": "adversarial (security + AI intake)",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.6,
+      "exit": 0
+    },
+    "schedule correctness (oracle, optima, mutation, metamorphic)": {
+      "suite": "schedule correctness (oracle, optima, mutation, metamorphic)",
+      "tests": 34,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 1,
+      "wall_s": 60.2,
+      "exit": 0
+    },
+    "scenario catalogue": {
+      "suite": "scenario catalogue",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 33.4,
+      "exit": 0
+    },
+    "golden kernel invariants K1-K7": {
+      "suite": "golden kernel invariants K1-K7",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.8,
+      "exit": 0
+    },
+    "security matrix (routes x roles, JWT, fuzz)": {
+      "suite": "security matrix (routes x roles, JWT, fuzz)",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 12.8,
+      "exit": 0
+    },
+    "resilience (solver, budget, DB, DMS)": {
+      "suite": "resilience (solver, budget, DB, DMS)",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 27.4,
+      "exit": 0
+    },
+    "scale 200k (slow)": {
+      "suite": "scale 200k (slow)",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 12.2,
+      "exit": 0
+    },
+    "e2e browser (hub + cabin)": {
+      "suite": "e2e browser (hub + cabin)",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 132.4,
+      "exit": 0
+    }
+  },
+  "postgres": {
+    "unit": {
+      "suite": "unit",
+      "tests": 135,
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 15.7,
+      "exit": 0
+    },
+    "property (hypothesis)": {
+      "suite": "property (hypothesis)",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.4,
+      "exit": 0
+    },
+    "integration (API + kernel + DB)": {
+      "suite": "integration (API + kernel + DB)",
+      "tests": 52,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 35.3,
+      "exit": 0
+    },
+    "concurrency": {
+      "suite": "concurrency",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.6,
+      "exit": 0
+    },
+    "adversarial (security + AI intake)": {
+      "suite": "adversarial (security + AI intake)",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.5,
+      "exit": 0
+    },
+    "schedule correctness (oracle, optima, mutation, metamorphic)": {
+      "suite": "schedule correctness (oracle, optima, mutation, metamorphic)",
+      "tests": 34,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 1,
+      "wall_s": 55.3,
+      "exit": 0
+    },
+    "scenario catalogue": {
+      "suite": "scenario catalogue",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 33.3,
+      "exit": 0
+    },
+    "golden kernel invariants K1-K7": {
+      "suite": "golden kernel invariants K1-K7",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 0.8,
+      "exit": 0
+    },
+    "security matrix (routes x roles, JWT, fuzz)": {
+      "suite": "security matrix (routes x roles, JWT, fuzz)",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 12.0,
+      "exit": 0
+    },
+    "resilience (solver, budget, DB, DMS)": {
+      "suite": "resilience (solver, budget, DB, DMS)",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 27.0,
+      "exit": 0
+    },
+    "scale 200k (slow)": {
+      "suite": "scale 200k (slow)",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "wall_s": 10.9,
+      "exit": 0
+    },
+    "e2e browser (hub + cabin)": {
+      "suite": "e2e browser (hub + cabin)",
+      "tests": 4,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 4,
+      "wall_s": 0.5,
+      "exit": 0
+    }
+  }
+}

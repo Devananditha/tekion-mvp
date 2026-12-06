@@ -1,0 +1,6 @@
+RO,Promised Date,Promised Time,Labor Op,Op Description,Labor Hrs,Waiter Flag
+7001,12/04/2026,4:30 PM,01BRZ,Brake inspection,0.5,N
+7002,12/04/2026,11:00 AM,02OIL,Lube oil filter,0.3,Y
+7003,12/05/2026,9:00 AM,04ELEC,Electrical diag battery drain,1.8,N
+7004,12/04/2026,5:30 PM,05ALN,Alignment,1.0,N
+7005,12/04/2026,,06TRN,Trans service,1.2,N

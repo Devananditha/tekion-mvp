@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pravex"
+version = "1.0.0"
+description = "PRAVEX: Promise Recovery and Assurance through Verified Execution"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "psycopg[binary,pool]>=3.2.0,<4.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "ortools>=9.11.0,<10.0.0",
+    "pyjwt[crypto]>=2.9.0,<3.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "structlog>=24.4.0,<25.0.0",
+    "prometheus-client>=0.21.0,<1.0.0",
+    "numpy>=1.26.0,<3.0.0",
+    "openpyxl>=3.1.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+e2e = ["playwright>=1.48.0,<2.0.0"]
+ml = ["lightgbm>=4.5.0,<5.0.0", "scipy>=1.12.0,<2.0.0"]
+test = [
+    "pytest>=9.0.3,<10.0.0",
+    "pytest-cov>=6.0.0,<8.0.0",
+    "hypothesis>=6.115.0,<7.0.0",
+    "import-linter>=2.1.0,<3.0.0",
+    "ruff>=0.7.0,<1.0.0",
+    "mypy>=1.13.0,<2.0.0",
+    "mutmut>=3.2.0,<4.0.0",
+    "pip-audit>=2.7.0,<3.0.0",
+]
+
+[project.scripts]
+pravex = "pravex.kernel.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/pravex"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend", "."]
+testpaths = ["tests"]
+markers = ["slow: scale, benchmark, and soak tests (excluded by default)"]
+addopts = "-m 'not slow' --strict-markers -q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 160
+src = ["backend", "tests", "benchmarks", "scripts"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE", "S", "UP"]
+# S101: asserts are used in tests and as internal invariants; S311: random is used for simulation and
+# search diversification, never for security; UP042/E401: house style for enums and short imports.
+ignore = ["S101", "S311", "UP042", "E401", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "E501"]
+"benchmarks/**" = ["E402", "E501"]
+"scripts/**" = ["E402", "E501", "S"]
+"backend/pravex/state/**" = ["S608", "E501"]  # long SQL literals
+"backend/pravex/outbox/worker.py" = ["S608"]  # only a fixed FOR UPDATE literal is interpolated
+"**/__init__.py" = ["F401"]  # deliberate package re-exports  # identifiers come from fixed allow-lists, values are bound parameters
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "backend"
+ignore_missing_imports = true
+
+[tool.importlinter]
+root_package = "pravex"
+
+[[tool.importlinter.contracts]]
+name = "Verifier is strictly independent of planner, kernel, and state"
+type = "forbidden"
+source_modules = ["pravex.verify"]
+forbidden_modules = ["pravex.planning", "pravex.kernel", "pravex.state"]
+
+[[tool.importlinter.contracts]]
+name = "Only Promise Kernel may access the write repository"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = ["pravex.api", "pravex.agents", "pravex.planning", "pravex.outbox", "pravex.impact", "pravex.policy", "pravex.adapters", "pravex.services", "pravex.sim"]
+forbidden_modules = ["pravex.state.write"]
+
+[[tool.importlinter.contracts]]
+name = "Planning never touches state, kernel or API"
+type = "forbidden"
+source_modules = ["pravex.planning", "pravex.sim"]
+forbidden_modules = ["pravex.state", "pravex.kernel", "pravex.api", "pravex.services"]
+
+[[tool.importlinter.contracts]]
+name = "Domain has zero upward dependencies"
+type = "forbidden"
+source_modules = ["pravex.domain"]
+forbidden_modules = ["pravex.state", "pravex.verify", "pravex.planning", "pravex.policy", "pravex.kernel", "pravex.outbox", "pravex.adapters", "pravex.agents", "pravex.impact", "pravex.api", "pravex.services", "pravex.sim"]

@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "store": "S-9"
+ },
+ "data": {
+  "items": [
+   {
+    "repairOrderNumber": "X-1",
+    "estimatedHours": "1.5",
+    "promisedAt": "2026-12-04T13:45:00Z",
+    "customerWaiting": "false",
+    "description": "Brake disc skimming"
+   },
+   {
+    "repairOrderNumber": "X-2",
+    "estimatedHours": "3",
+    "promisedAt": "2026-12-04T18:00:00Z",
+    "customerWaiting": "true",
+    "description": "Gearbox oil change"
+   },
+   {
+    "repairOrderNumber": "X-3",
+    "estimatedHours": "",
+    "promisedAt": "2026-12-04T16:00:00Z",
+    "customerWaiting": "false",
+    "description": "Door lock repair"
+   }
+  ]
+ }
+}

@@ -1,0 +1,45 @@
+[
+ {
+  "ro": "A-1",
+  "customer": {
+   "waiting": true
+  },
+  "job": {
+   "description": "Oil service",
+   "hours": 0.75
+  },
+  "promise": {
+   "date": "2026-12-04",
+   "time": "15:00"
+  },
+  "vin": "X1"
+ },
+ {
+  "ro": "A-2",
+  "customer": {
+   "waiting": false
+  },
+  "job": {
+   "description": "Clutch replacement",
+   "hours": 5
+  },
+  "promise": {
+   "date": "2026-12-04",
+   "time": "17:30"
+  }
+ },
+ {
+  "ro": "A-3",
+  "customer": {
+   "waiting": false
+  },
+  "job": {
+   "description": "Noise diagnosis",
+   "hours": null
+  },
+  "promise": {
+   "date": "2026-12-04",
+   "time": "16:00"
+  }
+ }
+]

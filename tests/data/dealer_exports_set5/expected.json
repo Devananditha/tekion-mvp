@@ -1,0 +1,112 @@
+{
+ "wip_report_us.csv": {
+  "2": [
+   "accepted",
+   "200311",
+   1020,
+   66,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "200312",
+   690,
+   24,
+   null,
+   true
+  ],
+  "4": [
+   "accepted",
+   "200312",
+   690,
+   18,
+   null,
+   true
+  ],
+  "5": [
+   "skipped"
+  ]
+ },
+ "garage_sheet.xlsx": {
+  "3": [
+   "accepted",
+   "5501",
+   990,
+   90,
+   null,
+   false
+  ],
+  "4": [
+   "accepted",
+   "5502",
+   780,
+   120,
+   null,
+   true
+  ],
+  "5": [
+   "quarantined"
+  ]
+ },
+ "export_utf16.txt": {
+  "2": [
+   "accepted",
+   "U-1",
+   840,
+   60,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "U-2",
+   735,
+   45,
+   null,
+   false
+  ]
+ },
+ "api_dump.json": {
+  "2": [
+   "accepted",
+   "J-1",
+   1005,
+   50,
+   null,
+   false
+  ],
+  "3": [
+   "quarantined"
+  ],
+  "4": [
+   "accepted",
+   "J-3",
+   2040,
+   120,
+   null,
+   false
+  ]
+ },
+ "messy_spaces.csv": {
+  "2": [
+   "accepted",
+   "K-10",
+   960,
+   90,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "K-11",
+   660,
+   30,
+   null,
+   false
+  ],
+  "4": [
+   "quarantined"
+  ]
+ }
+}

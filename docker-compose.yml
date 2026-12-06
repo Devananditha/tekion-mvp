@@ -1,0 +1,76 @@
+# PRAVEX local stack. Postgres owner runs migrations; API and worker use the restricted role.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pravex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pravex_dev_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-pravex}
+      PRAVEX_APP_PASSWORD: ${PRAVEX_APP_PASSWORD:-pravex_app_dev}
+    ports: ["5432:5432"]
+    volumes:
+      - pravex-pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pravex -d pravex"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment:
+      PRAVEX_MIGRATION_DATABASE_URL: postgresql+psycopg://pravex:${POSTGRES_PASSWORD:-pravex_dev_secret}@postgres:5432/pravex
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    ports: ["8000:8000"]
+    environment: &app_env
+      PRAVEX_ENV: ${PRAVEX_ENV:-dev}
+      PRAVEX_DATABASE_URL: postgresql+psycopg://pravex_app:${PRAVEX_APP_PASSWORD:-pravex_app_dev}@postgres:5432/pravex
+      PRAVEX_JWT_SECRET: ${PRAVEX_JWT_SECRET:-dev-only-hs256-secret-replace-with-jwks}
+      PRAVEX_JWT_ISSUER: https://auth.pravex.local
+      PRAVEX_JWT_AUDIENCE: pravex-api
+      PRAVEX_HMAC_KEY: ${PRAVEX_HMAC_KEY:-dev-only-tenant-hmac-key}
+      PRAVEX_ENABLE_AI_INTAKE: "true"
+      PRAVEX_ENABLE_DMS_WRITEBACK: "false"
+      PRAVEX_ENABLE_DEMO_ROUTES: ${PRAVEX_ENABLE_DEMO_ROUTES:-true}
+      PRAVEX_LLM_BASE_URL: ${PRAVEX_LLM_BASE_URL:-}
+      PRAVEX_LLM_API_KEY: ${PRAVEX_LLM_API_KEY:-}
+      PRAVEX_LLM_MODEL: ${PRAVEX_LLM_MODEL:-}
+      PRAVEX_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["python", "-m", "pravex.outbox"]
+    environment: *app_env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  planner:   # recovery and protect jobs run here, not in the API; scale with --scale planner=N (one per spare core)
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["python", "-m", "pravex.worker.planner"]
+    environment: *app_env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  frontend:   # Manager Operations Hub at http://localhost:8080
+    build: {context: ./frontend, dockerfile: Dockerfile}
+    ports: ["8080:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  pravex-pgdata:

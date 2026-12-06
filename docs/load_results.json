@@ -1,0 +1,408 @@
+{
+ "stress: 24 rooftops x 4 screens": {
+  "rooftops": 24,
+  "readers_per_rooftop": 4,
+  "duration_s": 117.0,
+  "requests": 23485,
+  "throughput_rps": 200.7,
+  "error_rate_pct": 0.0,
+  "recoveries_shed_503": 0,
+  "read_p95_ms": 370.9,
+  "read_p99_ms": 531.8,
+  "recoveries": 89,
+  "commits": 86,
+  "stale_conflicts": 0,
+  "server_peak_rss_mb": 661.8,
+  "routes": {
+   "/api/v1/activity": {
+    "n": 2873,
+    "p50_ms": 99.8,
+    "p95_ms": 335.7,
+    "p99_ms": 507.5,
+    "errors": 0,
+    "codes": {
+     "200": 2873
+    }
+   },
+   "/api/v1/blast-radius": {
+    "n": 2987,
+    "p50_ms": 97.6,
+    "p95_ms": 327.9,
+    "p99_ms": 477.6,
+    "errors": 0,
+    "codes": {
+     "200": 2987
+    }
+   },
+   "/api/v1/confidence": {
+    "n": 2833,
+    "p50_ms": 132.6,
+    "p95_ms": 406.2,
+    "p99_ms": 553.3,
+    "errors": 0,
+    "codes": {
+     "200": 2833
+    }
+   },
+   "/api/v1/demo/scenario": {
+    "n": 24,
+    "p50_ms": 865.3,
+    "p95_ms": 1314.8,
+    "p99_ms": 1587.5,
+    "errors": 0,
+    "codes": {
+     "200": 24
+    }
+   },
+   "/api/v1/ledger": {
+    "n": 2918,
+    "p50_ms": 145.4,
+    "p95_ms": 444.0,
+    "p99_ms": 621.3,
+    "errors": 0,
+    "codes": {
+     "200": 2918
+    }
+   },
+   "/api/v1/outbox": {
+    "n": 2967,
+    "p50_ms": 116.0,
+    "p95_ms": 350.3,
+    "p99_ms": 486.3,
+    "errors": 0,
+    "codes": {
+     "200": 2967
+    }
+   },
+   "/api/v1/proposals/{id}/approve": {
+    "n": 86,
+    "p50_ms": 544.0,
+    "p95_ms": 1006.4,
+    "p99_ms": 1335.0,
+    "errors": 0,
+    "codes": {
+     "200": 86
+    }
+   },
+   "/api/v1/recovery/run": {
+    "n": 89,
+    "p50_ms": 18861.4,
+    "p95_ms": 27575.9,
+    "p99_ms": 28577.3,
+    "errors": 0,
+    "codes": {
+     "200": 89
+    }
+   },
+   "/api/v1/repair-orders": {
+    "n": 2901,
+    "p50_ms": 103.5,
+    "p95_ms": 349.4,
+    "p99_ms": 516.8,
+    "errors": 0,
+    "codes": {
+     "200": 2901
+    }
+   },
+   "/api/v1/state": {
+    "n": 2895,
+    "p50_ms": 105.6,
+    "p95_ms": 337.9,
+    "p99_ms": 517.5,
+    "errors": 0,
+    "codes": {
+     "200": 2895
+    }
+   },
+   "/api/v1/workshop/overview": {
+    "n": 2912,
+    "p50_ms": 98.5,
+    "p95_ms": 350.9,
+    "p99_ms": 504.2,
+    "errors": 0,
+    "codes": {
+     "200": 2912
+    }
+   }
+  },
+  "cpus": 2,
+  "profile": "stress"
+ },
+ "busy: 24 rooftops x 3 screens": {
+  "rooftops": 24,
+  "readers_per_rooftop": 3,
+  "duration_s": 407.7,
+  "requests": 5040,
+  "throughput_rps": 12.4,
+  "error_rate_pct": 0.0,
+  "recoveries_shed_503": 0,
+  "read_p95_ms": 69.7,
+  "read_p99_ms": 202.4,
+  "recoveries": 43,
+  "commits": 42,
+  "stale_conflicts": 0,
+  "server_peak_rss_mb": 733.3,
+  "routes": {
+   "/api/v1/activity": {
+    "n": 589,
+    "p50_ms": 5.4,
+    "p95_ms": 72.6,
+    "p99_ms": 180.7,
+    "errors": 0,
+    "codes": {
+     "200": 589
+    }
+   },
+   "/api/v1/blast-radius": {
+    "n": 640,
+    "p50_ms": 5.2,
+    "p95_ms": 72.2,
+    "p99_ms": 367.1,
+    "errors": 0,
+    "codes": {
+     "200": 640
+    }
+   },
+   "/api/v1/confidence": {
+    "n": 604,
+    "p50_ms": 10.6,
+    "p95_ms": 45.0,
+    "p99_ms": 216.2,
+    "errors": 0,
+    "codes": {
+     "200": 604
+    }
+   },
+   "/api/v1/demo/scenario": {
+    "n": 24,
+    "p50_ms": 894.1,
+    "p95_ms": 1568.9,
+    "p99_ms": 1569.2,
+    "errors": 0,
+    "codes": {
+     "200": 24
+    }
+   },
+   "/api/v1/ledger": {
+    "n": 598,
+    "p50_ms": 7.7,
+    "p95_ms": 100.3,
+    "p99_ms": 251.9,
+    "errors": 0,
+    "codes": {
+     "200": 598
+    }
+   },
+   "/api/v1/outbox": {
+    "n": 612,
+    "p50_ms": 13.4,
+    "p95_ms": 71.9,
+    "p99_ms": 181.2,
+    "errors": 0,
+    "codes": {
+     "200": 612
+    }
+   },
+   "/api/v1/proposals/{id}/approve": {
+    "n": 42,
+    "p50_ms": 170.9,
+    "p95_ms": 544.8,
+    "p99_ms": 675.0,
+    "errors": 0,
+    "codes": {
+     "200": 42
+    }
+   },
+   "/api/v1/recovery/run": {
+    "n": 43,
+    "p50_ms": 4782.7,
+    "p95_ms": 8449.8,
+    "p99_ms": 9725.4,
+    "errors": 0,
+    "codes": {
+     "200": 43
+    }
+   },
+   "/api/v1/repair-orders": {
+    "n": 633,
+    "p50_ms": 5.9,
+    "p95_ms": 57.1,
+    "p99_ms": 139.0,
+    "errors": 0,
+    "codes": {
+     "200": 633
+    }
+   },
+   "/api/v1/state": {
+    "n": 628,
+    "p50_ms": 8.3,
+    "p95_ms": 55.9,
+    "p99_ms": 202.4,
+    "errors": 0,
+    "codes": {
+     "200": 628
+    }
+   },
+   "/api/v1/workshop/overview": {
+    "n": 627,
+    "p50_ms": 5.9,
+    "p95_ms": 60.8,
+    "p99_ms": 163.8,
+    "errors": 0,
+    "codes": {
+     "200": 627
+    }
+   }
+  },
+  "cpus": 2,
+  "profile": "busy"
+ },
+ "busy (planner workers): 24 rooftops x 3 screens": {
+  "rooftops": 24,
+  "readers_per_rooftop": 3,
+  "duration_s": 391.3,
+  "requests": 5418,
+  "throughput_rps": 13.8,
+  "error_rate_pct": 0.0,
+  "recoveries_shed_503": 0,
+  "read_p95_ms": 24.8,
+  "read_p99_ms": 101.3,
+  "recoveries": 39,
+  "commits": 39,
+  "stale_conflicts": 0,
+  "server_peak_rss_mb": 295.4,
+  "routes": {
+   "/api/v1/activity": {
+    "n": 589,
+    "p50_ms": 6.3,
+    "p95_ms": 19.2,
+    "p99_ms": 73.2,
+    "errors": 0,
+    "codes": {
+     "200": 589
+    }
+   },
+   "/api/v1/blast-radius": {
+    "n": 635,
+    "p50_ms": 5.8,
+    "p95_ms": 17.8,
+    "p99_ms": 87.1,
+    "errors": 0,
+    "codes": {
+     "200": 635
+    }
+   },
+   "/api/v1/confidence": {
+    "n": 604,
+    "p50_ms": 12.6,
+    "p95_ms": 31.2,
+    "p99_ms": 54.5,
+    "errors": 0,
+    "codes": {
+     "200": 604
+    }
+   },
+   "/api/v1/demo/scenario": {
+    "n": 24,
+    "p50_ms": 2090.6,
+    "p95_ms": 2511.9,
+    "p99_ms": 2687.7,
+    "errors": 0,
+    "codes": {
+     "200": 24
+    }
+   },
+   "/api/v1/ledger": {
+    "n": 602,
+    "p50_ms": 8.8,
+    "p95_ms": 22.1,
+    "p99_ms": 38.6,
+    "errors": 0,
+    "codes": {
+     "200": 602
+    }
+   },
+   "/api/v1/outbox": {
+    "n": 614,
+    "p50_ms": 12.9,
+    "p95_ms": 31.2,
+    "p99_ms": 242.4,
+    "errors": 0,
+    "codes": {
+     "200": 614
+    }
+   },
+   "/api/v1/proposals/{id}/approve": {
+    "n": 39,
+    "p50_ms": 42.7,
+    "p95_ms": 90.2,
+    "p99_ms": 290.0,
+    "errors": 0,
+    "codes": {
+     "200": 39
+    }
+   },
+   "/api/v1/recovery/jobs": {
+    "n": 39,
+    "p50_ms": 7.1,
+    "p95_ms": 23.7,
+    "p99_ms": 27.1,
+    "errors": 0,
+    "codes": {
+     "202": 39
+    }
+   },
+   "/api/v1/recovery/jobs/{id}": {
+    "n": 364,
+    "p50_ms": 8.6,
+    "p95_ms": 23.4,
+    "p99_ms": 34.2,
+    "errors": 0,
+    "codes": {
+     "200": 364
+    }
+   },
+   "/api/v1/repair-orders": {
+    "n": 636,
+    "p50_ms": 7.0,
+    "p95_ms": 20.7,
+    "p99_ms": 101.3,
+    "errors": 0,
+    "codes": {
+     "200": 636
+    }
+   },
+   "/api/v1/state": {
+    "n": 614,
+    "p50_ms": 8.7,
+    "p95_ms": 23.7,
+    "p99_ms": 112.8,
+    "errors": 0,
+    "codes": {
+     "200": 614
+    }
+   },
+   "/api/v1/workshop/overview": {
+    "n": 619,
+    "p50_ms": 7.0,
+    "p95_ms": 18.5,
+    "p99_ms": 99.3,
+    "errors": 0,
+    "codes": {
+     "200": 619
+    }
+   },
+   "recovery (queued, end to end)": {
+    "n": 39,
+    "p50_ms": 4617.2,
+    "p95_ms": 8281.2,
+    "p99_ms": 8717.4,
+    "errors": 0,
+    "codes": {}
+   }
+  },
+  "cpus": 2,
+  "profile": "busy",
+  "async_jobs": true
+ }
+}

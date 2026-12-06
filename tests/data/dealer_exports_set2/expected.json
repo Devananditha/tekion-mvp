@@ -1,0 +1,126 @@
+{
+ "service_board.csv": {
+  "2": [
+   "accepted",
+   "T-301",
+   630,
+   45,
+   null,
+   true
+  ],
+  "3": [
+   "accepted",
+   "T-302",
+   855,
+   90,
+   null,
+   false
+  ],
+  "4": [
+   "accepted",
+   "T-303",
+   1005,
+   120,
+   null,
+   false
+  ],
+  "5": [
+   "accepted",
+   "T-304",
+   1020,
+   90,
+   null,
+   false
+  ],
+  "6": [
+   "quarantined"
+  ],
+  "7": [
+   "duplicate"
+  ]
+ },
+ "ro_export_us.csv": {
+  "2": [
+   "accepted",
+   "7001",
+   990,
+   30,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "7002",
+   660,
+   18,
+   null,
+   true
+  ],
+  "4": [
+   "accepted",
+   "7003",
+   1980,
+   108,
+   null,
+   false
+  ],
+  "5": [
+   "accepted",
+   "7004",
+   1050,
+   60,
+   null,
+   false
+  ],
+  "6": [
+   "accepted",
+   "7005",
+   1080,
+   72,
+   null,
+   false
+  ]
+ },
+ "dealer_feed.json": {
+  "2": [
+   "accepted",
+   "A-1",
+   900,
+   45,
+   null,
+   true
+  ],
+  "3": [
+   "accepted",
+   "A-2",
+   1050,
+   300,
+   null,
+   false
+  ],
+  "4": [
+   "quarantined"
+  ]
+ },
+ "loading_sheet.xlsx": {
+  "4": [
+   "accepted",
+   "R-10",
+   660,
+   60,
+   null,
+   true
+  ],
+  "5": [
+   "accepted",
+   "R-11",
+   960,
+   120,
+   null,
+   false
+  ],
+  "6": [
+   "quarantined"
+  ]
+ }
+}

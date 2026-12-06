@@ -1,0 +1,57 @@
+name: PRAVEX CI Verification
+on:
+  push: {branches: [main]}
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: pravex, POSTGRES_PASSWORD: pravex_dev_secret, POSTGRES_DB: pravex}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      OWNER_URL: postgresql+psycopg://pravex:pravex_dev_secret@localhost:5432/pravex
+      APP_URL: postgresql+psycopg://pravex_app:pravex_app_dev@localhost:5432/pravex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[test]"
+      - name: Static gates
+        run: lint-imports && ruff check backend tests benchmarks scripts && ruff format --check backend/pravex tests benchmarks scripts && mypy backend/pravex
+      - name: Create restricted app role, migrate as owner
+        run: |
+          PGPASSWORD=pravex_dev_secret psql -h localhost -U pravex -d pravex -c "CREATE ROLE pravex_app LOGIN PASSWORD 'pravex_app_dev' NOSUPERUSER NOBYPASSRLS"
+          PRAVEX_MIGRATION_DATABASE_URL=$OWNER_URL alembic -c backend/alembic.ini upgrade head
+      - name: Tests on SQLite
+        run: pytest -q
+      - name: Tests on PostgreSQL as the restricted role (RLS enforced), with coverage gate
+        env: {PRAVEX_DATABASE_URL: "${{ env.APP_URL }}"}
+        run: pytest -q --cov=pravex --cov-fail-under=85
+      - name: Intake accuracy gate
+        run: PYTHONPATH=backend python benchmarks/intake_eval.py --split all --adversarial
+      - name: Fair benchmark smoke (2 days per shop size)
+        run: PYTHONPATH=backend python benchmarks/fair_benchmark.py --seeds 2 --ref-budget 4 --out /tmp/bench.json
+      - name: Scheduling accuracy on public benchmarks (JSPLIB; promise = proven optimum + 5%)
+        run: |
+          mkdir -p data/external && git clone --depth 1 https://github.com/tamy0612/JSPLIB data/external/jsplib
+          PYTHONPATH=backend:. python benchmarks/public_benchmarks.py --part jsplib_gate --out /tmp/public.json
+          python -c "import json; s=json.load(open('/tmp/public.json'))['jsplib_gate']['summary']['promise=1.05xopt,budget=4.4s']; assert s['feasible_pct']==100 and s['zero_broken_pct']>=90, s"
+      - name: Dependency audit (project requirements)
+        run: python scripts/project_requirements.py > /tmp/req.txt && pip-audit -r /tmp/req.txt
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - name: Operations Hub type-check, build and npm audit
+        working-directory: frontend
+        run: npm ci && npm run build && npm audit --omit=dev --audit-level=high
+      - name: Browser E2E click path (hub against the real API on PostgreSQL)
+        env: {PRAVEX_E2E: "1", PRAVEX_E2E_DATABASE_URL: "${{ env.APP_URL }}", PRAVEX_CHROME: /usr/bin/google-chrome, PRAVEX_E2E_SHOTS: /tmp/e2e-shots}
+        run: |
+          pip install -e ".[e2e]"
+          mkdir -p /tmp/e2e-shots && pytest tests/e2e -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: hub-screenshots, path: /tmp/e2e-shots}

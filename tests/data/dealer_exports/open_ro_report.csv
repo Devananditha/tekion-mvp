@@ -1,0 +1,11 @@
+Open Repair Orders - Store 12 - Printed 12/04/2026 07:55 AM
+
+RO#,Line,Opcode,Description,Tech Skill,Sold Hrs,Promised,Waiter,VIN,Status
+104512,A,LOF,Oil and filter change,General,0.8,12/04/2026 11:30 AM,Y,1HGCM82633A004352,Open
+104512,B,ROT,Tire rotation,General,0.5,12/04/2026 11:30 AM,Y,1HGCM82633A004352,Open
+104518,A,BRK,Front brake pads and rotors,Brakes,2.1,12/04/2026 4:00 PM,N,2T1BURHE0JC012345,Open
+104520,A,DIAG,Check engine light diagnosis,Diag,1.0,12/04/2026 5:30 PM,N,,Open
+104521,A,ALN,Four wheel alignment,Alignment,1.2,12/04/2026 3:00 PM,N,5YJ3E1EA7KF317000,Closed
+104523,A,TRN,Transmission fluid service,Trans,1.5,,N,3VWDX7AJ5BM006000,Open
+104524,A,ELEC,Replace alternator,Electrical,2.4,12/04/2026 5:00 PM,Y,1FTFW1ET5DFA00000,Open
+Total,,,,,9.5,,,,

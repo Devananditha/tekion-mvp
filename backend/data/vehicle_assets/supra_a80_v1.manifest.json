@@ -1,0 +1,2623 @@
+{
+ "asset_id": "supra_a80",
+ "asset_version": "1.0.0",
+ "mapping_version": "1.0.0",
+ "vehicle": {
+  "make": "Toyota",
+  "model": "Supra",
+  "variant": "A80 (MK4)",
+  "drive_side": "LHD"
+ },
+ "coordinate_system": {
+  "up": "+Y",
+  "front": "+Z",
+  "vehicle_left": "+X",
+  "units": "m"
+ },
+ "license": {
+  "name": "CC-BY-NC-4.0",
+  "author": "temich (https://sketchfab.com/temich_)",
+  "source": "https://sketchfab.com/3d-models/toyota-supra-mk4-a80-61d402d6de904374bfe5a98907c85b1d",
+  "modifications": "split into semantic components, engine-bay grouping, authored brake pads, materials removed"
+ },
+ "notes": "Visual operational aid, not an OEM engineering twin. Engine-bay groups are visual groupings reviewed in renders.",
+ "layers": [
+  "body_outer",
+  "body_structure",
+  "cabin",
+  "glass"
+ ],
+ "assemblies": [
+  {
+   "assembly_id": "corner_FL",
+   "system": "wheels",
+   "components": [
+    "tyre_FL",
+    "rim_FL",
+    "wheel_hub_FL",
+    "brake_disc_FL",
+    "brake_caliper_FL",
+    "brake_pad_inner_FL",
+    "brake_pad_outer_FL"
+   ],
+   "anchor": [
+    0.7668,
+    0.3856,
+    1.3934
+   ],
+   "label": "Front-left wheel & brake corner",
+   "camera_offset": [
+    0.95,
+    0.6,
+    -1.75
+   ]
+  },
+  {
+   "assembly_id": "corner_FR",
+   "system": "wheels",
+   "components": [
+    "tyre_FR",
+    "rim_FR",
+    "wheel_hub_FR",
+    "brake_disc_FR",
+    "brake_caliper_FR",
+    "brake_pad_inner_FR",
+    "brake_pad_outer_FR"
+   ],
+   "anchor": [
+    -0.7774,
+    0.3866,
+    1.3934
+   ],
+   "label": "Front-right wheel & brake corner",
+   "camera_offset": [
+    -0.95,
+    0.6,
+    -1.75
+   ]
+  },
+  {
+   "assembly_id": "corner_RL",
+   "system": "wheels",
+   "components": [
+    "tyre_RL",
+    "rim_RL",
+    "wheel_hub_RL",
+    "brake_disc_RL",
+    "brake_caliper_RL",
+    "brake_pad_inner_RL",
+    "brake_pad_outer_RL"
+   ],
+   "anchor": [
+    0.7977,
+    0.3788,
+    -1.134
+   ],
+   "label": "Rear-left wheel & brake corner",
+   "camera_offset": [
+    0.95,
+    0.6,
+    -1.75
+   ]
+  },
+  {
+   "assembly_id": "corner_RR",
+   "system": "wheels",
+   "components": [
+    "tyre_RR",
+    "rim_RR",
+    "wheel_hub_RR",
+    "brake_disc_RR",
+    "brake_caliper_RR",
+    "brake_pad_inner_RR",
+    "brake_pad_outer_RR"
+   ],
+   "anchor": [
+    -0.8002,
+    0.3797,
+    -1.134
+   ],
+   "label": "Rear-right wheel & brake corner",
+   "camera_offset": [
+    -0.95,
+    0.6,
+    -1.75
+   ]
+  },
+  {
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "components": [
+    "brake_booster",
+    "accessory_drive_belt",
+    "engine_block_head",
+    "strut_tower_right",
+    "cowl_ignition_coils",
+    "alternator",
+    "air_filter_box",
+    "fluid_reservoirs",
+    "strut_tower_left",
+    "intake_plenum",
+    "radiator_support"
+   ],
+   "anchor": [
+    0.0,
+    0.5593,
+    1.3933
+   ],
+   "label": "Engine bay",
+   "camera_offset": [
+    1.7,
+    1.9,
+    2.3
+   ]
+  },
+  {
+   "assembly_id": "door_L",
+   "system": "body",
+   "components": [
+    "door_outer_panel_L",
+    "door_glass_L",
+    "door_trim_panel_L",
+    "door_mirror_L"
+   ],
+   "anchor": [
+    0.4246,
+    0.7388,
+    0.0907
+   ],
+   "label": "Left door",
+   "camera_offset": [
+    3.0,
+    1.1,
+    1.2
+   ]
+  },
+  {
+   "assembly_id": "door_R",
+   "system": "body",
+   "components": [
+    "door_outer_panel_R",
+    "door_glass_R",
+    "door_trim_panel_R",
+    "door_mirror_R"
+   ],
+   "anchor": [
+    -0.743,
+    0.7388,
+    0.0907
+   ],
+   "label": "Right door",
+   "camera_offset": [
+    -3.0,
+    1.1,
+    1.2
+   ]
+  },
+  {
+   "assembly_id": "hood",
+   "system": "body",
+   "components": [
+    "hood_panel",
+    "hood_frame"
+   ],
+   "anchor": [
+    0.0,
+    0.7547,
+    1.4224
+   ],
+   "label": "Hood",
+   "camera_offset": [
+    1.9,
+    1.6,
+    2.6
+   ]
+  },
+  {
+   "assembly_id": "boot",
+   "system": "body",
+   "components": [
+    "boot_lid",
+    "boot_glass",
+    "boot_spoiler"
+   ],
+   "anchor": [
+    0.0,
+    1.0358,
+    -1.3816
+   ],
+   "label": "Boot / hatch",
+   "camera_offset": [
+    1.9,
+    1.5,
+    -2.6
+   ]
+  },
+  {
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "components": [
+    "seat_driver",
+    "seat_belt_driver",
+    "seat_passenger",
+    "seat_belt_passenger",
+    "steering_wheel"
+   ],
+   "anchor": [
+    -0.0146,
+    0.6621,
+    -0.11
+   ],
+   "label": "Cabin",
+   "camera_offset": [
+    1.6,
+    1.9,
+    1.0
+   ]
+  },
+  {
+   "assembly_id": "lighting",
+   "system": "electrical",
+   "components": [
+    "headlight_L",
+    "headlight_R",
+    "taillight_L",
+    "taillight_R"
+   ],
+   "anchor": [
+    0.0,
+    0.637,
+    0.0659
+   ],
+   "label": "Lighting",
+   "camera_offset": [
+    1.9,
+    1.0,
+    3.0
+   ]
+  }
+ ],
+ "components": [
+  {
+   "component_id": "tyre_FL",
+   "gltf_node_name": "C__tyre_FL",
+   "assembly_id": "corner_FL",
+   "system": "wheels",
+   "label": "Front-left tyre",
+   "layer": "mechanical",
+   "anchor": [
+    0.7668,
+    0.3857,
+    1.3934
+   ],
+   "bbox": [
+    [
+     0.535,
+     0.033,
+     1.0525
+    ],
+    [
+     0.9986,
+     0.7383,
+     1.7343
+    ]
+   ],
+   "explode_vector": [
+    0.62,
+    0.0,
+    0.0
+   ],
+   "triangles": 780,
+   "role_hint": "",
+   "fitment_aliases": [
+    "tire",
+    "tyre"
+   ],
+   "operation_codes": [
+    "TYR-RPL",
+    "TYR-RPR",
+    "TYR-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "rim_FL",
+   "gltf_node_name": "C__rim_FL",
+   "assembly_id": "corner_FL",
+   "system": "wheels",
+   "label": "Front-left wheel rim",
+   "layer": "mechanical",
+   "anchor": [
+    0.7682,
+    0.3866,
+    1.3941
+   ],
+   "bbox": [
+    [
+     0.5476,
+     0.0917,
+     1.1239
+    ],
+    [
+     0.9889,
+     0.6816,
+     1.6642
+    ]
+   ],
+   "explode_vector": [
+    0.42,
+    0.0,
+    0.0
+   ],
+   "triangles": 3541,
+   "role_hint": "",
+   "fitment_aliases": [
+    "wheel",
+    "alloy"
+   ],
+   "operation_codes": [
+    "WHL-RPL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "wheel_hub_FL",
+   "gltf_node_name": "C__wheel_hub_FL",
+   "assembly_id": "corner_FL",
+   "system": "wheels",
+   "label": "Front-left hub cap & lug nuts",
+   "layer": "mechanical",
+   "anchor": [
+    0.8006,
+    0.3868,
+    1.4038
+   ],
+   "bbox": [
+    [
+     0.704,
+     0.1858,
+     1.1816
+    ],
+    [
+     0.8973,
+     0.5878,
+     1.626
+    ]
+   ],
+   "explode_vector": [
+    0.27,
+    0.0,
+    0.0
+   ],
+   "triangles": 2559,
+   "role_hint": "",
+   "fitment_aliases": [
+    "hub",
+    "lug"
+   ],
+   "operation_codes": [
+    "HUB-INS"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_disc_FL",
+   "gltf_node_name": "C__brake_disc_FL",
+   "assembly_id": "corner_FL",
+   "system": "brakes",
+   "label": "Front-left brake disc / rotor",
+   "layer": "mechanical",
+   "anchor": [
+    0.6993,
+    0.3829,
+    1.3935
+   ],
+   "bbox": [
+    [
+     0.5476,
+     0.1068,
+     1.117
+    ],
+    [
+     0.851,
+     0.659,
+     1.6699
+    ]
+   ],
+   "explode_vector": [
+    0.13,
+    0.0,
+    0.0
+   ],
+   "triangles": 202,
+   "role_hint": "",
+   "fitment_aliases": [
+    "rotor",
+    "disc"
+   ],
+   "operation_codes": [
+    "BRK-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_caliper_FL",
+   "gltf_node_name": "C__brake_caliper_FL",
+   "assembly_id": "corner_FL",
+   "system": "brakes",
+   "label": "Front-left brake caliper",
+   "layer": "mechanical",
+   "anchor": [
+    0.672,
+    0.3564,
+    1.2408
+   ],
+   "bbox": [
+    [
+     0.584,
+     0.2104,
+     1.1903
+    ],
+    [
+     0.7599,
+     0.5024,
+     1.2912
+    ]
+   ],
+   "explode_vector": [
+    0.06,
+    -0.0377,
+    -0.1964
+   ],
+   "triangles": 244,
+   "role_hint": "",
+   "fitment_aliases": [
+    "caliper"
+   ],
+   "operation_codes": [
+    "BRK-CAL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_pad_inner_FL",
+   "gltf_node_name": "C__brake_pad_inner_FL",
+   "assembly_id": "corner_FL",
+   "system": "brakes",
+   "label": "Front-left inner brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    0.644,
+    0.3568,
+    1.2685
+   ],
+   "bbox": [
+    [
+     0.635,
+     0.29,
+     1.2261
+    ],
+    [
+     0.653,
+     0.4237,
+     1.311
+    ]
+   ],
+   "explode_vector": [
+    0.02,
+    -0.0154,
+    -0.3928
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "brake_pad_outer_FL",
+   "gltf_node_name": "C__brake_pad_outer_FL",
+   "assembly_id": "corner_FL",
+   "system": "brakes",
+   "label": "Front-left outer brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    0.7,
+    0.3568,
+    1.2685
+   ],
+   "bbox": [
+    [
+     0.691,
+     0.29,
+     1.2261
+    ],
+    [
+     0.709,
+     0.4237,
+     1.311
+    ]
+   ],
+   "explode_vector": [
+    0.16,
+    -0.0154,
+    -0.3928
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "tyre_FR",
+   "gltf_node_name": "C__tyre_FR",
+   "assembly_id": "corner_FR",
+   "system": "wheels",
+   "label": "Front-right tyre",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7774,
+    0.3866,
+    1.3934
+   ],
+   "bbox": [
+    [
+     -1.0092,
+     0.0339,
+     1.0525
+    ],
+    [
+     -0.5456,
+     0.7393,
+     1.7343
+    ]
+   ],
+   "explode_vector": [
+    -0.62,
+    0.0,
+    0.0
+   ],
+   "triangles": 780,
+   "role_hint": "",
+   "fitment_aliases": [
+    "tire",
+    "tyre"
+   ],
+   "operation_codes": [
+    "TYR-RPL",
+    "TYR-RPR",
+    "TYR-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "rim_FR",
+   "gltf_node_name": "C__rim_FR",
+   "assembly_id": "corner_FR",
+   "system": "wheels",
+   "label": "Front-right wheel rim",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7789,
+    0.3876,
+    1.3941
+   ],
+   "bbox": [
+    [
+     -0.9996,
+     0.0926,
+     1.1239
+    ],
+    [
+     -0.5582,
+     0.6826,
+     1.6642
+    ]
+   ],
+   "explode_vector": [
+    -0.42,
+    0.0,
+    0.0
+   ],
+   "triangles": 3541,
+   "role_hint": "",
+   "fitment_aliases": [
+    "wheel",
+    "alloy"
+   ],
+   "operation_codes": [
+    "WHL-RPL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "wheel_hub_FR",
+   "gltf_node_name": "C__wheel_hub_FR",
+   "assembly_id": "corner_FR",
+   "system": "wheels",
+   "label": "Front-right hub cap & lug nuts",
+   "layer": "mechanical",
+   "anchor": [
+    -0.8113,
+    0.3878,
+    1.4038
+   ],
+   "bbox": [
+    [
+     -0.9079,
+     0.1868,
+     1.1816
+    ],
+    [
+     -0.7146,
+     0.5888,
+     1.626
+    ]
+   ],
+   "explode_vector": [
+    -0.27,
+    0.0,
+    0.0
+   ],
+   "triangles": 2559,
+   "role_hint": "",
+   "fitment_aliases": [
+    "hub",
+    "lug"
+   ],
+   "operation_codes": [
+    "HUB-INS"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_disc_FR",
+   "gltf_node_name": "C__brake_disc_FR",
+   "assembly_id": "corner_FR",
+   "system": "brakes",
+   "label": "Front-right brake disc / rotor",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7099,
+    0.3839,
+    1.3935
+   ],
+   "bbox": [
+    [
+     -0.8616,
+     0.1078,
+     1.117
+    ],
+    [
+     -0.5582,
+     0.6599,
+     1.6699
+    ]
+   ],
+   "explode_vector": [
+    -0.13,
+    0.0,
+    0.0
+   ],
+   "triangles": 202,
+   "role_hint": "",
+   "fitment_aliases": [
+    "rotor",
+    "disc"
+   ],
+   "operation_codes": [
+    "BRK-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_caliper_FR",
+   "gltf_node_name": "C__brake_caliper_FR",
+   "assembly_id": "corner_FR",
+   "system": "brakes",
+   "label": "Front-right brake caliper",
+   "layer": "mechanical",
+   "anchor": [
+    -0.6826,
+    0.3573,
+    1.2408
+   ],
+   "bbox": [
+    [
+     -0.7706,
+     0.2113,
+     1.1903
+    ],
+    [
+     -0.5947,
+     0.5033,
+     1.2912
+    ]
+   ],
+   "explode_vector": [
+    -0.06,
+    -0.0377,
+    -0.1964
+   ],
+   "triangles": 244,
+   "role_hint": "",
+   "fitment_aliases": [
+    "caliper"
+   ],
+   "operation_codes": [
+    "BRK-CAL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_pad_inner_FR",
+   "gltf_node_name": "C__brake_pad_inner_FR",
+   "assembly_id": "corner_FR",
+   "system": "brakes",
+   "label": "Front-right inner brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    -0.6546,
+    0.3578,
+    1.2685
+   ],
+   "bbox": [
+    [
+     -0.6636,
+     0.2909,
+     1.2261
+    ],
+    [
+     -0.6456,
+     0.4246,
+     1.311
+    ]
+   ],
+   "explode_vector": [
+    -0.02,
+    -0.0154,
+    -0.3928
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "brake_pad_outer_FR",
+   "gltf_node_name": "C__brake_pad_outer_FR",
+   "assembly_id": "corner_FR",
+   "system": "brakes",
+   "label": "Front-right outer brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7106,
+    0.3578,
+    1.2685
+   ],
+   "bbox": [
+    [
+     -0.7196,
+     0.2909,
+     1.2261
+    ],
+    [
+     -0.7016,
+     0.4246,
+     1.311
+    ]
+   ],
+   "explode_vector": [
+    -0.16,
+    -0.0154,
+    -0.3928
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "tyre_RL",
+   "gltf_node_name": "C__tyre_RL",
+   "assembly_id": "corner_RL",
+   "system": "wheels",
+   "label": "Rear-left tyre",
+   "layer": "mechanical",
+   "anchor": [
+    0.7977,
+    0.3788,
+    -1.134
+   ],
+   "bbox": [
+    [
+     0.6147,
+     0.0327,
+     -1.4748
+    ],
+    [
+     0.9807,
+     0.7249,
+     -0.7931
+    ]
+   ],
+   "explode_vector": [
+    0.62,
+    0.0,
+    0.0
+   ],
+   "triangles": 780,
+   "role_hint": "",
+   "fitment_aliases": [
+    "tire",
+    "tyre"
+   ],
+   "operation_codes": [
+    "TYR-RPL",
+    "TYR-RPR",
+    "TYR-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "rim_RL",
+   "gltf_node_name": "C__rim_RL",
+   "assembly_id": "corner_RL",
+   "system": "wheels",
+   "label": "Rear-left wheel rim",
+   "layer": "mechanical",
+   "anchor": [
+    0.7979,
+    0.3791,
+    -1.1333
+   ],
+   "bbox": [
+    [
+     0.6173,
+     0.0979,
+     -1.4034
+    ],
+    [
+     0.9784,
+     0.6602,
+     -0.8631
+    ]
+   ],
+   "explode_vector": [
+    0.42,
+    0.0,
+    0.0
+   ],
+   "triangles": 3541,
+   "role_hint": "",
+   "fitment_aliases": [
+    "wheel",
+    "alloy"
+   ],
+   "operation_codes": [
+    "WHL-RPL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "wheel_hub_RL",
+   "gltf_node_name": "C__wheel_hub_RL",
+   "assembly_id": "corner_RL",
+   "system": "wheels",
+   "label": "Rear-left hub cap & lug nuts",
+   "layer": "mechanical",
+   "anchor": [
+    0.8482,
+    0.3792,
+    -1.1236
+   ],
+   "bbox": [
+    [
+     0.7648,
+     0.1696,
+     -1.3458
+    ],
+    [
+     0.9317,
+     0.5888,
+     -0.9014
+    ]
+   ],
+   "explode_vector": [
+    0.27,
+    0.0,
+    0.0
+   ],
+   "triangles": 2559,
+   "role_hint": "",
+   "fitment_aliases": [
+    "hub",
+    "lug"
+   ],
+   "operation_codes": [
+    "HUB-INS"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_disc_RL",
+   "gltf_node_name": "C__brake_disc_RL",
+   "assembly_id": "corner_RL",
+   "system": "brakes",
+   "label": "Rear-left brake disc / rotor",
+   "layer": "mechanical",
+   "anchor": [
+    0.7228,
+    0.3776,
+    -1.1339
+   ],
+   "bbox": [
+    [
+     0.6173,
+     0.0895,
+     -1.4103
+    ],
+    [
+     0.8282,
+     0.6657,
+     -0.8574
+    ]
+   ],
+   "explode_vector": [
+    0.13,
+    0.0,
+    0.0
+   ],
+   "triangles": 202,
+   "role_hint": "",
+   "fitment_aliases": [
+    "rotor",
+    "disc"
+   ],
+   "operation_codes": [
+    "BRK-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_caliper_RL",
+   "gltf_node_name": "C__brake_caliper_RL",
+   "assembly_id": "corner_RL",
+   "system": "brakes",
+   "label": "Rear-left brake caliper",
+   "layer": "mechanical",
+   "anchor": [
+    0.6961,
+    0.3668,
+    -1.2866
+   ],
+   "bbox": [
+    [
+     0.623,
+     0.2202,
+     -1.337
+    ],
+    [
+     0.7691,
+     0.5135,
+     -1.2362
+    ]
+   ],
+   "explode_vector": [
+    0.06,
+    -0.0156,
+    -0.1994
+   ],
+   "triangles": 244,
+   "role_hint": "",
+   "fitment_aliases": [
+    "caliper"
+   ],
+   "operation_codes": [
+    "BRK-CAL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_pad_inner_RL",
+   "gltf_node_name": "C__brake_pad_inner_RL",
+   "assembly_id": "corner_RL",
+   "system": "brakes",
+   "label": "Rear-left inner brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    0.6681,
+    0.367,
+    -1.2596
+   ],
+   "bbox": [
+    [
+     0.6591,
+     0.3001,
+     -1.299
+    ],
+    [
+     0.6771,
+     0.434,
+     -1.2202
+    ]
+   ],
+   "explode_vector": [
+    0.02,
+    0.0288,
+    -0.3988
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "brake_pad_outer_RL",
+   "gltf_node_name": "C__brake_pad_outer_RL",
+   "assembly_id": "corner_RL",
+   "system": "brakes",
+   "label": "Rear-left outer brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    0.7241,
+    0.367,
+    -1.2596
+   ],
+   "bbox": [
+    [
+     0.7151,
+     0.3001,
+     -1.299
+    ],
+    [
+     0.7331,
+     0.434,
+     -1.2202
+    ]
+   ],
+   "explode_vector": [
+    0.16,
+    0.0288,
+    -0.3988
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "tyre_RR",
+   "gltf_node_name": "C__tyre_RR",
+   "assembly_id": "corner_RR",
+   "system": "wheels",
+   "label": "Rear-right tyre",
+   "layer": "mechanical",
+   "anchor": [
+    -0.8002,
+    0.3797,
+    -1.134
+   ],
+   "bbox": [
+    [
+     -0.9832,
+     0.0336,
+     -1.4748
+    ],
+    [
+     -0.6172,
+     0.7258,
+     -0.7931
+    ]
+   ],
+   "explode_vector": [
+    -0.62,
+    0.0,
+    0.0
+   ],
+   "triangles": 780,
+   "role_hint": "",
+   "fitment_aliases": [
+    "tire",
+    "tyre"
+   ],
+   "operation_codes": [
+    "TYR-RPL",
+    "TYR-RPR",
+    "TYR-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "rim_RR",
+   "gltf_node_name": "C__rim_RR",
+   "assembly_id": "corner_RR",
+   "system": "wheels",
+   "label": "Rear-right wheel rim",
+   "layer": "mechanical",
+   "anchor": [
+    -0.8004,
+    0.38,
+    -1.1333
+   ],
+   "bbox": [
+    [
+     -0.9809,
+     0.0989,
+     -1.4034
+    ],
+    [
+     -0.6199,
+     0.6612,
+     -0.8631
+    ]
+   ],
+   "explode_vector": [
+    -0.42,
+    0.0,
+    0.0
+   ],
+   "triangles": 3541,
+   "role_hint": "",
+   "fitment_aliases": [
+    "wheel",
+    "alloy"
+   ],
+   "operation_codes": [
+    "WHL-RPL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "wheel_hub_RR",
+   "gltf_node_name": "C__wheel_hub_RR",
+   "assembly_id": "corner_RR",
+   "system": "wheels",
+   "label": "Rear-right hub cap & lug nuts",
+   "layer": "mechanical",
+   "anchor": [
+    -0.8508,
+    0.3802,
+    -1.1236
+   ],
+   "bbox": [
+    [
+     -0.9342,
+     0.1706,
+     -1.3458
+    ],
+    [
+     -0.7673,
+     0.5898,
+     -0.9014
+    ]
+   ],
+   "explode_vector": [
+    -0.27,
+    0.0,
+    0.0
+   ],
+   "triangles": 2559,
+   "role_hint": "",
+   "fitment_aliases": [
+    "hub",
+    "lug"
+   ],
+   "operation_codes": [
+    "HUB-INS"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_disc_RR",
+   "gltf_node_name": "C__brake_disc_RR",
+   "assembly_id": "corner_RR",
+   "system": "brakes",
+   "label": "Rear-right brake disc / rotor",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7253,
+    0.3786,
+    -1.1339
+   ],
+   "bbox": [
+    [
+     -0.8307,
+     0.0904,
+     -1.4103
+    ],
+    [
+     -0.6199,
+     0.6667,
+     -0.8574
+    ]
+   ],
+   "explode_vector": [
+    -0.13,
+    0.0,
+    0.0
+   ],
+   "triangles": 202,
+   "role_hint": "",
+   "fitment_aliases": [
+    "rotor",
+    "disc"
+   ],
+   "operation_codes": [
+    "BRK-ROT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_caliper_RR",
+   "gltf_node_name": "C__brake_caliper_RR",
+   "assembly_id": "corner_RR",
+   "system": "brakes",
+   "label": "Rear-right brake caliper",
+   "layer": "mechanical",
+   "anchor": [
+    -0.6986,
+    0.3678,
+    -1.2866
+   ],
+   "bbox": [
+    [
+     -0.7716,
+     0.2211,
+     -1.337
+    ],
+    [
+     -0.6255,
+     0.5145,
+     -1.2362
+    ]
+   ],
+   "explode_vector": [
+    -0.06,
+    -0.0156,
+    -0.1994
+   ],
+   "triangles": 244,
+   "role_hint": "",
+   "fitment_aliases": [
+    "caliper"
+   ],
+   "operation_codes": [
+    "BRK-CAL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "brake_pad_inner_RR",
+   "gltf_node_name": "C__brake_pad_inner_RR",
+   "assembly_id": "corner_RR",
+   "system": "brakes",
+   "label": "Rear-right inner brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    -0.6706,
+    0.368,
+    -1.2596
+   ],
+   "bbox": [
+    [
+     -0.6796,
+     0.301,
+     -1.299
+    ],
+    [
+     -0.6616,
+     0.4349,
+     -1.2202
+    ]
+   ],
+   "explode_vector": [
+    -0.02,
+    0.0288,
+    -0.3988
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "brake_pad_outer_RR",
+   "gltf_node_name": "C__brake_pad_outer_RR",
+   "assembly_id": "corner_RR",
+   "system": "brakes",
+   "label": "Rear-right outer brake pad",
+   "layer": "mechanical",
+   "anchor": [
+    -0.7266,
+    0.368,
+    -1.2596
+   ],
+   "bbox": [
+    [
+     -0.7356,
+     0.301,
+     -1.299
+    ],
+    [
+     -0.7176,
+     0.4349,
+     -1.2202
+    ]
+   ],
+   "explode_vector": [
+    -0.16,
+    0.0288,
+    -0.3988
+   ],
+   "triangles": 108,
+   "role_hint": "",
+   "fitment_aliases": [
+    "pad"
+   ],
+   "operation_codes": [
+    "BRK-PAD"
+   ],
+   "geometry_source": "authored_by_pravex_simplified"
+  },
+  {
+   "component_id": "brake_booster",
+   "gltf_node_name": "C__brake_booster",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Brake booster & master cylinder",
+   "layer": "mechanical",
+   "anchor": [
+    0.4418,
+    0.687,
+    1.0686
+   ],
+   "bbox": [
+    [
+     0.1506,
+     0.5367,
+     0.8643
+    ],
+    [
+     0.7329,
+     0.8374,
+     1.2728
+    ]
+   ],
+   "explode_vector": [
+    0.208,
+    0.156,
+    -0.104
+   ],
+   "triangles": 1787,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BRK-MC"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "accessory_drive_belt",
+   "gltf_node_name": "C__accessory_drive_belt",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Accessory drive: pulleys & belt",
+   "layer": "mechanical",
+   "anchor": [
+    -0.1349,
+    0.6081,
+    1.6468
+   ],
+   "bbox": [
+    [
+     -0.5093,
+     0.4524,
+     1.3096
+    ],
+    [
+     0.2395,
+     0.7638,
+     1.9839
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.0825,
+    0.3298
+   ],
+   "triangles": 9397,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ENG-BELT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "engine_block_head",
+   "gltf_node_name": "C__engine_block_head",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Engine block & cylinder head",
+   "layer": "mechanical",
+   "anchor": [
+    0.0275,
+    0.6363,
+    1.2691
+   ],
+   "bbox": [
+    [
+     -0.1463,
+     0.4863,
+     0.9297
+    ],
+    [
+     0.2013,
+     0.7863,
+     1.6085
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.34,
+    0.0
+   ],
+   "triangles": 3423,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ENG-HEAD",
+    "ENG-GSK"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "strut_tower_right",
+   "gltf_node_name": "C__strut_tower_right",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Right strut tower & turbo",
+   "layer": "mechanical",
+   "anchor": [
+    -0.404,
+    0.6234,
+    1.4425
+   ],
+   "bbox": [
+    [
+     -0.7175,
+     0.4171,
+     1.1434
+    ],
+    [
+     -0.0905,
+     0.8297,
+     1.7415
+    ]
+   ],
+   "explode_vector": [
+    -0.2736,
+    0.1231,
+    0.0
+   ],
+   "triangles": 5024,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "SUS-STR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "cowl_ignition_coils",
+   "gltf_node_name": "C__cowl_ignition_coils",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Cowl, firewall & ignition coils",
+   "layer": "mechanical",
+   "anchor": [
+    0.0002,
+    0.6544,
+    1.0026
+   ],
+   "bbox": [
+    [
+     -0.7115,
+     0.4174,
+     0.7249
+    ],
+    [
+     0.712,
+     0.8915,
+     1.2803
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.1163,
+    -0.2326
+   ],
+   "triangles": 3109,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "IGN-COIL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "alternator",
+   "gltf_node_name": "C__alternator",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Alternator & A/C compressor",
+   "layer": "mechanical",
+   "anchor": [
+    0.2861,
+    0.5816,
+    1.5948
+   ],
+   "bbox": [
+    [
+     0.0309,
+     0.4232,
+     1.4578
+    ],
+    [
+     0.5413,
+     0.74,
+     1.7318
+    ]
+   ],
+   "explode_vector": [
+    0.191,
+    0.0318,
+    0.2547
+   ],
+   "triangles": 3509,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ELE-ALT",
+    "ENG-NOISE"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "air_filter_box",
+   "gltf_node_name": "C__air_filter_box",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Air filter box",
+   "layer": "mechanical",
+   "anchor": [
+    -0.5008,
+    0.6224,
+    1.7458
+   ],
+   "bbox": [
+    [
+     -0.6604,
+     0.4894,
+     1.4298
+    ],
+    [
+     -0.3412,
+     0.7554,
+     2.0618
+    ]
+   ],
+   "explode_vector": [
+    -0.1894,
+    0.1353,
+    0.1894
+   ],
+   "triangles": 1841,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ENG-AIR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "fluid_reservoirs",
+   "gltf_node_name": "C__fluid_reservoirs",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Coolant & washer reservoirs",
+   "layer": "mechanical",
+   "anchor": [
+    0.4851,
+    0.5492,
+    1.8285
+   ],
+   "bbox": [
+    [
+     0.3098,
+     0.343,
+     1.6307
+    ],
+    [
+     0.6604,
+     0.7554,
+     2.0262
+    ]
+   ],
+   "explode_vector": [
+    0.1849,
+    0.1057,
+    0.2113
+   ],
+   "triangles": 1296,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "CLN-RES"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "strut_tower_left",
+   "gltf_node_name": "C__strut_tower_left",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Left strut tower",
+   "layer": "mechanical",
+   "anchor": [
+    0.4612,
+    0.6447,
+    1.3474
+   ],
+   "bbox": [
+    [
+     0.2049,
+     0.4735,
+     0.9533
+    ],
+    [
+     0.7175,
+     0.8158,
+     1.7415
+    ]
+   ],
+   "explode_vector": [
+    0.2736,
+    0.1231,
+    0.0
+   ],
+   "triangles": 1426,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "SUS-STR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "intake_plenum",
+   "gltf_node_name": "C__intake_plenum",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Intake plenum & throttle body",
+   "layer": "mechanical",
+   "anchor": [
+    -0.414,
+    0.6698,
+    1.0691
+   ],
+   "bbox": [
+    [
+     -0.7329,
+     0.5023,
+     0.8555
+    ],
+    [
+     -0.095,
+     0.8374,
+     1.2827
+    ]
+   ],
+   "explode_vector": [
+    -0.2028,
+    0.1775,
+    -0.0761
+   ],
+   "triangles": 3540,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ENG-INT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "radiator_support",
+   "gltf_node_name": "C__radiator_support",
+   "assembly_id": "engine_bay",
+   "system": "engine",
+   "label": "Radiator support & lines",
+   "layer": "mechanical",
+   "anchor": [
+    0.2389,
+    0.4723,
+    1.5232
+   ],
+   "bbox": [
+    [
+     0.0292,
+     0.2271,
+     1.0799
+    ],
+    [
+     0.4486,
+     0.7175,
+     1.9665
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    -0.05,
+    0.34
+   ],
+   "triangles": 218,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "CLN-RAD"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_outer_panel_L",
+   "gltf_node_name": "C__door_outer_panel_L",
+   "assembly_id": "door_L",
+   "system": "body",
+   "label": "Left door outer panel",
+   "layer": "body",
+   "anchor": [
+    0.7846,
+    0.6344,
+    0.0907
+   ],
+   "bbox": [
+    [
+     0.6244,
+     0.286,
+     -0.5826
+    ],
+    [
+     0.9447,
+     0.9828,
+     0.764
+    ]
+   ],
+   "explode_vector": [
+    0.42,
+    0.0,
+    0.05
+   ],
+   "triangles": 3881,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-DOR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_glass_L",
+   "gltf_node_name": "C__door_glass_L",
+   "assembly_id": "door_L",
+   "system": "body",
+   "label": "Left door window glass",
+   "layer": "glass",
+   "anchor": [
+    0.6414,
+    1.0432,
+    -0.0062
+   ],
+   "bbox": [
+    [
+     0.5412,
+     0.8948,
+     -0.5218
+    ],
+    [
+     0.7416,
+     1.1916,
+     0.5093
+    ]
+   ],
+   "explode_vector": [
+    0.22,
+    0.34,
+    0.0
+   ],
+   "triangles": 269,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-GLS",
+    "BDY-REG"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_trim_panel_L",
+   "gltf_node_name": "C__door_trim_panel_L",
+   "assembly_id": "door_L",
+   "system": "body",
+   "label": "Left door trim panel & speaker",
+   "layer": "cabin",
+   "anchor": [
+    0.7478,
+    0.607,
+    0.0406
+   ],
+   "bbox": [
+    [
+     0.6219,
+     0.2958,
+     -0.5705
+    ],
+    [
+     0.8738,
+     0.9181,
+     0.6518
+    ]
+   ],
+   "explode_vector": [
+    0.2,
+    0.0,
+    -0.05
+   ],
+   "triangles": 3289,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-TRM"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_outer_panel_R",
+   "gltf_node_name": "C__door_outer_panel_R",
+   "assembly_id": "door_R",
+   "system": "body",
+   "label": "Right door outer panel",
+   "layer": "body",
+   "anchor": [
+    -0.7846,
+    0.6344,
+    0.0907
+   ],
+   "bbox": [
+    [
+     -0.9447,
+     0.286,
+     -0.5826
+    ],
+    [
+     -0.6244,
+     0.9828,
+     0.764
+    ]
+   ],
+   "explode_vector": [
+    -0.42,
+    0.0,
+    0.05
+   ],
+   "triangles": 3900,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-DOR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_glass_R",
+   "gltf_node_name": "C__door_glass_R",
+   "assembly_id": "door_R",
+   "system": "body",
+   "label": "Right door window glass",
+   "layer": "glass",
+   "anchor": [
+    -0.6415,
+    1.0432,
+    -0.0062
+   ],
+   "bbox": [
+    [
+     -0.7416,
+     0.8948,
+     -0.5218
+    ],
+    [
+     -0.5414,
+     1.1916,
+     0.5093
+    ]
+   ],
+   "explode_vector": [
+    -0.22,
+    0.34,
+    0.0
+   ],
+   "triangles": 270,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-GLS",
+    "BDY-REG"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_trim_panel_R",
+   "gltf_node_name": "C__door_trim_panel_R",
+   "assembly_id": "door_R",
+   "system": "body",
+   "label": "Right door trim panel & speaker",
+   "layer": "cabin",
+   "anchor": [
+    -0.7478,
+    0.607,
+    0.0406
+   ],
+   "bbox": [
+    [
+     -0.8738,
+     0.2958,
+     -0.5705
+    ],
+    [
+     -0.6219,
+     0.9181,
+     0.6518
+    ]
+   ],
+   "explode_vector": [
+    -0.2,
+    0.0,
+    -0.05
+   ],
+   "triangles": 3189,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-TRM"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_mirror_L",
+   "gltf_node_name": "C__door_mirror_L",
+   "assembly_id": "door_L",
+   "system": "body",
+   "label": "Left door mirror",
+   "layer": "body",
+   "anchor": [
+    0.4208,
+    0.9956,
+    0.3102
+   ],
+   "bbox": [
+    [
+     -0.0954,
+     0.8846,
+     0.2125
+    ],
+    [
+     0.937,
+     1.1066,
+     0.408
+    ]
+   ],
+   "explode_vector": [
+    0.3,
+    0.1,
+    0.12
+   ],
+   "triangles": 121,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-MIR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "door_mirror_R",
+   "gltf_node_name": "C__door_mirror_R",
+   "assembly_id": "door_R",
+   "system": "body",
+   "label": "Right door mirror",
+   "layer": "body",
+   "anchor": [
+    -0.8696,
+    0.9279,
+    0.3634
+   ],
+   "bbox": [
+    [
+     -0.937,
+     0.8846,
+     0.3189
+    ],
+    [
+     -0.8022,
+     0.9712,
+     0.408
+    ]
+   ],
+   "explode_vector": [
+    -0.3,
+    0.1,
+    0.12
+   ],
+   "triangles": 97,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-MIR"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "hood_panel",
+   "gltf_node_name": "C__hood_panel",
+   "assembly_id": "hood",
+   "system": "body",
+   "label": "Hood / bonnet",
+   "layer": "body",
+   "anchor": [
+    0.0,
+    0.7837,
+    1.4225
+   ],
+   "bbox": [
+    [
+     -0.7549,
+     0.6531,
+     0.6711
+    ],
+    [
+     0.7549,
+     0.9142,
+     2.1738
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.42,
+    0.08
+   ],
+   "triangles": 6358,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-HOD"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "hood_frame",
+   "gltf_node_name": "C__hood_frame",
+   "assembly_id": "hood",
+   "system": "body",
+   "label": "Front fascia & hood frame",
+   "layer": "body",
+   "anchor": [
+    -0.1069,
+    0.7484,
+    1.5657
+   ],
+   "bbox": [
+    [
+     -0.5563,
+     0.5952,
+     0.994
+    ],
+    [
+     0.3424,
+     0.9015,
+     2.1374
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.12,
+    0.3
+   ],
+   "triangles": 1706,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-BMP"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "boot_lid",
+   "gltf_node_name": "C__boot_lid",
+   "assembly_id": "boot",
+   "system": "body",
+   "label": "Boot lid / hatch",
+   "layer": "body",
+   "anchor": [
+    0.0,
+    1.0567,
+    -1.3815
+   ],
+   "bbox": [
+    [
+     -0.6507,
+     0.8681,
+     -2.0667
+    ],
+    [
+     0.6507,
+     1.2452,
+     -0.6964
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.38,
+    -0.1
+   ],
+   "triangles": 3668,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-BOT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "boot_glass",
+   "gltf_node_name": "C__boot_glass",
+   "assembly_id": "boot",
+   "system": "body",
+   "label": "Rear hatch glass",
+   "layer": "glass",
+   "anchor": [
+    -0.0001,
+    1.0711,
+    -1.4223
+   ],
+   "bbox": [
+    [
+     -0.5433,
+     0.9369,
+     -2.0056
+    ],
+    [
+     0.543,
+     1.2053,
+     -0.8389
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.6,
+    -0.05
+   ],
+   "triangles": 486,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-GLS"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "boot_spoiler",
+   "gltf_node_name": "C__boot_spoiler",
+   "assembly_id": "boot",
+   "system": "body",
+   "label": "Rear spoiler & brake light",
+   "layer": "body",
+   "anchor": [
+    -0.0001,
+    1.0281,
+    -1.3858
+   ],
+   "bbox": [
+    [
+     -0.6473,
+     0.8264,
+     -2.0667
+    ],
+    [
+     0.6471,
+     1.2299,
+     -0.7048
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.3,
+    -0.35
+   ],
+   "triangles": 4194,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "BDY-SPL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "seat_driver",
+   "gltf_node_name": "C__seat_driver",
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "label": "Driver seat",
+   "layer": "cabin",
+   "anchor": [
+    0.3613,
+    0.6621,
+    -0.1053
+   ],
+   "bbox": [
+    [
+     0.0851,
+     0.223,
+     -0.531
+    ],
+    [
+     0.6375,
+     1.1012,
+     0.3204
+    ]
+   ],
+   "explode_vector": [
+    0.12,
+    0.42,
+    0.0
+   ],
+   "triangles": 3596,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-SEA"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "seat_belt_driver",
+   "gltf_node_name": "C__seat_belt_driver",
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "label": "Driver seat belt",
+   "layer": "cabin",
+   "anchor": [
+    0.3729,
+    0.5574,
+    -0.3049
+   ],
+   "bbox": [
+    [
+     0.0872,
+     0.2244,
+     -0.5803
+    ],
+    [
+     0.6586,
+     0.8903,
+     -0.0295
+    ]
+   ],
+   "explode_vector": [
+    0.3,
+    0.2,
+    0.0
+   ],
+   "triangles": 2396,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-BLT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "seat_passenger",
+   "gltf_node_name": "C__seat_passenger",
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "label": "Passenger seat",
+   "layer": "cabin",
+   "anchor": [
+    -0.3907,
+    0.6583,
+    -0.0831
+   ],
+   "bbox": [
+    [
+     -0.6669,
+     0.223,
+     -0.5265
+    ],
+    [
+     -0.1145,
+     1.0935,
+     0.3603
+    ]
+   ],
+   "explode_vector": [
+    -0.12,
+    0.42,
+    0.0
+   ],
+   "triangles": 3596,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-SEA"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "seat_belt_passenger",
+   "gltf_node_name": "C__seat_belt_passenger",
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "label": "Passenger seat belt",
+   "layer": "cabin",
+   "anchor": [
+    -0.4023,
+    0.5544,
+    -0.285
+   ],
+   "bbox": [
+    [
+     -0.6879,
+     0.2244,
+     -0.5803
+    ],
+    [
+     -0.1166,
+     0.8844,
+     0.0104
+    ]
+   ],
+   "explode_vector": [
+    -0.3,
+    0.2,
+    0.0
+   ],
+   "triangles": 2396,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "INT-BLT"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "steering_wheel",
+   "gltf_node_name": "C__steering_wheel",
+   "assembly_id": "cabin",
+   "system": "cabin",
+   "label": "Steering wheel & column",
+   "layer": "cabin",
+   "anchor": [
+    0.3403,
+    0.7828,
+    0.2417
+   ],
+   "bbox": [
+    [
+     0.1596,
+     0.6114,
+     0.1573
+    ],
+    [
+     0.5209,
+     0.9541,
+     0.3261
+    ]
+   ],
+   "explode_vector": [
+    0.0,
+    0.12,
+    -0.3
+   ],
+   "triangles": 3022,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "STR-WHL"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "headlight_L",
+   "gltf_node_name": "C__headlight_L",
+   "assembly_id": "lighting",
+   "system": "electrical",
+   "label": "Left headlight",
+   "layer": "light",
+   "anchor": [
+    0.588,
+    0.5508,
+    2.0165
+   ],
+   "bbox": [
+    [
+     0.314,
+     0.4054,
+     1.7652
+    ],
+    [
+     0.8621,
+     0.6962,
+     2.2678
+    ]
+   ],
+   "explode_vector": [
+    0.18,
+    0.12,
+    0.3
+   ],
+   "triangles": 3570,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ELE-LMP"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "headlight_R",
+   "gltf_node_name": "C__headlight_R",
+   "assembly_id": "lighting",
+   "system": "electrical",
+   "label": "Right headlight",
+   "layer": "light",
+   "anchor": [
+    -0.588,
+    0.5508,
+    2.0165
+   ],
+   "bbox": [
+    [
+     -0.8621,
+     0.4054,
+     1.7652
+    ],
+    [
+     -0.314,
+     0.6962,
+     2.2678
+    ]
+   ],
+   "explode_vector": [
+    -0.18,
+    0.12,
+    0.3
+   ],
+   "triangles": 3570,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ELE-LMP"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "taillight_L",
+   "gltf_node_name": "C__taillight_L",
+   "assembly_id": "lighting",
+   "system": "electrical",
+   "label": "Left tail light",
+   "layer": "light",
+   "anchor": [
+    0.4386,
+    0.6912,
+    -1.8943
+   ],
+   "bbox": [
+    [
+     0.0262,
+     0.5136,
+     -2.1359
+    ],
+    [
+     0.8511,
+     0.8687,
+     -1.6528
+    ]
+   ],
+   "explode_vector": [
+    0.18,
+    0.12,
+    -0.3
+   ],
+   "triangles": 2303,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ELE-LMP"
+   ],
+   "geometry_source": "source_model_split"
+  },
+  {
+   "component_id": "taillight_R",
+   "gltf_node_name": "C__taillight_R",
+   "assembly_id": "lighting",
+   "system": "electrical",
+   "label": "Right tail light",
+   "layer": "light",
+   "anchor": [
+    -0.4386,
+    0.6912,
+    -1.8943
+   ],
+   "bbox": [
+    [
+     -0.8511,
+     0.5136,
+     -2.1359
+    ],
+    [
+     -0.0262,
+     0.8687,
+     -1.6528
+    ]
+   ],
+   "explode_vector": [
+    -0.18,
+    0.12,
+    -0.3
+   ],
+   "triangles": 2303,
+   "role_hint": "",
+   "fitment_aliases": [],
+   "operation_codes": [
+    "ELE-LMP"
+   ],
+   "geometry_source": "source_model_split"
+  }
+ ]
+}

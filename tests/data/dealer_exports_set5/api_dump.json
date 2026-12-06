@@ -1,0 +1,32 @@
+[
+ {
+  "id": "J-1",
+  "times": {
+   "promised": "2026-12-04 16:45"
+  },
+  "labor": {
+   "minutes": 50
+  },
+  "summary": "Headlamp alignment"
+ },
+ {
+  "id": "J-2",
+  "times": {
+   "promised": "2026-12-04 18:00"
+  },
+  "labor": {
+   "minutes": "x"
+  },
+  "summary": "Clutch adjust"
+ },
+ {
+  "id": "J-3",
+  "times": {
+   "promised": "2026-12-05 10:00"
+  },
+  "labor": {
+   "minutes": 120
+  },
+  "summary": "Timing chain"
+ }
+]

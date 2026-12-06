@@ -1,0 +1,51 @@
+{
+  "calibration_days": 20,
+  "test_days": 20,
+  "history_quotes": 1031,
+  "mapping": {
+    "0.8": 0.5,
+    "0.9": 0.725,
+    "0.95": 0.85
+  },
+  "targets": {
+    "0.8": {
+      "model_quantile": 0.5,
+      "kept_uncalibrated_pct": 94.1,
+      "kept_calibrated_pct": 83.1,
+      "kept_calibrated_ci95": [
+        81.4,
+        84.4
+      ],
+      "calibration_error_pts": 3.1,
+      "promise_earlier_min_median": 30.0,
+      "promises_earlier_pct": 89.5,
+      "promises_scored": 1382
+    },
+    "0.9": {
+      "model_quantile": 0.725,
+      "kept_uncalibrated_pct": 96.6,
+      "kept_calibrated_pct": 91.9,
+      "kept_calibrated_ci95": [
+        91.1,
+        92.6
+      ],
+      "calibration_error_pts": 1.9,
+      "promise_earlier_min_median": 15.0,
+      "promises_earlier_pct": 84.8,
+      "promises_scored": 1382
+    },
+    "0.95": {
+      "model_quantile": 0.85,
+      "kept_uncalibrated_pct": 98.0,
+      "kept_calibrated_pct": 95.6,
+      "kept_calibrated_ci95": [
+        95.2,
+        96.0
+      ],
+      "calibration_error_pts": 0.6,
+      "promise_earlier_min_median": 15.0,
+      "promises_earlier_pct": 85.3,
+      "promises_scored": 1340
+    }
+  }
+}

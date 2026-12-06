@@ -1,0 +1,675 @@
+{
+  "india": {
+    "vw_dealer": {
+      "deck": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 2455250,
+          "recovery_bay_hours": 6742988,
+          "quote_promises": 3849095,
+          "network_same_day_hours": 1368800,
+          "total": 14416132
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 361982,
+          "network_transfers": 60129,
+          "quoted_promises_kept": 57889,
+          "total": 552000
+        },
+        "dealer_net": 13864132,
+        "dealer_roi_multiple": 26.1,
+        "pravex_value_capture_pct": 3.8,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      },
+      "conservative": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 2455250,
+          "recovery_bay_hours": 3371494,
+          "quote_promises": 3849095,
+          "network_same_day_hours": 1368800,
+          "total": 11044639
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 319073,
+          "network_transfers": 81991,
+          "quoted_promises_kept": 78937,
+          "total": 552000
+        },
+        "dealer_net": 10492639,
+        "dealer_roi_multiple": 20.0,
+        "pravex_value_capture_pct": 5.0,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      },
+      "promises_only": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 2455250,
+          "recovery_bay_hours": 0,
+          "quote_promises": 3849095,
+          "network_same_day_hours": 1368800,
+          "total": 7673145
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 154002,
+          "network_transfers": 166092,
+          "quoted_promises_kept": 159906,
+          "total": 552000
+        },
+        "dealer_net": 7121145,
+        "dealer_roi_multiple": 13.9,
+        "pravex_value_capture_pct": 7.2,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      },
+      "loss": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 2455250,
+          "recovery_bay_hours": 0,
+          "quote_promises": 1924548,
+          "network_same_day_hours": 684400,
+          "total": 5064197
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 233189,
+          "network_transfers": 125748,
+          "quoted_promises_kept": 121064,
+          "total": 552000
+        },
+        "dealer_net": 4512197,
+        "dealer_roi_multiple": 9.2,
+        "pravex_value_capture_pct": 10.9,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      }
+    },
+    "typical_rooftop": {
+      "deck": {
+        "visits_per_year": 15000,
+        "dealer_value": {
+          "recovery_promises": 1445625,
+          "recovery_bay_hours": 3970200,
+          "quote_promises": 2266307,
+          "network_same_day_hours": 805935,
+          "total": 8488067
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 361982,
+          "network_transfers": 60129,
+          "quoted_promises_kept": 57889,
+          "total": 552000
+        },
+        "dealer_net": 7936067,
+        "dealer_roi_multiple": 15.4,
+        "pravex_value_capture_pct": 6.5,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      },
+      "conservative": {
+        "visits_per_year": 15000,
+        "dealer_value": {
+          "recovery_promises": 1445625,
+          "recovery_bay_hours": 1985100,
+          "quote_promises": 2266307,
+          "network_same_day_hours": 805935,
+          "total": 6502967
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 319073,
+          "network_transfers": 81991,
+          "quoted_promises_kept": 78937,
+          "total": 552000
+        },
+        "dealer_net": 5950967,
+        "dealer_roi_multiple": 11.8,
+        "pravex_value_capture_pct": 8.5,
+        "pravex_gross_profit": 516000,
+        "pravex_gross_margin_pct": 93.5,
+        "cac_payback_months": 1.7,
+        "ltv_5y_to_cac": 29.3
+      },
+      "promises_only": {
+        "visits_per_year": 15000,
+        "dealer_value": {
+          "recovery_promises": 1445625,
+          "recovery_bay_hours": 0,
+          "quote_promises": 2266307,
+          "network_same_day_hours": 805935,
+          "total": 4517867
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 144562,
+          "network_transfers": 155911,
+          "quoted_promises_kept": 150104,
+          "total": 522578
+        },
+        "dealer_net": 3995289,
+        "dealer_roi_multiple": 8.6,
+        "pravex_value_capture_pct": 11.6,
+        "pravex_gross_profit": 486578,
+        "pravex_gross_margin_pct": 93.1,
+        "cac_payback_months": 1.8,
+        "ltv_5y_to_cac": 27.6
+      },
+      "loss": {
+        "visits_per_year": 15000,
+        "dealer_value": {
+          "recovery_promises": 1445625,
+          "recovery_bay_hours": 0,
+          "quote_promises": 1133153,
+          "network_same_day_hours": 402967,
+          "total": 2981746
+        },
+        "pravex_fees": {
+          "platform": 72000,
+          "outcomes": 144562,
+          "network_transfers": 77956,
+          "quoted_promises_kept": 75052,
+          "total": 369570
+        },
+        "dealer_net": 2612176,
+        "dealer_roi_multiple": 8.1,
+        "pravex_value_capture_pct": 12.4,
+        "pravex_gross_profit": 333570,
+        "pravex_gross_margin_pct": 90.3,
+        "cac_payback_months": 2.7,
+        "ltv_5y_to_cac": 19.0
+      }
+    },
+    "tekion_scale": {
+      "deck": {
+        "rooftops": 3000,
+        "pravex_arr": 1656000000,
+        "gross_profit": 1548000000,
+        "dealer_value": 25464201000
+      },
+      "conservative": {
+        "rooftops": 3000,
+        "pravex_arr": 1656000000,
+        "gross_profit": 1548000000,
+        "dealer_value": 19508901000
+      },
+      "promises_only": {
+        "rooftops": 3000,
+        "pravex_arr": 1567734000,
+        "gross_profit": 1459734000,
+        "dealer_value": 13553601000
+      },
+      "loss": {
+        "rooftops": 3000,
+        "pravex_arr": 1108710000,
+        "gross_profit": 1000710000,
+        "dealer_value": 8945238000
+      }
+    },
+    "currency": "INR",
+    "tornado_typical_conservative": [
+      {
+        "base_dealer_net": 5950967,
+        "base_pravex_profit": 516000
+      },
+      {
+        "assumption": "value_per_promise",
+        "dealer_net_low": 4095001,
+        "dealer_net_high": 7806932,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 3711931
+      },
+      {
+        "assumption": "stall_rate",
+        "dealer_net_low": 4235604,
+        "dealer_net_high": 7666329,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 3430725
+      },
+      {
+        "assumption": "quote_gain",
+        "dealer_net_low": 4817813,
+        "dealer_net_high": 7084120,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 2266307
+      },
+      {
+        "assumption": "hours_per_stall",
+        "dealer_net_low": 4958417,
+        "dealer_net_high": 6943517,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 1985100
+      },
+      {
+        "assumption": "resale",
+        "dealer_net_low": 4958417,
+        "dealer_net_high": 6943517,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 1985100
+      },
+      {
+        "assumption": "promises_per_stall",
+        "dealer_net_low": 5228154,
+        "dealer_net_high": 6673779,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 1445625
+      },
+      {
+        "assumption": "network",
+        "dealer_net_low": 5547999,
+        "dealer_net_high": 6353934,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 805935
+      },
+      {
+        "assumption": "cost_to_serve",
+        "dealer_net_low": 5950967,
+        "dealer_net_high": 5950967,
+        "pravex_profit_low": 534000,
+        "pravex_profit_high": 498000,
+        "dealer_swing": 0
+      },
+      {
+        "assumption": "cac",
+        "dealer_net_low": 5950967,
+        "dealer_net_high": 5950967,
+        "pravex_profit_low": 516000,
+        "pravex_profit_high": 516000,
+        "dealer_swing": 0
+      }
+    ],
+    "monte_carlo_typical": {
+      "draws": 10000,
+      "p_dealer_gains": 1.0,
+      "p_dealer_roi_above_3x": 1.0,
+      "p_pravex_profitable": 1.0,
+      "dealer_net_p5_median_p95": [
+        2034361,
+        5551344,
+        14586760
+      ],
+      "pravex_profit_p5_median_p95": [
+        425080,
+        486007,
+        513710
+      ]
+    },
+    "assumptions": {
+      "price_book": {
+        "currency": "INR",
+        "platform_fee_per_rooftop_month": 6000.0,
+        "fee_per_promise": 150.0,
+        "fee_per_bay_hour": 160.0,
+        "fee_per_network_transfer": 400.0,
+        "fee_per_quoted_promise_kept": 15.0,
+        "value_share_cap": 0.2,
+        "dealer_value_per_promise": 1500.0,
+        "dealer_value_per_bay_hour": 800.0
+      },
+      "cac": 75000.0,
+      "cost_to_serve_month": 3000.0,
+      "typical_visits": 15000,
+      "annual_churn": 0.08
+    }
+  },
+  "north_america": {
+    "vw_dealer": {
+      "deck": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 98210,
+          "recovery_bay_hours": 842873,
+          "quote_promises": 153964,
+          "network_same_day_hours": 171100,
+          "total": 1266147
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 20615,
+          "network_transfers": 1912,
+          "quoted_promises_kept": 1473,
+          "total": 26988
+        },
+        "dealer_net": 1239159,
+        "dealer_roi_multiple": 46.9,
+        "pravex_value_capture_pct": 2.1,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "conservative": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 98210,
+          "recovery_bay_hours": 421437,
+          "quote_promises": 153964,
+          "network_same_day_hours": 171100,
+          "total": 844711
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 17958,
+          "network_transfers": 3413,
+          "quoted_promises_kept": 2629,
+          "total": 26988
+        },
+        "dealer_net": 817723,
+        "dealer_roi_multiple": 31.3,
+        "pravex_value_capture_pct": 3.2,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "promises_only": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 98210,
+          "recovery_bay_hours": 0,
+          "quote_promises": 153964,
+          "network_same_day_hours": 171100,
+          "total": 423274
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 6025,
+          "network_transfers": 10154,
+          "quoted_promises_kept": 7821,
+          "total": 26988
+        },
+        "dealer_net": 396286,
+        "dealer_roi_multiple": 15.7,
+        "pravex_value_capture_pct": 6.4,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "loss": {
+        "visits_per_year": 25476,
+        "dealer_value": {
+          "recovery_promises": 98210,
+          "recovery_bay_hours": 0,
+          "quote_promises": 76982,
+          "network_same_day_hours": 85550,
+          "total": 260742
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 9633,
+          "network_transfers": 8116,
+          "quoted_promises_kept": 6251,
+          "total": 26988
+        },
+        "dealer_net": 233754,
+        "dealer_roi_multiple": 9.7,
+        "pravex_value_capture_pct": 10.4,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      }
+    },
+    "typical_rooftop": {
+      "deck": {
+        "visits_per_year": 16260,
+        "dealer_value": {
+          "recovery_promises": 62682,
+          "recovery_bay_hours": 537962,
+          "quote_promises": 98267,
+          "network_same_day_hours": 109204,
+          "total": 808116
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 20615,
+          "network_transfers": 1912,
+          "quoted_promises_kept": 1473,
+          "total": 26988
+        },
+        "dealer_net": 781128,
+        "dealer_roi_multiple": 29.9,
+        "pravex_value_capture_pct": 3.3,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "conservative": {
+        "visits_per_year": 16260,
+        "dealer_value": {
+          "recovery_promises": 62682,
+          "recovery_bay_hours": 268981,
+          "quote_promises": 98267,
+          "network_same_day_hours": 109204,
+          "total": 539135
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 17958,
+          "network_transfers": 3413,
+          "quoted_promises_kept": 2629,
+          "total": 26988
+        },
+        "dealer_net": 512147,
+        "dealer_roi_multiple": 20.0,
+        "pravex_value_capture_pct": 5.0,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "promises_only": {
+        "visits_per_year": 16260,
+        "dealer_value": {
+          "recovery_promises": 62682,
+          "recovery_bay_hours": 0,
+          "quote_promises": 98267,
+          "network_same_day_hours": 109204,
+          "total": 270154
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 6025,
+          "network_transfers": 10154,
+          "quoted_promises_kept": 7821,
+          "total": 26988
+        },
+        "dealer_net": 243166,
+        "dealer_roi_multiple": 10.0,
+        "pravex_value_capture_pct": 10.0,
+        "pravex_gross_profit": 22188,
+        "pravex_gross_margin_pct": 82.2,
+        "cac_payback_months": 1.4,
+        "ltv_5y_to_cac": 37.8
+      },
+      "loss": {
+        "visits_per_year": 16260,
+        "dealer_value": {
+          "recovery_promises": 62682,
+          "recovery_bay_hours": 0,
+          "quote_promises": 49134,
+          "network_same_day_hours": 54602,
+          "total": 166418
+        },
+        "pravex_fees": {
+          "platform": 2988,
+          "outcomes": 6268,
+          "network_transfers": 5282,
+          "quoted_promises_kept": 4068,
+          "total": 18606
+        },
+        "dealer_net": 147812,
+        "dealer_roi_multiple": 8.9,
+        "pravex_value_capture_pct": 11.2,
+        "pravex_gross_profit": 13806,
+        "pravex_gross_margin_pct": 74.2,
+        "cac_payback_months": 2.2,
+        "ltv_5y_to_cac": 23.5
+      }
+    },
+    "tekion_scale": {
+      "deck": {
+        "rooftops": 3000,
+        "pravex_arr": 80964000,
+        "gross_profit": 66564000,
+        "dealer_value": 2424348000
+      },
+      "conservative": {
+        "rooftops": 3000,
+        "pravex_arr": 80964000,
+        "gross_profit": 66564000,
+        "dealer_value": 1617405000
+      },
+      "promises_only": {
+        "rooftops": 3000,
+        "pravex_arr": 80964000,
+        "gross_profit": 66564000,
+        "dealer_value": 810462000
+      },
+      "loss": {
+        "rooftops": 3000,
+        "pravex_arr": 55818000,
+        "gross_profit": 41418000,
+        "dealer_value": 499254000
+      }
+    },
+    "currency": "USD",
+    "tornado_typical_conservative": [
+      {
+        "base_dealer_net": 512147,
+        "base_pravex_profit": 22188
+      },
+      {
+        "assumption": "stall_rate",
+        "dealer_net_low": 346315,
+        "dealer_net_high": 677978,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 331663
+      },
+      {
+        "assumption": "hours_per_stall",
+        "dealer_net_low": 377656,
+        "dealer_net_high": 646637,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 268981
+      },
+      {
+        "assumption": "resale",
+        "dealer_net_low": 377656,
+        "dealer_net_high": 646637,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 268981
+      },
+      {
+        "assumption": "value_per_promise",
+        "dealer_net_low": 431672,
+        "dealer_net_high": 592621,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 160949
+      },
+      {
+        "assumption": "network",
+        "dealer_net_low": 457545,
+        "dealer_net_high": 566749,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 109204
+      },
+      {
+        "assumption": "quote_gain",
+        "dealer_net_low": 463013,
+        "dealer_net_high": 561280,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 98267
+      },
+      {
+        "assumption": "promises_per_stall",
+        "dealer_net_low": 480805,
+        "dealer_net_high": 543488,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 62683
+      },
+      {
+        "assumption": "cost_to_serve",
+        "dealer_net_low": 512147,
+        "dealer_net_high": 512147,
+        "pravex_profit_low": 24588,
+        "pravex_profit_high": 19788,
+        "dealer_swing": 0
+      },
+      {
+        "assumption": "cac",
+        "dealer_net_low": 512147,
+        "dealer_net_high": 512147,
+        "pravex_profit_low": 22188,
+        "pravex_profit_high": 22188,
+        "dealer_swing": 0
+      }
+    ],
+    "monte_carlo_typical": {
+      "draws": 10000,
+      "p_dealer_gains": 1.0,
+      "p_dealer_roi_above_3x": 1.0,
+      "p_pravex_profitable": 1.0,
+      "dealer_net_p5_median_p95": [
+        193212,
+        450787,
+        1174177
+      ],
+      "pravex_profit_p5_median_p95": [
+        13380,
+        18615,
+        21907
+      ]
+    },
+    "assumptions": {
+      "price_book": {
+        "currency": "USD",
+        "platform_fee_per_rooftop_month": 249.0,
+        "fee_per_promise": 6.0,
+        "fee_per_bay_hour": 20.0,
+        "fee_per_network_transfer": 25.0,
+        "fee_per_quoted_promise_kept": 0.75,
+        "value_share_cap": 0.2,
+        "dealer_value_per_promise": 60.0,
+        "dealer_value_per_bay_hour": 100.0
+      },
+      "cac": 2500.0,
+      "cost_to_serve_month": 400.0,
+      "typical_visits": 16260,
+      "annual_churn": 0.08
+    }
+  },
+  "label": "Outcomes measured on public real days (VW history, modelled times). Unit values, stall rate, CAC, churn and cost to serve are planning assumptions; the tornado and Monte Carlo show how much each matters."
+}

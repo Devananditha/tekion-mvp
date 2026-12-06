@@ -1,0 +1,104 @@
+{
+ "weekly_board.csv": {
+  "2": [
+   "accepted",
+   "W-41",
+   1020,
+   40,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "W-42",
+   2040,
+   240,
+   null,
+   false
+  ],
+  "4": [
+   "accepted",
+   "W-43",
+   750,
+   30,
+   null,
+   false
+  ]
+ },
+ "excel_numbers.xlsx": {
+  "2": [
+   "accepted",
+   "104601",
+   900,
+   90,
+   null,
+   true
+  ],
+  "3": [
+   "accepted",
+   "104602",
+   675,
+   45,
+   null,
+   false
+  ],
+  "4": [
+   "quarantined"
+  ]
+ },
+ "mixed_units.csv": {
+  "2": [
+   "accepted",
+   "M-1",
+   960,
+   90,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "M-2",
+   900,
+   90,
+   null,
+   false
+  ],
+  "4": [
+   "accepted",
+   "M-3",
+   780,
+   45,
+   null,
+   false
+  ],
+  "5": [
+   "accepted",
+   "M-4",
+   1050,
+   120,
+   null,
+   false
+  ]
+ },
+ "semicolon_bom.csv": {
+  "2": [
+   "accepted",
+   "S-1",
+   720,
+   60,
+   null,
+   null
+  ],
+  "3": [
+   "accepted",
+   "S-2",
+   960,
+   30,
+   null,
+   true
+  ],
+  "4": [
+   "quarantined"
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "evening_wip.csv": {
+  "2": [
+   "skipped"
+  ],
+  "3": [
+   "accepted",
+   "88101",
+   870,
+   75,
+   null,
+   false
+  ],
+  "4": [
+   "accepted",
+   "88102",
+   960,
+   120,
+   null,
+   true
+  ],
+  "5": [
+   "accepted",
+   "88103",
+   1050,
+   105,
+   null,
+   false
+  ],
+  "6": [
+   "accepted",
+   "88104",
+   660,
+   45,
+   null,
+   true
+  ]
+ },
+ "dealer_api.json": {
+  "2": [
+   "accepted",
+   "X-1",
+   825,
+   90,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "X-2",
+   1080,
+   180,
+   null,
+   true
+  ],
+  "4": [
+   "quarantined"
+  ]
+ },
+ "quoted_cells.csv": {
+  "2": [
+   "accepted",
+   "51001",
+   900,
+   24,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "51002",
+   1020,
+   90,
+   null,
+   true
+  ],
+  "4": [
+   "quarantined"
+  ]
+ },
+ "pasted_from_chat.txt": {
+  "1": [
+   "accepted",
+   "7781",
+   720,
+   90,
+   null,
+   true
+  ],
+  "2": [
+   "accepted",
+   "7782",
+   1020,
+   45,
+   null,
+   false
+  ],
+  "3": [
+   "accepted",
+   "7783",
+   1080,
+   20,
+   null,
+   false
+  ]
+ }
+}

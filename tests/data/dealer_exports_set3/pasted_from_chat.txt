@@ -1,0 +1,3 @@
+7781 | Service A | 1.5 hrs | 12:00 | waiting
+7782 | Brake noise check | 45 min | 17:00 | drop off
+7783 | Headlight bulb | 20 min | 18:00 | drop off

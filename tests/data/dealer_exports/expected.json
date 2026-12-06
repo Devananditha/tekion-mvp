@@ -1,0 +1,316 @@
+{
+ "open_ro_report.csv": {
+  "4": [
+   "accepted",
+   "104512",
+   690,
+   48,
+   "general",
+   true
+  ],
+  "5": [
+   "accepted",
+   "104512",
+   690,
+   30,
+   "general",
+   true
+  ],
+  "6": [
+   "accepted",
+   "104518",
+   960,
+   126,
+   "general",
+   false
+  ],
+  "7": [
+   "accepted",
+   "104520",
+   1050,
+   60,
+   "diagnostics",
+   false
+  ],
+  "8": [
+   "skipped"
+  ],
+  "9": [
+   "quarantined"
+  ],
+  "10": [
+   "accepted",
+   "104524",
+   1020,
+   144,
+   "electrical",
+   true
+  ],
+  "11": [
+   "skipped"
+  ]
+ },
+ "dms_export_semicolon.csv": {
+  "2": [
+   "accepted",
+   "JC-2207",
+   720,
+   90,
+   "general",
+   true
+  ],
+  "3": [
+   "accepted",
+   "JC-2208",
+   1020,
+   120,
+   "general",
+   false
+  ],
+  "4": [
+   "accepted",
+   "JC-2209",
+   1050,
+   180,
+   "ev",
+   false
+  ],
+  "5": [
+   "duplicate"
+  ],
+  "6": [
+   "accepted",
+   "JC-2210",
+   2100,
+   60,
+   "alignment",
+   false
+  ],
+  "7": [
+   "quarantined"
+  ]
+ },
+ "workshop_export.txt": {
+  "2": [
+   "accepted",
+   "RO-9001",
+   780,
+   60,
+   "general",
+   true
+  ],
+  "3": [
+   "accepted",
+   "RO-9002",
+   990,
+   45,
+   "diagnostics",
+   false
+  ],
+  "4": [
+   "accepted",
+   "RO-9003",
+   1065,
+   90,
+   "ev",
+   false
+  ],
+  "5": [
+   "quarantined"
+  ],
+  "6": [
+   "accepted",
+   "RO-9004",
+   1020,
+   240,
+   "transmission",
+   false
+  ]
+ },
+ "ro_list.json": {
+  "2": [
+   "accepted",
+   "P2-551",
+   900,
+   75,
+   "electrical",
+   true
+  ],
+  "3": [
+   "accepted",
+   "P2-552",
+   1050,
+   30,
+   "general",
+   false
+  ],
+  "4": [
+   "quarantined"
+  ],
+  "5": [
+   "quarantined"
+  ],
+  "6": [
+   "accepted",
+   "P2-555",
+   1080,
+   210,
+   "transmission",
+   false
+  ]
+ },
+ "openro.xlsx": {
+  "2": [
+   "accepted",
+   "W-1",
+   630,
+   60,
+   "general",
+   true
+  ],
+  "3": [
+   "accepted",
+   "W-2",
+   960,
+   150,
+   "general",
+   false
+  ],
+  "4": [
+   "accepted",
+   "W-3",
+   735,
+   42,
+   "electrical",
+   true
+  ],
+  "5": [
+   "quarantined"
+  ],
+  "6": [
+   "accepted",
+   "W-5",
+   1065,
+   240,
+   "transmission",
+   false
+  ]
+ },
+ "pravex_native.csv": {
+  "2": [
+   "accepted",
+   "RO-1",
+   720,
+   60,
+   "general",
+   true
+  ],
+  "3": [
+   "accepted",
+   "RO-2",
+   900,
+   45,
+   "general",
+   false
+  ],
+  "4": [
+   "quarantined"
+  ],
+  "5": [
+   "quarantined"
+  ],
+  "6": [
+   "accepted",
+   "RO-5",
+   1080,
+   90,
+   "electrical",
+   false
+  ]
+ },
+ "advisor_typed.csv": {
+  "2": [
+   "accepted",
+   "7781",
+   720,
+   90,
+   "general",
+   true
+  ],
+  "3": [
+   "accepted",
+   "7782",
+   1020,
+   45,
+   "diagnostics",
+   false
+  ],
+  "4": [
+   "accepted",
+   "7783",
+   1080,
+   20,
+   "electrical",
+   false
+  ],
+  "5": [
+   "accepted",
+   "7784",
+   1020,
+   120,
+   "alignment",
+   false
+  ],
+  "6": [
+   "quarantined"
+  ],
+  "7": [
+   "accepted",
+   "7785",
+   900,
+   30,
+   null,
+   false
+  ]
+ },
+ "branch_export.txt": {
+  "3": [
+   "accepted",
+   "55012",
+   1020,
+   192,
+   "general",
+   false
+  ],
+  "4": [
+   "accepted",
+   "55013",
+   990,
+   120,
+   "transmission",
+   false
+  ],
+  "5": [
+   "accepted",
+   "55014",
+   660,
+   24,
+   "electrical",
+   true
+  ],
+  "6": [
+   "accepted",
+   "55015",
+   720,
+   36,
+   "general",
+   true
+  ],
+  "7": [
+   "duplicate"
+  ],
+  "8": [
+   "skipped"
+  ]
+ }
+}

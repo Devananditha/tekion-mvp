@@ -1,0 +1,323 @@
+{
+ "generated_at": "2026-12-05T00:09:00",
+ "development": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4443,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "holdout": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4487,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "holdout_2": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4608,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "holdout_3": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4521,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "holdout_4": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4672,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 97.4,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "holdout_5": {
+  "files": 60,
+  "files_read_pct": 100.0,
+  "rows": 4522,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "hand_written": {
+  "files": 8,
+  "files_read_pct": 100.0,
+  "rows": 46,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": 100.0,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "hand_written_files": {
+  "open_ro_report.csv": {
+   "rows_ok": 8,
+   "rows": 8,
+   "format": "csv",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "dms_export_semicolon.csv": {
+   "rows_ok": 6,
+   "rows": 6,
+   "format": "csv (semicolon)",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "workshop_export.txt": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "tab-separated",
+   "problems": []
+  },
+  "ro_list.json": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "json",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "openro.xlsx": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "xlsx",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "pravex_native.csv": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "csv",
+   "problems": []
+  },
+  "advisor_typed.csv": {
+   "rows_ok": 6,
+   "rows": 6,
+   "format": "csv",
+   "problems": []
+  },
+  "branch_export.txt": {
+   "rows_ok": 6,
+   "rows": 6,
+   "format": "pipe-separated",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  }
+ },
+ "hand_written_2": {
+  "files": 4,
+  "files_read_pct": 100.0,
+  "rows": 17,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": null,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "hand_written_2_files": {
+  "service_board.csv": {
+   "rows_ok": 6,
+   "rows": 6,
+   "format": "csv",
+   "problems": []
+  },
+  "ro_export_us.csv": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "csv",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "dealer_feed.json": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "json",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "loading_sheet.xlsx": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "xlsx",
+   "problems": []
+  }
+ },
+ "hand_written_3": {
+  "files": 4,
+  "files_read_pct": 100.0,
+  "rows": 14,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": null,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "hand_written_3_files": {
+  "evening_wip.csv": {
+   "rows_ok": 5,
+   "rows": 5,
+   "format": "csv",
+   "problems": []
+  },
+  "dealer_api.json": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "json",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "quoted_cells.csv": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "csv",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "pasted_from_chat.txt": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "pipe-separated",
+   "problems": [
+    "no header row; columns were recognised from their values"
+   ]
+  }
+ },
+ "hand_written_4": {
+  "files": 4,
+  "files_read_pct": 100.0,
+  "rows": 13,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": null,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": null
+ },
+ "hand_written_4_files": {
+  "weekly_board.csv": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "csv",
+   "problems": []
+  },
+  "excel_numbers.xlsx": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "xlsx",
+   "problems": []
+  },
+  "mixed_units.csv": {
+   "rows_ok": 4,
+   "rows": 4,
+   "format": "csv",
+   "problems": []
+  },
+  "semicolon_bom.csv": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "csv (semicolon)",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  }
+ },
+ "hand_written_5": {
+  "files": 5,
+  "files_read_pct": 100.0,
+  "rows": 15,
+  "row_outcome_accuracy_pct": 100.0,
+  "row_recovery_pct": 100.0,
+  "skill_accuracy_pct": null,
+  "waiter_accuracy_pct": 100.0,
+  "quarantine_recall_pct": 100.0,
+  "quarantine_precision_pct": 100.0,
+  "bookkeeping_pct": 100.0
+ },
+ "hand_written_5_files": {
+  "wip_report_us.csv": {
+   "rows_ok": 4,
+   "rows": 4,
+   "format": "csv",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "garage_sheet.xlsx": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "xlsx",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  },
+  "export_utf16.txt": {
+   "rows_ok": 2,
+   "rows": 2,
+   "format": "tab-separated",
+   "problems": []
+  },
+  "api_dump.json": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "json",
+   "problems": []
+  },
+  "messy_spaces.csv": {
+   "rows_ok": 3,
+   "rows": 3,
+   "format": "csv",
+   "problems": [
+    "plain numbers in the duration column were read as hours"
+   ]
+  }
+ }
+}
