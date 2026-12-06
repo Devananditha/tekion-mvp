@@ -7,6 +7,8 @@ Built by team **Ops, We Did It** (Devananditha V and Bedagya Bordoloi) for **Tek
 
 **Stack:** Python 3.12 · FastAPI · PostgreSQL 16 (row-level security) · SQLAlchemy 2 · Alembic · Google OR-Tools CP-SAT · React 19 · TypeScript · three.js · Vite · pytest · Hypothesis · Playwright
 
+
+
 ![Operations Hub after a recovery](docs/img/hub_recovery_promise_first.png)
 
 ---
@@ -65,7 +67,7 @@ $$
 **Promise Quote and calibration.** For a target $\alpha\in\{0.80,\,0.90,\,0.95\}$, the quote is the earliest time the store keeps with probability at least $\alpha$:
 
 $$
-q_\alpha=\inf\left\{t:\ \hat{P}\left(f\le t\right)\ge\alpha\right\}
+q_\alpha = \inf \lbrace t : \hat{P}(f \le t) \ge \alpha \rbrace
 $$
 
 Calibration, in the spirit of split-conformal prediction, replaces $\alpha$ with the lowest model quantile whose past promises at that store were kept at least $\alpha$ of the time, capped at 0.99.
